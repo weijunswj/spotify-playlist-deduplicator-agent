@@ -90,3 +90,12 @@
 - [x] Fix detectTrackType to check for feat./ft./with in track name instead of artist count
 - [x] Test with vitest (all 13 tests passing)
 - [x] Verify default behavior (all unchecked) only keeps studio versions
+
+## Critical Bug: Database Insertion Error
+- [x] Investigate SQL insert error for tracks table (default, ? values)
+- [x] Fix track data formatting in saveTracks function
+- [x] Make trackId nullable in database schema
+- [x] Add fallback ID generation for tracks without Spotify IDs
+- [x] Add logging for tracks missing IDs
+- [x] Push database migration successfully
+- [ ] Test complete cleaning workflow end-to-end with user's playlist

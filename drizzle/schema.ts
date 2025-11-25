@@ -66,7 +66,7 @@ export type InsertJob = typeof jobs.$inferInsert;
 export const tracks = mysqlTable("tracks", {
   id: int("id").autoincrement().primaryKey(),
   jobId: int("jobId").notNull().references(() => jobs.id),
-  trackId: varchar("trackId", { length: 64 }).notNull(),
+  trackId: varchar("trackId", { length: 64 }),
   name: text("name").notNull(),
   artist: text("artist").notNull(),
   album: text("album").notNull(),

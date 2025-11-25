@@ -120,8 +120,16 @@ export async function fetchPlaylistTracks(
       const track = item.track;
       const artists = track.artists.map(a => a.name);
       
+      // Some tracks may not have an ID (regional restrictions, deleted tracks, etc.)
+      // Generate a fallback ID based on track name and artist
+      const trackId = track.id || `unknown-${track.name}-${artists[0]}`.replace(/[^a-zA-Z0-9]/g, '').substring(0, 64);
+      
+      if (!track.id) {
+        console.warn(`[Spotify] Track without ID: "${track.name}" by ${artists[0]}`);
+      }
+      
       tracks.push({
-        id: track.id,
+        id: trackId,
         name: track.name,
         artists,
         primaryArtist: artists[0] || 'Unknown',

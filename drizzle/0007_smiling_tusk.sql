@@ -1,0 +1,1 @@
+ALTER TABLE `tracks` MODIFY COLUMN `trackId` varchar(64);
