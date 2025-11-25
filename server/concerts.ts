@@ -27,7 +27,15 @@ async function searchBandsintown(
     return [];
   }
   
-  const url = `https://rest.bandsintown.com/artists/${encodeURIComponent(artistName)}/events?app_id=spotify-playlist-cleaner`;
+  // Calculate date range for next year
+  const today = new Date();
+  const oneYearLater = new Date(today);
+  oneYearLater.setFullYear(today.getFullYear() + 1);
+  
+  const startDate = today.toISOString().split('T')[0]; // yyyy-mm-dd
+  const endDate = oneYearLater.toISOString().split('T')[0]; // yyyy-mm-dd
+  
+  const url = `https://rest.bandsintown.com/artists/${encodeURIComponent(artistName)}/events?app_id=spotify-playlist-cleaner&date=${startDate},${endDate}`;
   
   try {
     const response = await fetch(url, {

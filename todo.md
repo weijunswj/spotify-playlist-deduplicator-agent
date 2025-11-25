@@ -167,3 +167,16 @@
 - [x] Country selection dropdown needs alphabetical sorting
 - [x] Fixed: Sorted all countries alphabetically by name
 - [x] Now easier to find countries in the dropdown
+
+
+## Bandsintown Date Parameter Missing
+- [x] API not searching full year - missing date parameter
+- [x] Added date range parameter to search upcoming events
+- [x] Format: `date=2024-11-25,2025-11-25` for 1 year range
+- [x] Now calculates today + 1 year dynamically
+- [x] Should now return all events in the next 12 months
+
+## Sorting Still Not Working
+- [ ] 5 second delay still not sufficient
+- [ ] Need to investigate if Spotify API is actually creating different timestamps
+- [ ] May need to try different approach or accept limitation
