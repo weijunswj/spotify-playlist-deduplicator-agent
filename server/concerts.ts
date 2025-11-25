@@ -27,7 +27,7 @@ async function searchBandsintown(
     return [];
   }
   
-  const url = `https://rest.bandsintown.com/artists/${encodeURIComponent(artistName)}/events`;
+  const url = `https://rest.bandsintown.com/artists/${encodeURIComponent(artistName)}/events?app_id=spotify-playlist-cleaner`;
   
   try {
     const response = await fetch(url, {

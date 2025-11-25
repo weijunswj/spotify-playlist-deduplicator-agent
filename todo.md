@@ -146,3 +146,24 @@
 - [x] Solution: Add delay between track batches to create different timestamps
 - [x] Implemented: 2 second delay between each batch of 100 tracks
 - [x] Now each batch gets a different timestamp, enabling "Recently added" sorting
+
+
+## NEW ISSUES TO FIX
+
+### Sorting Still Not Working
+- [x] 2 second delay not sufficient - timestamps still too close
+- [x] Increased delay to 5 seconds between batches
+- [ ] Need user to test with actual playlist to verify timestamps
+- [ ] For 5000 tracks: ~50 batches × 5 seconds = ~250 seconds (~4 minutes)
+
+### Concert Search Broken
+- [x] Bandsintown API returning 0 results
+- [x] Root cause: Missing required `app_id` parameter
+- [x] Fixed: Added `app_id=spotify-playlist-cleaner` to API URL
+- [x] Bandsintown API requires app_id for all requests
+- [ ] Need to test with user's playlist
+
+### Country Dropdown Not Sorted
+- [x] Country selection dropdown needs alphabetical sorting
+- [x] Fixed: Sorted all countries alphabetically by name
+- [x] Now easier to find countries in the dropdown
