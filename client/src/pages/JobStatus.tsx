@@ -296,7 +296,7 @@ export default function JobStatus() {
         {/* Warning Banner */}
         {tracks && tracks.length > 0 && removedTracks.length > 0 && (
           <Card className="bg-yellow-500/10 border-yellow-500/20">
-            <CardContent className="pt-6">
+            <CardContent className="pt-6" style={{paddingTop: '0px'}}>
               <div className="flex items-start gap-3">
                 <AlertCircle className="h-5 w-5 text-yellow-500 mt-0.5 flex-shrink-0" />
                 <div className="space-y-2">

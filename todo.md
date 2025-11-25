@@ -103,3 +103,8 @@
 - [x] Encourage users to check CSV export before accepting cleaned playlist
 - [x] Added yellow warning card with AlertCircle icon above Track Analysis section
 - [x] Includes tip about checking for different album types (Acoustic, Live, Deluxe)
+
+
+## Fix Duplicate Style in Warning Banner
+- [x] Remove duplicate style attribute in JobStatus.tsx line 299
+- [x] Keep only style={{paddingTop: '0px'}}
