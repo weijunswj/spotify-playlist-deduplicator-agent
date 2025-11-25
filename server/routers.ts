@@ -272,17 +272,26 @@ async function processJob(jobId: number, input: any, userId: number) {
     await saveTracks(jobId, trackData);
     await updateJob(jobId, { progress: 50 });
     
-    // Step 2: Create cleaned playlist (50-70%)
-    await updateJob(jobId, { status: 'creating_playlist', progress: 60 });
-    const keptTracks = analysis.tracks.filter(t => t.kept).map(t => t.track.id);
-    const spotifyUserId = await getCurrentUserId(spotify);
-    const cleanedPlaylist = await createCleanedPlaylist(
-      spotify,
-      analysis.playlistName,
-      keptTracks,
-      spotifyUserId
-    );
-    await updateJob(jobId, { progress: 70 });
+    // Check if any tracks were removed
+    const removedCount = analysis.tracks.filter(t => !t.kept).length;
+    let cleanedPlaylist: { id: string; url: string } | null = null;
+    
+    if (removedCount > 0) {
+      // Step 2: Create cleaned playlist (50-70%)
+      await updateJob(jobId, { status: 'creating_playlist', progress: 60 });
+      const keptTracks = analysis.tracks.filter(t => t.kept).map(t => t.track.id);
+      const spotifyUserId = await getCurrentUserId(spotify);
+      cleanedPlaylist = await createCleanedPlaylist(
+        spotify,
+        analysis.playlistName,
+        keptTracks,
+        spotifyUserId
+      );
+      await updateJob(jobId, { progress: 70 });
+    } else {
+      // No changes needed, skip playlist creation
+      await updateJob(jobId, { progress: 70 });
+    }
     
     // Step 3: Search concerts (70-95%)
     await updateJob(jobId, { status: 'searching_concerts', progress: 75 });
@@ -313,8 +322,8 @@ async function processJob(jobId: number, input: any, userId: number) {
       duplicatesRemoved: analysis.duplicatesRemoved,
       unavailableCount: analysis.unavailableCount,
       concertsFound: concerts.length,
-      cleanedPlaylistUrl: cleanedPlaylist.url,
-      cleanedPlaylistId: cleanedPlaylist.id,
+      cleanedPlaylistUrl: cleanedPlaylist?.url || null,
+      cleanedPlaylistId: cleanedPlaylist?.id || null,
       progress: 100,
       completedAt: new Date(),
     });  } catch (error: any) {

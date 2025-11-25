@@ -135,8 +135,8 @@ export default function JobStatus() {
           </div>
           
           <div className="flex items-center gap-4">
-            <Button variant="ghost" onClick={() => setLocation("/")}>
-              Home
+            <Button variant="default" onClick={() => setLocation("/")}>
+              Clean Another Playlist
             </Button>
             <Button variant="ghost" onClick={() => setLocation("/history")}>
               History

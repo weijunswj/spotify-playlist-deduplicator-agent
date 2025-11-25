@@ -121,3 +121,10 @@
 - [x] Live detection now works correctly ✓
 - [x] Investigate why track type detection isn't identifying these as featured/remix - root cause was normalization regex
 - [x] Fixed: Now checks if dash-suffix contains remix/live/feat keywords ANYWHERE in the text, not just immediately after dash
+
+## UX Improvements
+- [x] Skip playlist creation if no tracks were removed (show message instead)
+- [x] Add back button on job status page to easily start new cleaning job
+- [x] Backend: Skip playlist creation when removedCount === 0
+- [x] Frontend: Add "Clean Another Playlist" button in job status header
+- [ ] Update job status UI to show "No changes needed" message when no playlist was created
