@@ -64,3 +64,12 @@
 ## Fix Duplicate Style Attribute
 - [x] Remove duplicate style attribute in Home.tsx line 229
 - [x] Merge into single style attribute with paddingTop: 20px, paddingBottom: 20px
+
+
+## Invalid base62 ID Error - Investigation
+- [x] Check /tmp/ for debug batch files (batch-19-debug.txt, batch-20-debug.txt, etc.) - FOUND
+- [x] Review server logs to see which batch failed - Batch 20
+- [x] Identify the specific invalid track IDs - "unknownHebeTien" (line 6 in batch-20-debug.txt)
+- [x] Determine why validation isn't catching them - Validation checks for "unknown-" but ID is "unknownHebeTien" (no hyphen)
+- [x] Fix the root cause - Update validation to catch IDs starting with "unknown" (with or without hyphen)
+- [x] Updated isValidSpotifyId() in both routers.ts and spotify.ts to use id.toLowerCase().startsWith('unknown')

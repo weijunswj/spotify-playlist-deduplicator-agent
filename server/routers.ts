@@ -287,7 +287,8 @@ async function processJob(jobId: number, input: any, userId: number) {
       // Spotify track IDs are base62 strings (alphanumeric, typically 22 characters)
       const isValidSpotifyId = (id: string): boolean => {
         if (!id || typeof id !== 'string') return false;
-        if (id.startsWith('unknown-')) return false;
+        // Catch fallback IDs: "unknown-..." becomes "unknown..." after regex replace
+        if (id.toLowerCase().startsWith('unknown')) return false;
         // Spotify IDs are base62: only alphanumeric characters, typically 22 chars but can vary
         if (!/^[a-zA-Z0-9]+$/.test(id)) return false;
         if (id.length < 10 || id.length > 30) return false; // Reasonable length bounds

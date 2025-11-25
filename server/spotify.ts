@@ -340,7 +340,8 @@ export async function createCleanedPlaylist(
   // Validate track IDs one more time before creating URIs
   const isValidSpotifyId = (id: string): boolean => {
     if (!id || typeof id !== 'string') return false;
-    if (id.startsWith('unknown-')) return false;
+    // Catch fallback IDs: "unknown-..." becomes "unknown..." after regex replace
+    if (id.toLowerCase().startsWith('unknown')) return false;
     if (!/^[a-zA-Z0-9]+$/.test(id)) return false;
     if (id.length < 10 || id.length > 30) return false;
     return true;
