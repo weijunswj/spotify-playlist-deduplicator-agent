@@ -128,3 +128,20 @@
 - [x] Backend: Skip playlist creation when removedCount === 0
 - [x] Frontend: Add "Clean Another Playlist" button in job status header
 - [ ] Update job status UI to show "No changes needed" message when no playlist was created
+
+## Feature: Pre-Cleaning Summary Modal (POSTPONED - too complex for current state)
+- [ ] Create preview modal component showing removal breakdown
+- [ ] Add backend endpoint to analyze playlist without creating cleaned version
+- [ ] Show counts: X live versions, Y remixes, Z featured collaborations to be removed
+- [ ] Add expandable track list showing which specific tracks will be removed
+- [ ] Include Cancel and Confirm buttons
+- [ ] Integrate modal into home page cleaning flow
+- [ ] Update cleaning process to show modal before creating playlist
+- [ ] NOTE: Current implementation has too many accumulated errors, needs clean restart
+
+## New Features: Results Display & Confirmation
+- [x] Store selected cleaning options (keepLive/keepFeatured/keepRemix) in jobs table (already exists)
+- [x] Display selected options in job status page with badges showing keep/remove status
+- [x] Add "No changes needed" banner when cleanedPlaylistUrl is null
+- [x] Add confirmation dialog before starting cleaning job showing what will be kept
+- [x] Database schema already has keepLive, keepFeatured, keepRemix columns

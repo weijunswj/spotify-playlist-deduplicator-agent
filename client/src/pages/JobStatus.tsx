@@ -197,24 +197,66 @@ export default function JobStatus() {
             )}
             
             {job.status === 'completed' && (
-              <div className="grid md:grid-cols-4 gap-4">
-                <div className="bg-muted/50 p-4 rounded-lg">
-                  <p className="text-sm text-muted-foreground">Original Tracks</p>
-                  <p className="text-2xl font-bold">{job.originalCount}</p>
+              <>
+                <div className="grid md:grid-cols-4 gap-4">
+                  <div className="bg-muted/50 p-4 rounded-lg">
+                    <p className="text-sm text-muted-foreground">Original Tracks</p>
+                    <p className="text-2xl font-bold">{job.originalCount}</p>
+                  </div>
+                  <div className="bg-muted/50 p-4 rounded-lg">
+                    <p className="text-sm text-muted-foreground">Final Tracks</p>
+                    <p className="text-2xl font-bold text-green-500">{job.finalCount}</p>
+                  </div>
+                  <div className="bg-muted/50 p-4 rounded-lg">
+                    <p className="text-sm text-muted-foreground">Duplicates Removed</p>
+                    <p className="text-2xl font-bold text-orange-500">{job.duplicatesRemoved}</p>
+                  </div>
+                  <div className="bg-muted/50 p-4 rounded-lg">
+                    <p className="text-sm text-muted-foreground">Concerts Found</p>
+                    <p className="text-2xl font-bold text-primary">{job.concertsFound}</p>
+                  </div>
                 </div>
-                <div className="bg-muted/50 p-4 rounded-lg">
-                  <p className="text-sm text-muted-foreground">Final Tracks</p>
-                  <p className="text-2xl font-bold text-green-500">{job.finalCount}</p>
-                </div>
-                <div className="bg-muted/50 p-4 rounded-lg">
-                  <p className="text-sm text-muted-foreground">Duplicates Removed</p>
-                  <p className="text-2xl font-bold text-orange-500">{job.duplicatesRemoved}</p>
-                </div>
-                <div className="bg-muted/50 p-4 rounded-lg">
-                  <p className="text-sm text-muted-foreground">Concerts Found</p>
-                  <p className="text-2xl font-bold text-primary">{job.concertsFound}</p>
-                </div>
-              </div>
+                
+                {/* Selected cleaning options */}
+                <Card className="bg-muted/30">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-medium">Cleaning Settings</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2">
+                      <Badge variant={job.keepLive ? "default" : "outline"}>
+                        Live versions: {job.keepLive ? "Keep 1 per song" : "Remove all"}
+                      </Badge>
+                      <Badge variant={job.keepFeatured ? "default" : "outline"}>
+                        Featured: {job.keepFeatured ? "Keep 1 per song" : "Remove all"}
+                      </Badge>
+                      <Badge variant={job.keepRemix ? "default" : "outline"}>
+                        Remixes: {job.keepRemix ? "Keep 1 per song" : "Remove all"}
+                      </Badge>
+                      {job.removeUnavailable ? (
+                        <Badge variant="default">Removed unavailable tracks</Badge>
+                      ) : null}
+                    </div>
+                  </CardContent>
+                </Card>
+              </>
+            )}
+            
+            {/* No changes banner */}
+            {job.status === 'completed' && !job.cleanedPlaylistUrl && (
+              <Card className="bg-blue-500/10 border-blue-500/20">
+                <CardContent className="pt-6">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-blue-500 mt-0.5" />
+                    <div>
+                      <p className="font-medium text-blue-500">Your playlist is already clean!</p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        No duplicates or unwanted versions found with your current settings. No new playlist was created.
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             )}
             
             {job.cleanedPlaylistUrl && (

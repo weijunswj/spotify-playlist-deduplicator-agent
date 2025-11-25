@@ -111,6 +111,22 @@ export default function Home() {
       return;
     }
     
+    // Build confirmation message
+    const options = [];
+    if (keepLive) options.push("live versions");
+    if (keepFeatured) options.push("featured collaborations");
+    if (keepRemix) options.push("remixes");
+    
+    const keepMessage = options.length > 0 
+      ? `\n\nWill keep: ${options.join(", ")} (1 per song)`
+      : "\n\nWill keep: Only original studio versions";
+    
+    const confirmed = window.confirm(
+      `Ready to clean your playlist?${keepMessage}\n\nA new cleaned playlist will be created (your original playlist won't be modified).`
+    );
+    
+    if (!confirmed) return;
+    
     startJob.mutate({
       playlistUrl,
       countryCode,
