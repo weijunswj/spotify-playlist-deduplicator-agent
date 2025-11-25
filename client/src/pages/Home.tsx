@@ -18,8 +18,6 @@ export default function Home() {
   
   const [playlistUrl, setPlaylistUrl] = useState("");
   const [countryCode, setCountryCode] = useState("US");
-  const [removeUnavailable, setRemoveUnavailable] = useState(false);
-  const [useTicketmaster, setUseTicketmaster] = useState(false);
 
   const [countryDetected, setCountryDetected] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -113,8 +111,8 @@ export default function Home() {
     startJob.mutate({
       playlistUrl,
       countryCode,
-      removeUnavailable,
-      useTicketmaster
+      removeUnavailable: false,
+      useTicketmaster: false
     });
   };
   
@@ -186,7 +184,7 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Search multiple sources (Bandsintown + Ticketmaster) for upcoming concerts in your area.
+                  Discover upcoming concerts in your area using Bandsintown.
                 </p>
               </CardContent>
             </Card>
@@ -352,70 +350,58 @@ export default function Home() {
                     <SelectTrigger id="country">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="max-h-[300px]">
                       <SelectItem value="US">United States</SelectItem>
-                      <SelectItem value="SG">Singapore</SelectItem>
-                      <SelectItem value="MY">Malaysia</SelectItem>
-                      <SelectItem value="UK">United Kingdom</SelectItem>
+                      <SelectItem value="GB">United Kingdom</SelectItem>
                       <SelectItem value="CA">Canada</SelectItem>
                       <SelectItem value="AU">Australia</SelectItem>
-                      <SelectItem value="JP">Japan</SelectItem>
-                      <SelectItem value="KR">South Korea</SelectItem>
                       <SelectItem value="DE">Germany</SelectItem>
                       <SelectItem value="FR">France</SelectItem>
+                      <SelectItem value="ES">Spain</SelectItem>
+                      <SelectItem value="IT">Italy</SelectItem>
+                      <SelectItem value="NL">Netherlands</SelectItem>
+                      <SelectItem value="BE">Belgium</SelectItem>
+                      <SelectItem value="CH">Switzerland</SelectItem>
+                      <SelectItem value="AT">Austria</SelectItem>
+                      <SelectItem value="SE">Sweden</SelectItem>
+                      <SelectItem value="NO">Norway</SelectItem>
+                      <SelectItem value="DK">Denmark</SelectItem>
+                      <SelectItem value="FI">Finland</SelectItem>
+                      <SelectItem value="IE">Ireland</SelectItem>
+                      <SelectItem value="PT">Portugal</SelectItem>
+                      <SelectItem value="PL">Poland</SelectItem>
+                      <SelectItem value="CZ">Czech Republic</SelectItem>
+                      <SelectItem value="JP">Japan</SelectItem>
+                      <SelectItem value="KR">South Korea</SelectItem>
+                      <SelectItem value="CN">China</SelectItem>
+                      <SelectItem value="TW">Taiwan</SelectItem>
+                      <SelectItem value="HK">Hong Kong</SelectItem>
+                      <SelectItem value="SG">Singapore</SelectItem>
+                      <SelectItem value="MY">Malaysia</SelectItem>
+                      <SelectItem value="TH">Thailand</SelectItem>
+                      <SelectItem value="PH">Philippines</SelectItem>
+                      <SelectItem value="ID">Indonesia</SelectItem>
+                      <SelectItem value="VN">Vietnam</SelectItem>
+                      <SelectItem value="IN">India</SelectItem>
+                      <SelectItem value="NZ">New Zealand</SelectItem>
+                      <SelectItem value="MX">Mexico</SelectItem>
+                      <SelectItem value="BR">Brazil</SelectItem>
+                      <SelectItem value="AR">Argentina</SelectItem>
+                      <SelectItem value="CL">Chile</SelectItem>
+                      <SelectItem value="CO">Colombia</SelectItem>
+                      <SelectItem value="ZA">South Africa</SelectItem>
+                      <SelectItem value="RU">Russia</SelectItem>
+                      <SelectItem value="TR">Turkey</SelectItem>
+                      <SelectItem value="IL">Israel</SelectItem>
+                      <SelectItem value="AE">United Arab Emirates</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="remove-unavailable"
-                      checked={removeUnavailable}
-                      onCheckedChange={(checked) => setRemoveUnavailable(checked === true)}
-                    />
-                    <Label htmlFor="remove-unavailable" className="cursor-pointer">
-                      Remove unavailable tracks
-                    </Label>
-                  </div>
-                  
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="use-ticketmaster"
-                      checked={useTicketmaster}
-                      onCheckedChange={(checked) => setUseTicketmaster(checked === true)}
-                    />
-                    <Label htmlFor="use-ticketmaster" className="cursor-pointer">
-                      Use Ticketmaster API (more concert results)
-                    </Label>
-                  </div>
-                </div>
+
                 
 
-                {/* Rate Limits Display */}
-                {rateLimits.data && (
-                  <Card className="bg-muted/50">
-                    <CardHeader>
-                      <CardTitle className="text-sm">API Usage Today</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-sm">
-                      {Object.entries(rateLimits.data).map(([api, stats]) => {
-                        if (stats.limit === 'Unlimited') return null;
-                        return (
-                          <div key={api} className="flex justify-between">
-                            <span className="capitalize">{api.replace('_', ' ')}:</span>
-                            <span className="font-mono">
-                              {stats.used}/{stats.limit} ({stats.percentage})
-                            </span>
-                          </div>
-                        );
-                      })}
-                      <p className="text-xs text-muted-foreground mt-2 pt-2 border-t">
-                        CSV export has no API limits ✓
-                      </p>
-                    </CardContent>
-                  </Card>
-                )}
+
                 
                 <Button
                   type="submit"

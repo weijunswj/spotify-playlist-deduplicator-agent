@@ -193,12 +193,15 @@ function detectDuplicates(
   const groups = new Map<string, SpotifyTrack[]>();
   
   for (const track of tracks) {
-    // Determine album type (studio, acoustic, live, deluxe, remix)
-    const isSpecialAlbum = /acoustic|live|deluxe|remix|remaster/i.test(track.album);
-    const albumType = isSpecialAlbum ? 'special' : 'studio';
+    // Determine album type - only differentiate actual different VERSIONS of the song
+    // Acoustic/Live/Remix = different versions (keep both)
+    // Deluxe/Expanded/Anniversary = same version, just different album edition (remove duplicate)
+    const isSpecialVersion = /acoustic|live|remix|remaster/i.test(track.album);
+    const albumType = isSpecialVersion ? 'special' : 'studio';
     
     // Group by: track name + artist + album type
     // This treats "China" from "What If" and "China" from "Acoustic Versions" as DIFFERENT songs
+    // But treats "Scream Aim Fire" from regular album and "Scream Aim Fire" from deluxe as SAME song
     const baseKey = normalizeString(track.name) + '|' + normalizeString(track.primaryArtist) + '|' + albumType;
     if (!groups.has(baseKey)) {
       groups.set(baseKey, []);
@@ -367,9 +370,18 @@ export async function createCleanedPlaylist(
     const batch = validTrackIds.slice(i, i + batchSize);
     const uris = batch.map(id => `spotify:track:${id}`);
     
-    console.log(`[createCleanedPlaylist] Adding batch ${Math.floor(i / batchSize) + 1} (${batch.length} tracks)`);
+    const batchNum = Math.floor(i / batchSize) + 1;
+    console.log(`[createCleanedPlaylist] Adding batch ${batchNum} (${batch.length} tracks)`);
     console.log(`[createCleanedPlaylist] Playlist ID: ${playlist.id}`);
     console.log(`[createCleanedPlaylist] First 3 URIs in batch: ${uris.slice(0, 3).join(', ')}`);
+    
+    // Write batch details to file for debugging
+    if (batchNum >= 19 && batchNum <= 21) {
+      const { writeFileSync } = await import('fs');
+      const debugPath = `/tmp/batch-${batchNum}-debug.txt`;
+      writeFileSync(debugPath, `Batch ${batchNum}\nPlaylist ID: ${playlist.id}\nURIs:\n${uris.join('\n')}`);
+      console.log(`[createCleanedPlaylist] Debug file written: ${debugPath}`);
+    }
     
     try {
       await rateLimiter.waitIfNeeded('spotify');

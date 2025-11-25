@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
 import { Music, ExternalLink, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
 import { useLocation, useParams } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 export default function JobStatus() {
@@ -98,6 +98,31 @@ export default function JobStatus() {
   const { job, tracks, concerts } = data;
   const isRunning = !['completed', 'failed'].includes(job.status);
   
+  // Calculate elapsed time
+  const [elapsedTime, setElapsedTime] = useState('');
+  
+  useEffect(() => {
+    const updateElapsedTime = () => {
+      const start = new Date(job.createdAt).getTime();
+      const now = Date.now();
+      const diff = Math.floor((now - start) / 1000); // seconds
+      
+      const minutes = Math.floor(diff / 60);
+      const seconds = diff % 60;
+      
+      if (minutes > 0) {
+        setElapsedTime(`${minutes}m ${seconds}s`);
+      } else {
+        setElapsedTime(`${seconds}s`);
+      }
+    };
+    
+    updateElapsedTime();
+    const interval = setInterval(updateElapsedTime, 1000);
+    
+    return () => clearInterval(interval);
+  }, [job.createdAt]);
+  
   const getStatusIcon = () => {
     if (job.status === 'completed') return <CheckCircle2 className="h-6 w-6 text-green-500" />;
     if (job.status === 'failed') return <XCircle className="h-6 w-6 text-red-500" />;
@@ -188,15 +213,12 @@ export default function JobStatus() {
                       {job.status === 'pending' && 'Initializing...'}
                     </p>
                   </div>
-                  {job.totalTrackCount && job.totalTrackCount > 0 && (
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="font-mono text-xs">
-                        {job.status === 'analyzing' && `${job.totalTrackCount} tracks`}
-                        {job.status === 'creating_playlist' && job.finalCount && `${job.finalCount} / ${job.totalTrackCount} tracks`}
-                        {job.status === 'searching_concerts' && `${job.totalTrackCount} tracks analyzed`}
-                      </Badge>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground font-mono">
+                      Elapsed: {elapsedTime}
+                    </span>
+                  </div>
                 </div>
               </div>
             )}
