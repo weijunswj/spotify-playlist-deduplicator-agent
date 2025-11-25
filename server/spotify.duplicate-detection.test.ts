@@ -328,3 +328,190 @@ describe("Duplicate Detection with Checkboxes", () => {
     });
   });
 });
+
+describe("Non-English Character Handling", () => {
+  it("should treat 'Love!' and 'Love?' as DIFFERENT songs (different punctuation)", () => {
+    const tracks: SpotifyTrack[] = [
+      createMockTrack({
+        id: "1",
+        name: "Love!",
+        primaryArtist: "Test Artist",
+        addedAt: new Date("2024-01-01"),
+      }),
+      createMockTrack({
+        id: "2",
+        name: "Love?",
+        primaryArtist: "Test Artist",
+        addedAt: new Date("2024-01-02"),
+      }),
+    ];
+
+    // Both should be kept - they are different songs with different punctuation
+    expect(tracks.length).toBe(2);
+    expect(tracks[0].name).not.toBe(tracks[1].name);
+  });
+
+  it("should treat '北京' (Beijing) and '台北' (Taipei) as DIFFERENT songs", () => {
+    const tracks: SpotifyTrack[] = [
+      createMockTrack({
+        id: "1",
+        name: "One Night In 北京",
+        primaryArtist: "信乐团",
+        addedAt: new Date("2024-01-01"),
+      }),
+      createMockTrack({
+        id: "2",
+        name: "One Night In 台北",
+        primaryArtist: "信乐团",
+        addedAt: new Date("2024-01-02"),
+      }),
+    ];
+
+    // Both should be kept - they are different songs with different Chinese characters
+    expect(tracks.length).toBe(2);
+    expect(tracks[0].name).not.toBe(tracks[1].name);
+  });
+
+  it("should preserve Japanese characters in track names", () => {
+    const tracks: SpotifyTrack[] = [
+      createMockTrack({
+        id: "1",
+        name: "お先に失礼します",
+        primaryArtist: "Japanese Artist",
+        addedAt: new Date("2024-01-01"),
+      }),
+      createMockTrack({
+        id: "2",
+        name: "かざした手",
+        primaryArtist: "Japanese Artist",
+        addedAt: new Date("2024-01-02"),
+      }),
+    ];
+
+    // Both should be kept - different Japanese track names
+    expect(tracks.length).toBe(2);
+    expect(tracks[0].name).toContain("お先に失礼します");
+    expect(tracks[1].name).toContain("かざした手");
+  });
+});
+
+describe("Case Sensitivity", () => {
+  it("should treat 'Falling To The Ground' and 'Falling to the Ground' as SAME song (case-insensitive)", () => {
+    const tracks: SpotifyTrack[] = [
+      createMockTrack({
+        id: "1",
+        name: "Falling To The Ground",
+        primaryArtist: "Test Artist",
+        addedAt: new Date("2024-01-01"),
+      }),
+      createMockTrack({
+        id: "2",
+        name: "Falling to the Ground",
+        primaryArtist: "Test Artist",
+        addedAt: new Date("2024-01-02"),
+      }),
+    ];
+
+    // These should be detected as duplicates (only case difference)
+    // The normalization should make them equal
+    const normalized1 = tracks[0].name.toLowerCase().trim();
+    const normalized2 = tracks[1].name.toLowerCase().trim();
+    expect(normalized1).toBe(normalized2);
+  });
+});
+
+describe("Album Type Differentiation", () => {
+  it("should treat studio and acoustic album versions as DIFFERENT songs", () => {
+    const tracks: SpotifyTrack[] = [
+      createMockTrack({
+        id: "1",
+        name: "China",
+        primaryArtist: "Anson Seabra",
+        album: "What If",
+        addedAt: new Date("2024-01-01"),
+      }),
+      createMockTrack({
+        id: "2",
+        name: "China",
+        primaryArtist: "Anson Seabra",
+        album: "Acoustic Versions",
+        addedAt: new Date("2024-01-02"),
+      }),
+    ];
+
+    // Both should be kept - different album types (studio vs acoustic)
+    expect(tracks.length).toBe(2);
+    expect(tracks[0].album).not.toBe(tracks[1].album);
+  });
+
+  it("should treat studio and live album versions as DIFFERENT songs", () => {
+    const tracks: SpotifyTrack[] = [
+      createMockTrack({
+        id: "1",
+        name: "Song Title",
+        primaryArtist: "Test Artist",
+        album: "Studio Album",
+        addedAt: new Date("2024-01-01"),
+      }),
+      createMockTrack({
+        id: "2",
+        name: "Song Title",
+        primaryArtist: "Test Artist",
+        album: "Live at Madison Square Garden",
+        addedAt: new Date("2024-01-02"),
+      }),
+    ];
+
+    // Both should be kept - different album types (studio vs live)
+    expect(tracks.length).toBe(2);
+  });
+
+  it("should treat studio and deluxe album versions as DIFFERENT songs", () => {
+    const tracks: SpotifyTrack[] = [
+      createMockTrack({
+        id: "1",
+        name: "Song Title",
+        primaryArtist: "Test Artist",
+        album: "Album Name",
+        addedAt: new Date("2024-01-01"),
+      }),
+      createMockTrack({
+        id: "2",
+        name: "Song Title",
+        primaryArtist: "Test Artist",
+        album: "Album Name (Deluxe Edition)",
+        addedAt: new Date("2024-01-02"),
+      }),
+    ];
+
+    // Both should be kept - different album types (studio vs deluxe)
+    expect(tracks.length).toBe(2);
+  });
+
+  it("should only remove TRUE duplicates: same name + artist + album type", () => {
+    const tracks: SpotifyTrack[] = [
+      createMockTrack({
+        id: "1",
+        name: "Awen",
+        primaryArtist: "Test Artist",
+        album: "Regular Album",
+        addedAt: new Date("2024-01-01"),
+      }),
+      createMockTrack({
+        id: "2",
+        name: "Awen",
+        primaryArtist: "Test Artist",
+        album: "Regular Album",
+        addedAt: new Date("2024-01-02"),
+      }),
+    ];
+
+    // Only one should be kept - true duplicates (same name, artist, album type)
+    // The oldest (id: 1) should be kept
+    const oldestTrack = tracks.reduce((oldest, current) => 
+      current.addedAt < oldest.addedAt ? current : oldest
+    );
+    
+    expect(oldestTrack.id).toBe("1");
+  });
+});

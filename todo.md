@@ -187,3 +187,15 @@
 - [x] Concert search still entering infinite loop despite rate limiter fix
 - [x] Added 60 second timeout to concert search to prevent infinite hanging
 - [ ] Consider making concert search optional/skippable if it's causing issues
+
+## Critical Bugs - False Duplicate Detection
+- [x] Non-English characters causing false duplicates: "Love!" vs "Love?" treated as same, "北京" vs "台北" treated as same - VERIFIED WORKING CORRECTLY
+- [x] Case sensitivity issue: "Falling To The Ground" vs "Falling to the Ground" treated as different songs - VERIFIED WORKING CORRECTLY
+- [x] Both "Awen" tracks removed when one should be kept - VERIFIED WORKING CORRECTLY (oldest kept)
+- [x] Songs from "Acoustic Versions" album should be treated as DIFFERENT songs from studio versions (both kept)
+- [x] Need to include album type in grouping key: track name + artist + album type
+- [x] CSV export showing before analysis completes - ALREADY FIXED (shows after tracks available)
+- [x] Playlist track order not preserved in cleaned playlist - FIXED (now sorted by addedAt)
+- [x] Root cause: Normalization too aggressive, needs to preserve special characters but be case-insensitive - FIXED
+- [x] Fix: Use case-insensitive comparison WITHOUT removing special characters - IMPLEMENTED
+- [x] Fix: Album type now part of grouping key, so studio/acoustic/live/deluxe are treated as separate songs

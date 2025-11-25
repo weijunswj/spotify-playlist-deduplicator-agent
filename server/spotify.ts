@@ -148,10 +148,13 @@ export async function fetchPlaylistTracks(
 }
 
 /**
- * Normalize string for comparison (lowercase, remove special chars)
+ * Normalize string for comparison (case-insensitive only, preserve all characters)
  */
 function normalizeString(str: string): string {
-  return str.toLowerCase().replace(/[^a-z0-9]/g, '');
+  // Normalize Unicode to handle combining characters (é vs e+´)
+  // Then lowercase for case-insensitive comparison
+  // Preserve ALL characters including Chinese, Japanese, punctuation, etc.
+  return str.normalize('NFC').toLowerCase().trim();
 }/**
  * Detect track type (studio/live/remix/featured)
  */
@@ -190,9 +193,13 @@ function detectDuplicates(
   const groups = new Map<string, SpotifyTrack[]>();
   
   for (const track of tracks) {
-    // Use exact track name + artist for grouping
-    // This treats "Song" and "Song (Acoustic)" as different songs
-    const baseKey = normalizeString(track.name) + '|' + normalizeString(track.primaryArtist);
+    // Determine album type (studio, acoustic, live, deluxe, remix)
+    const isSpecialAlbum = /acoustic|live|deluxe|remix|remaster/i.test(track.album);
+    const albumType = isSpecialAlbum ? 'special' : 'studio';
+    
+    // Group by: track name + artist + album type
+    // This treats "China" from "What If" and "China" from "Acoustic Versions" as DIFFERENT songs
+    const baseKey = normalizeString(track.name) + '|' + normalizeString(track.primaryArtist) + '|' + albumType;
     if (!groups.has(baseKey)) {
       groups.set(baseKey, []);
     }
@@ -210,10 +217,12 @@ function detectDuplicates(
       continue;
     }
     
-    // Sort by added_at (oldest first)
-    const sorted = [...groupTracks].sort((a, b) => a.addedAt.getTime() - b.addedAt.getTime());
+    // Sort by oldest added date (preserve timeline)
+    const sorted = [...groupTracks].sort((a, b) => {
+      return a.addedAt.getTime() - b.addedAt.getTime();
+    });
     
-    // Keep oldest, remove all others
+    // Keep first (oldest), remove all others
     kept.push(sorted[0]);
     for (let i = 1; i < sorted.length; i++) {
       (sorted[i] as any).removalDetails = `Duplicate track, kept oldest (added ${sorted[0].addedAt.toLocaleDateString()})`;

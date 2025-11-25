@@ -281,7 +281,11 @@ async function processJob(jobId: number, input: any, userId: number) {
       }
       const refreshedSpotify = createSpotifyClient(refreshedToken);
       
-      const keptTracks = analysis.tracks.filter(t => t.kept).map(t => t.track.id);
+      // Sort kept tracks by addedAt to preserve original playlist order
+      const keptTracks = analysis.tracks
+        .filter(t => t.kept)
+        .sort((a, b) => a.track.addedAt.getTime() - b.track.addedAt.getTime())
+        .map(t => t.track.id);
       const spotifyUserId = await getCurrentUserId(refreshedSpotify);
       cleanedPlaylist = await createCleanedPlaylist(
         refreshedSpotify,
