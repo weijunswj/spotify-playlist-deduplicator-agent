@@ -262,6 +262,11 @@ export async function analyzePlaylist(
   // Build result with reasons
   const trackInfo: DuplicateInfo[] = [];
   
+  // Create sets for faster lookup using unique key (id + addedAt)
+  const getTrackKey = (t: SpotifyTrack) => `${t.id}-${t.addedAt.getTime()}`;
+  const keptKeys = new Set(kept.map(getTrackKey));
+  const removedMap = new Map(removed.map(r => [getTrackKey(r), r]));
+  
   for (const track of tracks) {
     if (!track.isAvailable && removeUnavailable) {
       trackInfo.push({
@@ -270,7 +275,8 @@ export async function analyzePlaylist(
         kept: false
       });
     } else {
-      const removedTrack = removed.find(r => r.id === track.id);
+      const trackKey = getTrackKey(track);
+      const removedTrack = removedMap.get(trackKey);
       if (removedTrack) {
         trackInfo.push({
           track,

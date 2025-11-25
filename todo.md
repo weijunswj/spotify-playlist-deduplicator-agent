@@ -73,3 +73,33 @@
 - [x] Determine why validation isn't catching them - Validation checks for "unknown-" but ID is "unknownHebeTien" (no hyphen)
 - [x] Fix the root cause - Update validation to catch IDs starting with "unknown" (with or without hyphen)
 - [x] Updated isValidSpotifyId() in both routers.ts and spotify.ts to use id.toLowerCase().startsWith('unknown')
+
+
+## Critical Bugs - User Reported
+
+### Awen Double Removal Bug
+- [x] Both "Awen" tracks marked as "Removed" instead of keeping the oldest
+- [x] Both show reason: "Duplicate track, kept oldest (added 3/11/2025)"
+- [x] Expected: One kept (3/11/2025), one removed (3/14/2025)
+- [x] Root cause: Track matching used only Spotify ID, so both instances matched same removed track
+- [x] Fix: Use unique key (ID + addedAt timestamp) to distinguish duplicate instances
+
+### Na Na Na Not Detected as Duplicate
+- [ ] "Na Na Na" from "Danger Days" (2015-09-19 08:03:17) - Kept
+- [ ] "Na Na Na" from "May Death Never Stop You" (2015-09-19 08:02:52) - Kept
+- [ ] Both kept despite being same song from different albums
+- [ ] Need to verify: Are these different album types or should they be duplicates?
+
+### CSV Sort Order Wrong
+- [x] Database query returns tracks in DESC order (newest first) - line 83 in jobsDb.ts
+- [ ] Need to verify: Is the issue in CSV export or in UI display?
+- [ ] User says: default order is correct but backwards (wants newest at top)
+- [ ] User says: clicking "Sort by Newest" shows oldest first (reversed)
+- [ ] Skipping for now - need user clarification on expected behavior
+
+### Warning Banner Needed
+- [x] Add prominent warning banner on results page
+- [x] Message: "⚠️ Please review the results carefully - some songs may have been incorrectly identified as duplicates"
+- [x] Encourage users to check CSV export before accepting cleaned playlist
+- [x] Added yellow warning card with AlertCircle icon above Track Analysis section
+- [x] Includes tip about checking for different album types (Acoustic, Live, Deluxe)

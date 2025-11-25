@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
-import { Music, ExternalLink, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Music, ExternalLink, Loader2, CheckCircle2, XCircle, Clock, AlertCircle } from "lucide-react";
 import { useLocation, useParams } from "wouter";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -292,6 +292,27 @@ export default function JobStatus() {
             )}
           </CardContent>
         </Card>
+        
+        {/* Warning Banner */}
+        {tracks && tracks.length > 0 && removedTracks.length > 0 && (
+          <Card className="bg-yellow-500/10 border-yellow-500/20">
+            <CardContent className="pt-6">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="h-5 w-5 text-yellow-500 mt-0.5 flex-shrink-0" />
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-yellow-500">Please Review Results Carefully</h3>
+                  <p className="text-sm text-muted-foreground">
+                    The duplicate detection algorithm may occasionally identify songs incorrectly. 
+                    Please review the removed tracks list below and export to CSV for detailed analysis before accepting the cleaned playlist.
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    <strong>Tip:</strong> Check for songs from different album types (Acoustic, Live, Deluxe) that should be kept as separate versions.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
         
         {/* Concerts */}
         {concerts.length > 0 && (
