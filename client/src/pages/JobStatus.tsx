@@ -68,6 +68,33 @@ export default function JobStatus() {
     }
   }, [authLoading, isAuthenticated, setLocation]);
   
+  // Calculate elapsed time - must be before conditional returns (Rules of Hooks)
+  const [elapsedTime, setElapsedTime] = useState('');
+  
+  useEffect(() => {
+    if (!data?.job?.createdAt) return;
+    
+    const updateElapsedTime = () => {
+      const start = new Date(data.job.createdAt).getTime();
+      const now = Date.now();
+      const diff = Math.floor((now - start) / 1000); // seconds
+      
+      const minutes = Math.floor(diff / 60);
+      const seconds = diff % 60;
+      
+      if (minutes > 0) {
+        setElapsedTime(`${minutes}m ${seconds}s`);
+      } else {
+        setElapsedTime(`${seconds}s`);
+      }
+    };
+    
+    updateElapsedTime();
+    const interval = setInterval(updateElapsedTime, 1000);
+    
+    return () => clearInterval(interval);
+  }, [data?.job?.createdAt]);
+  
   if (authLoading || isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -97,31 +124,6 @@ export default function JobStatus() {
   
   const { job, tracks, concerts } = data;
   const isRunning = !['completed', 'failed'].includes(job.status);
-  
-  // Calculate elapsed time
-  const [elapsedTime, setElapsedTime] = useState('');
-  
-  useEffect(() => {
-    const updateElapsedTime = () => {
-      const start = new Date(job.createdAt).getTime();
-      const now = Date.now();
-      const diff = Math.floor((now - start) / 1000); // seconds
-      
-      const minutes = Math.floor(diff / 60);
-      const seconds = diff % 60;
-      
-      if (minutes > 0) {
-        setElapsedTime(`${minutes}m ${seconds}s`);
-      } else {
-        setElapsedTime(`${seconds}s`);
-      }
-    };
-    
-    updateElapsedTime();
-    const interval = setInterval(updateElapsedTime, 1000);
-    
-    return () => clearInterval(interval);
-  }, [job.createdAt]);
   
   const getStatusIcon = () => {
     if (job.status === 'completed') return <CheckCircle2 className="h-6 w-6 text-green-500" />;

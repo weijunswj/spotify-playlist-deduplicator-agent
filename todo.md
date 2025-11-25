@@ -41,3 +41,11 @@
 - [x] Comprehensive test coverage (33 tests passing)
 - [x] Double validation for track IDs
 - [x] Detailed error logging
+
+
+## Critical Bug - React Hooks Violation
+- [x] "Rendered more hooks than during the previous render" error in JobStatus
+- [x] Root cause: useState and useEffect for elapsed time added AFTER conditional returns
+- [x] Fix: Move all hooks to top of component before any conditional logic
+- [x] React Rules: Hooks must be called in same order every render
+- [x] Used optional chaining to handle undefined data safely
