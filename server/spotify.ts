@@ -190,9 +190,12 @@ function detectDuplicates(
     let baseName = track.name;
     // Remove content in parentheses and brackets
     baseName = baseName.replace(/\s*[\(\[].*?[\)\]]/g, '');
-    // Remove common live/remix/featured patterns
-    baseName = baseName.replace(/\s*-\s*(live|remix|remaster|feat\.?|ft\.?|with|featuring).*$/i, '');
-    baseName = baseName.replace(/\s*\/\s*.*$/i, ''); // Remove everything after /
+    // Remove everything after / (collaborations like "Numb / Encore")
+    baseName = baseName.replace(/\s*\/\s*.*$/i, '');
+    // Remove dash followed by text containing remix/live/feat keywords
+    if (/\s*-\s*.*\b(live|remix|remaster|feat|ft|with|featuring)\b/i.test(baseName)) {
+      baseName = baseName.replace(/\s*-\s*.*$/i, '');
+    }
     baseName = baseName.trim();
     
     const baseKey = normalizeString(baseName) + '|' + normalizeString(track.primaryArtist);

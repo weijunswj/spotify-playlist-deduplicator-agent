@@ -114,3 +114,10 @@
 - [x] "Numb / Encore" (feat. JAY-Z) is kept (should be removed with unchecked "Keep featured")
 - [x] Concerts CSV is empty - concert search working, just no concerts found for those artists in Singapore
 - [x] Root cause: Duplicate detection logic not grouping live/featured versions with studio version - FIXED
+
+## Featured/Remix Detection Still Not Working
+- [x] "Numb / Encore" (JAY-Z) is kept - this is correct (different artist = different song, not a duplicate)
+- [x] "Beat It (2008 with Fergie Remix) (with Fergie)" is kept - FIXED (improved normalization regex)
+- [x] Live detection now works correctly ✓
+- [x] Investigate why track type detection isn't identifying these as featured/remix - root cause was normalization regex
+- [x] Fixed: Now checks if dash-suffix contains remix/live/feat keywords ANYWHERE in the text, not just immediately after dash
