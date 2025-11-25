@@ -83,3 +83,10 @@
 - [x] Update backend API to accept new checkbox parameters
 - [x] Update frontend form UI with three checkboxes
 - [x] Write comprehensive vitest tests for duplicate detection logic
+
+## Bug Fix: Duplicate Detection Not Filtering Properly
+- [x] Investigate why live/featured/remix versions are kept even when checkboxes are unchecked
+- [x] Fix detectDuplicates function to properly remove versions based on checkbox state
+- [x] Fix detectTrackType to check for feat./ft./with in track name instead of artist count
+- [x] Test with vitest (all 13 tests passing)
+- [x] Verify default behavior (all unchecked) only keeps studio versions

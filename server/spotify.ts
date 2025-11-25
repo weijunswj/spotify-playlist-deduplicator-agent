@@ -155,9 +155,10 @@ function detectTrackType(track: SpotifyTrack): {
 } {
   const nameLower = track.name.toLowerCase();
   const isLive = /\blive\b|live from|live at|live in|live session/i.test(track.name);
-  const isRemix = /\bremix\b|remaster|\bwith\b.*feat|\(feat/i.test(track.name);
-  const isFeatured = track.artists.length > 1; // More than just primary artist
-  const isStudio = !isLive && !isRemix;
+  const isRemix = /\bremix\b|remaster/i.test(track.name);
+  // Featured: must have feat./ft. in name OR multiple artists (but prioritize name check)
+  const isFeatured = /\bfeat\.?\b|\bft\.?\b|\bwith\b/i.test(track.name);
+  const isStudio = !isLive && !isRemix && !isFeatured;
   
   return { isLive, isRemix, isFeatured, isStudio };
 }
