@@ -199,3 +199,11 @@
 - [x] Root cause: Normalization too aggressive, needs to preserve special characters but be case-insensitive - FIXED
 - [x] Fix: Use case-insensitive comparison WITHOUT removing special characters - IMPLEMENTED
 - [x] Fix: Album type now part of grouping key, so studio/acoustic/live/deluxe are treated as separate songs
+
+
+## Critical Bug - Invalid base62 ID Error
+- [x] Playlist creation failing with "Invalid base62 id" error
+- [x] Root cause: Fallback track IDs (unknown-trackname-artist) being sent to Spotify API
+- [x] Fix: Filter out tracks without valid Spotify IDs before playlist creation
+- [x] Only include tracks with real Spotify IDs (not starting with "unknown-")
+- [x] Added logging to show which tracks are skipped due to invalid IDs
