@@ -226,8 +226,8 @@ export default function Home() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Spotify Connection Status */}
-                <Card className={spotifyConnection.data?.connected ? "bg-green-500/10 border-green-500/20" : "bg-yellow-500/10 border-yellow-500/20"}>
-                  <CardContent className="pt-6">
+                <Card className={spotifyConnection.data?.connected ? "bg-green-500/10 border-green-500/20" : "bg-yellow-500/10 border-yellow-500/20"} style={{paddingTop: '0px', paddingBottom: '0px'}}>
+                  <CardContent className="pt-6" style={{paddingTop: '20px', paddingBottom: '20px'}}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3 flex-1">
                         {spotifyConnection.data?.connected && spotifyProfile.data?.imageUrl && (

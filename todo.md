@@ -59,3 +59,8 @@
 
 ## Minor Fix
 - [x] Fix padding typo: "024px" should be "24px" in JobStatus
+
+
+## Fix Duplicate Style Attribute
+- [x] Remove duplicate style attribute in Home.tsx line 229
+- [x] Merge into single style attribute with paddingTop: 20px, paddingBottom: 20px
