@@ -282,10 +282,19 @@ async function processJob(jobId: number, input: any, userId: number) {
     if (removedCount > 0) {
       // Step 2: Create cleaned playlist (50-70%)
       await updateJob(jobId, { status: 'creating_playlist', progress: 60 });
+      
+      // Refresh token before creating playlist (in case analysis took a long time)
+      const { getValidSpotifyToken } = await import('./spotifyAuth');
+      const refreshedToken = await getValidSpotifyToken(userId);
+      if (!refreshedToken) {
+        throw new Error('Spotify token expired. Please reconnect your account.');
+      }
+      const refreshedSpotify = createSpotifyClient(refreshedToken);
+      
       const keptTracks = analysis.tracks.filter(t => t.kept).map(t => t.track.id);
-      const spotifyUserId = await getCurrentUserId(spotify);
+      const spotifyUserId = await getCurrentUserId(refreshedSpotify);
       cleanedPlaylist = await createCleanedPlaylist(
-        spotify,
+        refreshedSpotify,
         analysis.playlistName,
         keptTracks,
         spotifyUserId

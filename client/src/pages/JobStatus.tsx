@@ -272,14 +272,17 @@ export default function JobStatus() {
               </Card>
             )}
             
-            {job.cleanedPlaylistUrl && (
+            {/* Show CSV export as soon as tracks are available (after analysis) */}
+            {tracks && tracks.length > 0 && (
               <div className="flex items-center gap-2">
-                <Button asChild>
-                  <a href={job.cleanedPlaylistUrl} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                    Open Cleaned Playlist in Spotify
-                  </a>
-                </Button>
+                {job.cleanedPlaylistUrl && (
+                  <Button asChild>
+                    <a href={job.cleanedPlaylistUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="h-4 w-4 mr-2" />
+                      Open Cleaned Playlist in Spotify
+                    </a>
+                  </Button>
+                )}
                 <Button variant="outline" onClick={handleExportCSV} disabled={exportCSV.isFetching}>
                   {exportCSV.isFetching ? "Generating..." : "Export to CSV"}
                 </Button>

@@ -161,3 +161,9 @@
 - [x] Track count progress showing 0 instead of actual count - will show after analysis completes
 - [x] Track count progress styling needs improvement - now using Badge component with better formatting
 - [x] Improve track count display with better visual formatting - displays as "X tracks" or "X / Y tracks" in badge
+
+## New Issues
+- [x] Spotify token expiration during concert search - "Bad or expired token" error
+- [x] Add token refresh logic before playlist creation phase
+- [x] Show CSV export button as soon as playlist analysis completes (before concert search)
+- [x] Allow users to download results even if concert search is still running or fails
