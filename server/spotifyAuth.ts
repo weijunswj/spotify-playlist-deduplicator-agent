@@ -9,12 +9,28 @@ import { spotifyTokens, InsertSpotifyToken } from "../drizzle/schema";
 
 const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID!;
 const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET!;
-const SPOTIFY_REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI || 'https://3000-imgcgmmtbeizyohn64ecr-082db85e.manus-asia.computer/api/spotify/callback';
+
+/**
+ * Get redirect URI dynamically from request origin
+ */
+function getRedirectUri(origin?: string): string {
+  if (process.env.SPOTIFY_REDIRECT_URI) {
+    return process.env.SPOTIFY_REDIRECT_URI;
+  }
+  
+  // Use origin from request if available
+  if (origin) {
+    return `${origin}/api/spotify/callback`;
+  }
+  
+  // Fallback to default dev URL
+  return 'https://3000-imgcgmmtbeizyohn64ecr-082db85e.manus-asia.computer/api/spotify/callback';
+}
 
 /**
  * Generate Spotify authorization URL
  */
-export function getSpotifyAuthUrl(state: string): string {
+export function getSpotifyAuthUrl(state: string, origin?: string): string {
   const scopes = [
     'playlist-read-private',
     'playlist-read-collaborative',
@@ -22,12 +38,15 @@ export function getSpotifyAuthUrl(state: string): string {
     'playlist-modify-private'
   ];
   
+  const redirectUri = getRedirectUri(origin);
+  
   const params = new URLSearchParams({
     client_id: SPOTIFY_CLIENT_ID,
     response_type: 'code',
-    redirect_uri: SPOTIFY_REDIRECT_URI,
+    redirect_uri: redirectUri,
     scope: scopes.join(' '),
     state,
+    show_dialog: 'true', // Always show auth dialog for better mobile experience
   });
   
   return `https://accounts.spotify.com/authorize?${params}`;
@@ -36,11 +55,13 @@ export function getSpotifyAuthUrl(state: string): string {
 /**
  * Exchange authorization code for access token
  */
-export async function exchangeCodeForToken(code: string): Promise<{
+export async function exchangeCodeForToken(code: string, origin?: string): Promise<{
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
 }> {
+  const redirectUri = getRedirectUri(origin);
+  
   const response = await fetch('https://accounts.spotify.com/api/token', {
     method: 'POST',
     headers: {
@@ -50,7 +71,7 @@ export async function exchangeCodeForToken(code: string): Promise<{
     body: new URLSearchParams({
       grant_type: 'authorization_code',
       code,
-      redirect_uri: SPOTIFY_REDIRECT_URI
+      redirect_uri: redirectUri
     })
   });
   

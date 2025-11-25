@@ -22,8 +22,9 @@ export const appRouter = router({
     // Get Spotify auth URL
     getAuthUrl: protectedProcedure.query(async ({ ctx }) => {
       const { getSpotifyAuthUrl } = await import('./spotifyAuth');
-      const state = `${ctx.user.id}-${Date.now()}`;
-      return { url: getSpotifyAuthUrl(state), state };
+      const state = Math.random().toString(36).substring(7);
+      const origin = ctx.req.headers.origin || `${ctx.req.protocol}://${ctx.req.headers.host}`;
+      return { url: getSpotifyAuthUrl(state, origin), state };
     }),
     
     // Check if user has Spotify connected

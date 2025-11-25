@@ -27,7 +27,8 @@ export async function handleSpotifyCallback(req: Request, res: Response) {
     }
     
     // Exchange code for tokens
-    const { accessToken, refreshToken, expiresIn } = await exchangeCodeForToken(code as string);
+    const origin = `${req.protocol}://${req.get('host')}`;
+    const { accessToken, refreshToken, expiresIn } = await exchangeCodeForToken(code as string, origin);
     
     // Store tokens with auto-delete after 24 hours
     await storeSpotifyToken(userId, accessToken, refreshToken, expiresIn);

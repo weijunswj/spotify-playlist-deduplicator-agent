@@ -44,3 +44,8 @@
 - [x] Add progress indicators with percentage during job processing
 - [x] Add playlist preview (first 10-20 tracks) before starting job
 - [x] Update rate limit display to remove Google Sheets API
+
+## Bug Fixes
+- [x] Fix Spotify OAuth redirect URI error on mobile (ERR_BLOCKED_BY_RESPONSE)
+- [x] Add dynamic redirect URI detection
+- [x] Improve OAuth error handling (show_dialog for mobile)
