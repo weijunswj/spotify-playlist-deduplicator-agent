@@ -214,3 +214,10 @@
 - [x] May need to validate track ID format (base62) before sending to Spotify
 - [x] Consider checking if track.id is null/undefined in addition to "unknown-" prefix
 - [x] Added comprehensive isValidSpotifyId() function that checks format, length, and characters
+
+## Persistent Invalid base62 ID Error - Need Deep Debugging
+- [x] Check createCleanedPlaylist function for batching logic - batching correctly at 100 tracks
+- [x] Add logging at the exact point where Spotify API is called - added detailed logging
+- [x] Log the actual track IDs being sent to Spotify - logs invalid IDs with type and length
+- [x] Check if issue is with batch size (Spotify limit is 100 tracks per request) - batch size is correct
+- [x] Validate track IDs immediately before API call, not just in router - added double validation

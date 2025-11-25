@@ -332,11 +332,40 @@ export async function createCleanedPlaylist(
   
   rateLimiter.recordCall('spotify');
   
+  // Validate track IDs one more time before creating URIs
+  const isValidSpotifyId = (id: string): boolean => {
+    if (!id || typeof id !== 'string') return false;
+    if (id.startsWith('unknown-')) return false;
+    if (!/^[a-zA-Z0-9]+$/.test(id)) return false;
+    if (id.length < 10 || id.length > 30) return false;
+    return true;
+  };
+  
+  const validTrackIds = trackIds.filter(id => {
+    const valid = isValidSpotifyId(id);
+    if (!valid) {
+      console.error(`[createCleanedPlaylist] Invalid track ID detected: "${id}" (type: ${typeof id}, length: ${id?.length || 0})`);
+    }
+    return valid;
+  });
+  
+  if (validTrackIds.length < trackIds.length) {
+    console.warn(`[createCleanedPlaylist] Filtered out ${trackIds.length - validTrackIds.length} invalid track IDs`);
+  }
+  
+  if (validTrackIds.length === 0) {
+    throw new Error('No valid track IDs to add to playlist');
+  }
+  
+  console.log(`[createCleanedPlaylist] Adding ${validTrackIds.length} tracks to playlist "${cleanedName}"`);
+  
   // Add tracks in batches of 100
   const batchSize = 100;
-  for (let i = 0; i < trackIds.length; i += batchSize) {
-    const batch = trackIds.slice(i, i + batchSize);
+  for (let i = 0; i < validTrackIds.length; i += batchSize) {
+    const batch = validTrackIds.slice(i, i + batchSize);
     const uris = batch.map(id => `spotify:track:${id}`);
+    
+    console.log(`[createCleanedPlaylist] Adding batch ${Math.floor(i / batchSize) + 1} (${batch.length} tracks)`);
     
     await rateLimiter.waitIfNeeded('spotify');
     await spotify.playlists.addItemsToPlaylist(playlist.id, uris);
