@@ -22,7 +22,8 @@ export const appRouter = router({
     // Get Spotify auth URL
     getAuthUrl: protectedProcedure.query(async ({ ctx }) => {
       const { getSpotifyAuthUrl } = await import('./spotifyAuth');
-      const state = Math.random().toString(36).substring(7);
+      // Include user ID in state for callback
+      const state = `${ctx.user.id}-${Math.random().toString(36).substring(7)}`;
       // Force HTTPS for Manus proxy (it terminates SSL)
       const origin = `https://${ctx.req.headers.host}`;
       return { url: getSpotifyAuthUrl(state, origin), state };
@@ -39,6 +40,32 @@ export const appRouter = router({
       const { deleteSpotifyToken } = await import('./spotifyAuth');
       await deleteSpotifyToken(ctx.user.id);
       return { success: true };
+    }),
+    
+    // Get user's playlists
+    getUserPlaylists: protectedProcedure.query(async ({ ctx }) => {
+      const { getValidSpotifyToken } = await import('./spotifyAuth');
+      const { getUserPlaylists } = await import('./spotify');
+      
+      const accessToken = await getValidSpotifyToken(ctx.user.id);
+      if (!accessToken) {
+        throw new Error('Spotify not connected');
+      }
+      
+      return await getUserPlaylists(accessToken);
+    }),
+    
+    // Get Spotify user profile
+    getUserProfile: protectedProcedure.query(async ({ ctx }) => {
+      const { getValidSpotifyToken } = await import('./spotifyAuth');
+      const { getUserProfile } = await import('./spotify');
+      
+      const accessToken = await getValidSpotifyToken(ctx.user.id);
+      if (!accessToken) {
+        return null;
+      }
+      
+      return await getUserProfile(accessToken);
     }),
   }),
   

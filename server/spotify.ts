@@ -45,6 +45,39 @@ export function createSpotifyClient(accessToken: string): SpotifyApi {
 }
 
 /**
+ * Get user's Spotify profile
+ */
+export async function getUserProfile(accessToken: string) {
+  const spotify = createSpotifyClient(accessToken);
+  const profile = await spotify.currentUser.profile();
+  
+  return {
+    id: profile.id,
+    displayName: profile.display_name,
+    email: profile.email,
+    imageUrl: profile.images?.[0]?.url || null,
+    country: profile.country,
+    product: profile.product
+  };
+}
+
+/**
+ * Get user's playlists
+ */
+export async function getUserPlaylists(accessToken: string) {
+  const spotify = createSpotifyClient(accessToken);
+  const playlists = await spotify.currentUser.playlists.playlists(50);
+  
+  return playlists.items.map(playlist => ({
+    id: playlist.id,
+    name: playlist.name,
+    trackCount: playlist.tracks?.total || 0,
+    owner: playlist.owner.display_name,
+    imageUrl: playlist.images[0]?.url || null
+  }));
+}
+
+/**
  * Extract playlist ID from URL or return as-is if already an ID
  */
 export function extractPlaylistId(urlOrId: string): string {

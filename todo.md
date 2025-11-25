@@ -50,3 +50,10 @@
 - [x] Add dynamic redirect URI detection
 - [x] Improve OAuth error handling (show_dialog for mobile)
 - [x] Fix INVALID_CLIENT error - force HTTPS in redirect URI for Manus proxy
+
+## New Features & Fixes
+- [x] Fix OAuth callback - connection status not updating after successful auth
+- [x] Add getUserPlaylists endpoint to fetch user's playlists
+- [x] Show connected Spotify account details (name, email, profile picture)
+- [x] Replace playlist URL input with playlist selection dropdown
+- [x] Add playlist picker UI with track counts

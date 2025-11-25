@@ -50,6 +50,14 @@ export default function Home() {
   const spotifyConnection = trpc.spotify.checkConnection.useQuery(undefined, {
     enabled: isAuthenticated
   });
+  
+  const spotifyProfile = trpc.spotify.getUserProfile.useQuery(undefined, {
+    enabled: isAuthenticated && (spotifyConnection.data?.connected || false)
+  });
+  
+  const playlists = trpc.spotify.getUserPlaylists.useQuery(undefined, {
+    enabled: isAuthenticated && (spotifyConnection.data?.connected || false)
+  });
   const getAuthUrl = trpc.spotify.getAuthUrl.useQuery(undefined, {
     enabled: false // Only fetch when needed
   });
@@ -221,15 +229,31 @@ export default function Home() {
                 <Card className={spotifyConnection.data?.connected ? "bg-green-500/10 border-green-500/20" : "bg-yellow-500/10 border-yellow-500/20"}>
                   <CardContent className="pt-6">
                     <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-semibold">
-                          {spotifyConnection.data?.connected ? "✓ Spotify Connected" : "⚠ Spotify Not Connected"}
-                        </p>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          {spotifyConnection.data?.connected 
-                            ? "Your Spotify token will auto-delete after 24 hours for privacy"
-                            : "Connect your Spotify account to clean playlists"}
-                        </p>
+                      <div className="flex items-center gap-3 flex-1">
+                        {spotifyConnection.data?.connected && spotifyProfile.data?.imageUrl && (
+                          <img 
+                            src={spotifyProfile.data.imageUrl} 
+                            alt={spotifyProfile.data.displayName || 'User'}
+                            className="w-12 h-12 rounded-full"
+                          />
+                        )}
+                        <div>
+                          <p className="font-semibold">
+                            {spotifyConnection.data?.connected ? "✓ Spotify Connected" : "⚠ Spotify Not Connected"}
+                          </p>
+                          {spotifyConnection.data?.connected && spotifyProfile.data ? (
+                            <div className="text-sm text-muted-foreground mt-1">
+                              <p>{spotifyProfile.data.displayName || 'Spotify User'}</p>
+                              {spotifyProfile.data.email && (
+                                <p className="text-xs">{spotifyProfile.data.email}</p>
+                              )}
+                            </div>
+                          ) : (
+                            <p className="text-sm text-muted-foreground mt-1">
+                              Connect your Spotify account to clean playlists
+                            </p>
+                          )}
+                        </div>
                       </div>
                       {spotifyConnection.data?.connected ? (
                         <Button
@@ -255,17 +279,30 @@ export default function Home() {
                 </Card>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="playlist">Playlist URL</Label>
-                  <Input
-                    id="playlist"
-                    placeholder="https://open.spotify.com/playlist/..."
-                    value={playlistUrl}
-                    onChange={(e) => setPlaylistUrl(e.target.value)}
-                    required
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Copy the link from Spotify: Right-click playlist → Share → Copy link
-                  </p>
+                  <Label htmlFor="playlist">Select Playlist</Label>
+                  {spotifyConnection.data?.connected && playlists.data ? (
+                    <Select value={playlistUrl} onValueChange={setPlaylistUrl}>
+                      <SelectTrigger id="playlist">
+                        <SelectValue placeholder="Choose a playlist..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {playlists.data.map((playlist) => (
+                          <SelectItem key={playlist.id} value={`https://open.spotify.com/playlist/${playlist.id}`}>
+                            <div className="flex items-center gap-2">
+                              <span>{playlist.name}</span>
+                              <span className="text-xs text-muted-foreground">({playlist.trackCount} tracks)</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Input
+                      id="playlist"
+                      placeholder="Connect Spotify to see your playlists"
+                      disabled
+                    />
+                  )}
                   {spotifyConnection.data?.connected && playlistUrl && (
                     <Button
                       type="button"
