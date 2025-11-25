@@ -20,9 +20,7 @@ export default function Home() {
   const [countryCode, setCountryCode] = useState("US");
   const [removeUnavailable, setRemoveUnavailable] = useState(false);
   const [useTicketmaster, setUseTicketmaster] = useState(false);
-  const [keepLive, setKeepLive] = useState(false);
-  const [keepFeatured, setKeepFeatured] = useState(false);
-  const [keepRemix, setKeepRemix] = useState(false);
+
   const [countryDetected, setCountryDetected] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   
@@ -116,10 +114,7 @@ export default function Home() {
       playlistUrl,
       countryCode,
       removeUnavailable,
-      useTicketmaster,
-      keepLive,
-      keepFeatured,
-      keepRemix
+      useTicketmaster
     });
   };
   
@@ -396,48 +391,7 @@ export default function Home() {
                   </div>
                 </div>
                 
-                {/* Duplicate Detection Options */}
-                <div className="space-y-2">
-                  <Label className="text-base font-semibold">Duplicate Detection</Label>
-                  <p className="text-sm text-muted-foreground">
-                    By default, only original studio versions are kept. Check options below to also keep:
-                  </p>
-                  <div className="space-y-3 mt-3">
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id="keep-live"
-                        checked={keepLive}
-                        onCheckedChange={(checked) => setKeepLive(checked === true)}
-                      />
-                      <Label htmlFor="keep-live" className="cursor-pointer font-normal">
-                        Keep live versions (1 per song)
-                      </Label>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id="keep-featured"
-                        checked={keepFeatured}
-                        onCheckedChange={(checked) => setKeepFeatured(checked === true)}
-                      />
-                      <Label htmlFor="keep-featured" className="cursor-pointer font-normal">
-                        Keep featured collaborations (1 per song)
-                      </Label>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id="keep-remix"
-                        checked={keepRemix}
-                        onCheckedChange={(checked) => setKeepRemix(checked === true)}
-                      />
-                      <Label htmlFor="keep-remix" className="cursor-pointer font-normal">
-                        Keep remixes (1 per song)
-                      </Label>
-                    </div>
-                  </div>
-                </div>
-                
+
                 {/* Rate Limits Display */}
                 {rateLimits.data && (
                   <Card className="bg-muted/50">

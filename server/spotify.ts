@@ -162,9 +162,18 @@ function detectTrackType(track: SpotifyTrack): {
   isStudio: boolean;
 } {
   const nameLower = track.name.toLowerCase();
-  const isLive = /\blive\b|live from|live at|live in|live session/i.test(track.name);
-  const isRemix = /\bremix\b|remaster/i.test(track.name);
-  // Featured: must have feat./ft. in name OR multiple artists (but prioritize name check)
+  const albumLower = track.album.toLowerCase();
+  
+  // Check both track name AND album name for live indicators
+  const isLive = /\blive\b|live from|live at|live in|live session/i.test(track.name) ||
+                 /\blive\b|live from|live at|live in|live session/i.test(track.album);
+  
+  // Check both track name AND album name for remix/alternate version indicators
+  // Remix includes: remix, remaster, acoustic, orchestra, rock mix, redial, radio edit, etc.
+  const isRemix = /\bremix\b|remaster|acoustic|orchestra|\brock mix\b|redial|radio edit|\bmix\b|\bversion\b/i.test(track.name) ||
+                  /acoustic versions?|\bremix\b|remaster|deluxe/i.test(track.album);
+  
+  // Featured: must have feat./ft. in name
   const isFeatured = /\bfeat\.?\b|\bft\.?\b|\bwith\b/i.test(track.name);
   const isStudio = !isLive && !isRemix && !isFeatured;
   
@@ -175,30 +184,15 @@ function detectTrackType(track: SpotifyTrack): {
  * Detect duplicates and decide which to keep based on user preferences
  */
 function detectDuplicates(
-  tracks: SpotifyTrack[],
-  options: {
-    keepLive: boolean;
-    keepFeatured: boolean;
-    keepRemix: boolean;
-  }
+  tracks: SpotifyTrack[]
 ): { kept: Array<SpotifyTrack & { removalDetails?: string }>, removed: Array<SpotifyTrack & { removalDetails: string }> } {
   // Group tracks by normalized name + primary artist
   const groups = new Map<string, SpotifyTrack[]>();
   
   for (const track of tracks) {
-    // Normalize track name: remove parentheses/brackets content, live/remix/featured indicators
-    let baseName = track.name;
-    // Remove content in parentheses and brackets
-    baseName = baseName.replace(/\s*[\(\[].*?[\)\]]/g, '');
-    // Remove everything after / (collaborations like "Numb / Encore")
-    baseName = baseName.replace(/\s*\/\s*.*$/i, '');
-    // Remove dash followed by text containing remix/live/feat keywords
-    if (/\s*-\s*.*\b(live|remix|remaster|feat|ft|with|featuring)\b/i.test(baseName)) {
-      baseName = baseName.replace(/\s*-\s*.*$/i, '');
-    }
-    baseName = baseName.trim();
-    
-    const baseKey = normalizeString(baseName) + '|' + normalizeString(track.primaryArtist);
+    // Use exact track name + artist for grouping
+    // This treats "Song" and "Song (Acoustic)" as different songs
+    const baseKey = normalizeString(track.name) + '|' + normalizeString(track.primaryArtist);
     if (!groups.has(baseKey)) {
       groups.set(baseKey, []);
     }
@@ -219,72 +213,11 @@ function detectDuplicates(
     // Sort by added_at (oldest first)
     const sorted = [...groupTracks].sort((a, b) => a.addedAt.getTime() - b.addedAt.getTime());
     
-    // Categorize tracks
-    const studios: SpotifyTrack[] = [];
-    const lives: SpotifyTrack[] = [];
-    const remixes: SpotifyTrack[] = [];
-    const featureds: SpotifyTrack[] = [];
-    
-    for (const track of sorted) {
-      const type = detectTrackType(track);
-      if (type.isLive) lives.push(track);
-      else if (type.isRemix) remixes.push(track);
-      else if (type.isFeatured) featureds.push(track);
-      else studios.push(track);
-    }
-    
-    // Always keep 1 studio version (oldest)
-    if (studios.length > 0) {
-      kept.push(studios[0]);
-      for (let i = 1; i < studios.length; i++) {
-        (studios[i] as any).removalDetails = `Duplicate studio version, kept oldest (added ${studios[0].addedAt.toLocaleDateString()})`;
-        removed.push(studios[i] as any);
-      }
-    } else if (groupTracks.length > 0) {
-      // No studio version, keep oldest overall
-      kept.push(sorted[0]);
-    }
-    
-    // Keep 1 live version if option enabled
-    if (options.keepLive && lives.length > 0) {
-      kept.push(lives[0]);
-      for (let i = 1; i < lives.length; i++) {
-        (lives[i] as any).removalDetails = `Duplicate live version, kept oldest live (added ${lives[0].addedAt.toLocaleDateString()})`;
-        removed.push(lives[i] as any);
-      }
-    } else {
-      for (const live of lives) {
-        (live as any).removalDetails = `Live version removed (keep live versions not enabled)`;
-        removed.push(live as any);
-      }
-    }
-    
-    // Keep 1 featured version if option enabled
-    if (options.keepFeatured && featureds.length > 0) {
-      kept.push(featureds[0]);
-      for (let i = 1; i < featureds.length; i++) {
-        (featureds[i] as any).removalDetails = `Duplicate featured version, kept oldest featured (added ${featureds[0].addedAt.toLocaleDateString()})`;
-        removed.push(featureds[i] as any);
-      }
-    } else {
-      for (const featured of featureds) {
-        (featured as any).removalDetails = `Featured collaboration removed (keep featured not enabled)`;
-        removed.push(featured as any);
-      }
-    }
-    
-    // Keep 1 remix if option enabled
-    if (options.keepRemix && remixes.length > 0) {
-      kept.push(remixes[0]);
-      for (let i = 1; i < remixes.length; i++) {
-        (remixes[i] as any).removalDetails = `Duplicate remix, kept oldest remix (added ${remixes[0].addedAt.toLocaleDateString()})`;
-        removed.push(remixes[i] as any);
-      }
-    } else {
-      for (const remix of remixes) {
-        (remix as any).removalDetails = `Remix removed (keep remixes not enabled)`;
-        removed.push(remix as any);
-      }
+    // Keep oldest, remove all others
+    kept.push(sorted[0]);
+    for (let i = 1; i < sorted.length; i++) {
+      (sorted[i] as any).removalDetails = `Duplicate track, kept oldest (added ${sorted[0].addedAt.toLocaleDateString()})`;
+      removed.push(sorted[i] as any);
     }
   }
   
@@ -300,12 +233,7 @@ function detectDuplicates(
 export async function analyzePlaylist(
   spotify: SpotifyApi,
   playlistUrl: string,
-  removeUnavailable: boolean,
-  options: {
-    keepLive: boolean;
-    keepFeatured: boolean;
-    keepRemix: boolean;
-  } = { keepLive: false, keepFeatured: false, keepRemix: false }
+  removeUnavailable: boolean
 ): Promise<AnalysisResult> {
   const playlistId = extractPlaylistId(playlistUrl);
   const { tracks, playlistName } = await fetchPlaylistTracks(spotify, playlistId);
@@ -316,8 +244,8 @@ export async function analyzePlaylist(
   const unavailableTracks = tracks.filter(t => !t.isAvailable);
   const availableTracks = removeUnavailable ? tracks.filter(t => t.isAvailable) : tracks;
   
-  // Detect duplicates with user options
-  const { kept, removed } = detectDuplicates(availableTracks, options);
+  // Detect duplicates
+  const { kept, removed } = detectDuplicates(availableTracks);
   
   // Build result with reasons
   const trackInfo: DuplicateInfo[] = [];

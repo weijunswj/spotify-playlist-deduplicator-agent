@@ -139,7 +139,7 @@ export const appRouter = router({
           album: t.album || '',
           addedAt: t.addedAt,
           kept: Boolean(t.kept),
-          reason: t.reason || 'kept'
+          reason: t.removalDetails || t.reason || 'kept'
         })));
         
         const concertsCSV = generateConcertsCSV(concerts.map(c => ({
@@ -172,9 +172,6 @@ export const appRouter = router({
         countryCode: z.string().length(2),
         removeUnavailable: z.boolean().default(false),
         useTicketmaster: z.boolean().default(false),
-        keepLive: z.boolean().default(false),
-        keepFeatured: z.boolean().default(false),
-        keepRemix: z.boolean().default(false),
       }))
       .mutation(async ({ ctx, input }) => {
         const { createJob, updateJob, saveTracks, saveConcerts } = await import('./jobsDb');
@@ -189,9 +186,6 @@ export const appRouter = router({
           countryCode: input.countryCode,
           removeUnavailable: input.removeUnavailable ? 1 : 0,
           useTicketmaster: input.useTicketmaster ? 1 : 0,
-          keepLive: input.keepLive ? 1 : 0,
-          keepFeatured: input.keepFeatured ? 1 : 0,
-          keepRemix: input.keepRemix ? 1 : 0,
           status: 'pending',
         });
         
@@ -248,11 +242,7 @@ async function processJob(jobId: number, input: any, userId: number) {
     
     // Step 1: Analyze playlist (10-50%)
     await updateJob(jobId, { status: 'analyzing', progress: 10 });
-    const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable, {
-      keepLive: input.keepLive,
-      keepFeatured: input.keepFeatured,
-      keepRemix: input.keepRemix,
-    });
+    const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable);
     
     // Update total track count
     await updateJob(jobId, { totalTrackCount: analysis.tracks.length });
@@ -305,12 +295,25 @@ async function processJob(jobId: number, input: any, userId: number) {
       await updateJob(jobId, { progress: 70 });
     }
     
-    // Step 3: Search concerts (70-95%)
+    // Step 3: Search concerts (70-95%) with timeout
     await updateJob(jobId, { status: 'searching_concerts', progress: 75 });
     const keptTrackObjects = analysis.tracks.filter(t => t.kept).map(t => t.track);
     const artists = extractUniqueArtists(keptTrackObjects);
     const ticketmasterKey = input.useTicketmaster ? process.env.TICKETMASTER_API_KEY : undefined;
-    const concerts = await searchConcerts(artists, input.countryCode, ticketmasterKey);
+    
+    let concerts: any[] = [];
+    try {
+      // Add 60 second timeout to prevent infinite hanging
+      const concertSearchPromise = searchConcerts(artists, input.countryCode, ticketmasterKey);
+      const timeoutPromise = new Promise<never>((_, reject) => 
+        setTimeout(() => reject(new Error('Concert search timeout')), 60000)
+      );
+      concerts = await Promise.race([concertSearchPromise, timeoutPromise]);
+    } catch (error) {
+      console.error('[Concert Search] Error or timeout:', error);
+      // Continue with empty concerts array
+      concerts = [];
+    }
     
     // Save concerts
     const concertData = concerts.map(c => ({

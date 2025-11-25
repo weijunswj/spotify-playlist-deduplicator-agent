@@ -237,18 +237,11 @@ export default function JobStatus() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-2">
-                      <Badge variant={job.keepLive ? "default" : "outline"}>
-                        Live versions: {job.keepLive ? "Keep 1 per song" : "Remove all"}
-                      </Badge>
-                      <Badge variant={job.keepFeatured ? "default" : "outline"}>
-                        Featured: {job.keepFeatured ? "Keep 1 per song" : "Remove all"}
-                      </Badge>
-                      <Badge variant={job.keepRemix ? "default" : "outline"}>
-                        Remixes: {job.keepRemix ? "Keep 1 per song" : "Remove all"}
-                      </Badge>
                       {job.removeUnavailable ? (
                         <Badge variant="default">Removed unavailable tracks</Badge>
-                      ) : null}
+                      ) : (
+                        <Badge variant="outline">Kept unavailable tracks</Badge>
+                      )}
                     </div>
                   </CardContent>
                 </Card>

@@ -173,3 +173,17 @@
 - [x] Track order is wrong - should show latest additions (most recently added) first, not oldest
 - [x] Add UTF-8 BOM (Byte Order Mark) to CSV files for proper encoding in Excel
 - [x] Reverse track order by addedAt timestamp (descending) in getJobTracks query
+
+## Critical Bugs - Duplicate Detection REQUIREMENT CHANGED
+- [x] User wants acoustic/remix/rock mix versions treated as SEPARATE SONGS, not duplicates
+- [x] "Casual Sex" and "Casual Sex (Rock Mix)" should BOTH be kept (different versions)
+- [x] "Life Vest" and "Life Vest (Acoustic Version)" should BOTH be kept (different versions)
+- [x] Only remove TRUE duplicates: exact same track name + artist added multiple times
+- [x] Remove all the track type detection (live/remix/featured/acoustic)
+- [x] Remove the keepLive/keepFeatured/keepRemix checkboxes from UI
+- [x] Simplify: Group by exact track name + artist, keep oldest, remove rest
+
+## Concert Search Still Hanging
+- [x] Concert search still entering infinite loop despite rate limiter fix
+- [x] Added 60 second timeout to concert search to prevent infinite hanging
+- [ ] Consider making concert search optional/skippable if it's causing issues
