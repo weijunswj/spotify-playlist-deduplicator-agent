@@ -334,15 +334,16 @@ async function processJob(jobId: number, input: any, userId: number) {
     // Step 3: Search concerts (70-95%) with timeout
     await updateJob(jobId, { status: 'searching_concerts', progress: 75 });
     const keptTrackObjects = analysis.tracks.filter(t => t.kept).map(t => t.track);
-    const artists = extractUniqueArtists(keptTrackObjects);
+    const artists = extractUniqueArtists(keptTrackObjects); // Top 50 most frequent artists
+    console.log(`[Concert Search] Searching concerts for ${artists.length} artists`);
     const ticketmasterKey = input.useTicketmaster ? process.env.TICKETMASTER_API_KEY : undefined;
     
     let concerts: any[] = [];
     try {
-      // Add 60 second timeout to prevent infinite hanging
+      // Add 120 second timeout to prevent infinite hanging
       const concertSearchPromise = searchConcerts(artists, input.countryCode, ticketmasterKey);
       const timeoutPromise = new Promise<never>((_, reject) => 
-        setTimeout(() => reject(new Error('Concert search timeout')), 60000)
+        setTimeout(() => reject(new Error('Concert search timeout')), 120000)
       );
       concerts = await Promise.race([concertSearchPromise, timeoutPromise]);
     } catch (error) {

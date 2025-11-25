@@ -129,3 +129,20 @@
 - [x] Solution: Sort ASC (oldest first) so position reflects original timeline
 - [x] Position 1 = oldest track, last position = newest track
 - [x] Fixed: Reversed back to ASC order (line 310 in routers.ts)
+
+
+## Concert Search Not Working
+- [x] Concert search timing out (was 60s timeout)
+- [x] Fixed: Limited to top 50 most frequent artists (sorted by track count)
+- [x] Fixed: Increased timeout to 120 seconds
+- [x] Added logging to show how many artists are being searched
+- [x] Root cause: Too many unique artists in large playlists (5000+ tracks)
+
+## Spotify Sorting Limitation
+- [x] "Recently added" sorting doesn't work in cleaned playlist
+- [x] All tracks have same timestamp ("3 minutes ago")
+- [x] Spotify API doesn't allow setting custom timestamps
+- [x] Custom order works correctly (preserves timeline by position)
+- [x] Solution: Add delay between track batches to create different timestamps
+- [x] Implemented: 2 second delay between each batch of 100 tracks
+- [x] Now each batch gets a different timestamp, enabling "Recently added" sorting

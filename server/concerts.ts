@@ -232,14 +232,22 @@ export async function searchConcerts(
 }
 
 /**
- * Extract unique artists from track list
+ * Extract unique artists from track list, sorted by frequency
+ * Returns top N most frequent artists to avoid timeout
  */
-export function extractUniqueArtists(tracks: Array<{ primaryArtist: string }>): string[] {
-  const uniqueArtists = new Set<string>();
+export function extractUniqueArtists(tracks: Array<{ primaryArtist: string }>, limit: number = 50): string[] {
+  const artistCounts = new Map<string, number>();
   
   for (const track of tracks) {
-    uniqueArtists.add(track.primaryArtist);
+    const count = artistCounts.get(track.primaryArtist) || 0;
+    artistCounts.set(track.primaryArtist, count + 1);
   }
   
-  return Array.from(uniqueArtists);
+  // Sort by frequency (most tracks first) and take top N
+  const sortedArtists = Array.from(artistCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([artist]) => artist);
+  
+  return sortedArtists;
 }

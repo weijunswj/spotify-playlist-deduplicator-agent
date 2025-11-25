@@ -406,6 +406,13 @@ export async function createCleanedPlaylist(
       await spotify.playlists.addItemsToPlaylist(playlist.id, uris);
       rateLimiter.recordCall('spotify');
       console.log(`[createCleanedPlaylist] Batch ${Math.floor(i / batchSize) + 1} added successfully`);
+      
+      // Add 2 second delay between batches to create different timestamps
+      // This allows Spotify's "Recently added" sorting to work correctly
+      if (i + batchSize < validTrackIds.length) {
+        console.log(`[createCleanedPlaylist] Waiting 2 seconds before next batch...`);
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
     } catch (error) {
       console.error(`[createCleanedPlaylist] Error adding batch ${Math.floor(i / batchSize) + 1}:`, error);
       console.error(`[createCleanedPlaylist] Failed playlist ID: ${playlist.id}`);
