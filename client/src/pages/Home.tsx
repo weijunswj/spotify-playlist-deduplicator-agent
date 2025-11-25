@@ -20,7 +20,6 @@ export default function Home() {
   const [countryCode, setCountryCode] = useState("US");
   const [removeUnavailable, setRemoveUnavailable] = useState(false);
   const [useTicketmaster, setUseTicketmaster] = useState(false);
-  const [exportToSheets, setExportToSheets] = useState(true);
   const [countryDetected, setCountryDetected] = useState(false);
   
   // Auto-detect user country
@@ -89,8 +88,7 @@ export default function Home() {
       playlistUrl,
       countryCode,
       removeUnavailable,
-      useTicketmaster,
-      exportToSheets
+      useTicketmaster
     });
   };
   
@@ -295,17 +293,6 @@ export default function Home() {
                     />
                     <Label htmlFor="use-ticketmaster" className="cursor-pointer">
                       Use Ticketmaster API (more concert results)
-                    </Label>
-                  </div>
-                  
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="export-sheets"
-                      checked={exportToSheets}
-                      onCheckedChange={(checked) => setExportToSheets(checked === true)}
-                    />
-                    <Label htmlFor="export-sheets" className="cursor-pointer">
-                      Export results to Google Sheets
                     </Label>
                   </div>
                 </div>

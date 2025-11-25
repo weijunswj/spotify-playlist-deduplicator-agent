@@ -35,6 +35,6 @@
 - [x] Validate credentials with vitest
 
 ## Phase 5: UX Improvements
-- [x] Add "Export to Google Sheets" option (ticked by default)
 - [x] Auto-detect user country using geolocation API
+- [x] Add "Export to Google Sheets" button on results page
 - [ ] Implement Google Sheets export functionality

@@ -7,6 +7,7 @@ import { trpc } from "@/lib/trpc";
 import { Music, ExternalLink, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
 import { useLocation, useParams } from "wouter";
 import { useEffect } from "react";
+import { toast } from "sonner";
 
 export default function JobStatus() {
   const { id } = useParams<{ id: string }>();
@@ -174,6 +175,9 @@ export default function JobStatus() {
                     <ExternalLink className="h-4 w-4 mr-2" />
                     Open Cleaned Playlist in Spotify
                   </a>
+                </Button>
+                <Button variant="outline" onClick={() => toast.info("Google Sheets export coming soon!")}>
+                  Export to Sheets
                 </Button>
               </div>
             )}
