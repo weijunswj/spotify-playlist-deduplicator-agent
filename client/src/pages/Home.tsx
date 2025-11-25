@@ -21,6 +21,12 @@ export default function Home() {
   const [removeUnavailable, setRemoveUnavailable] = useState(false);
   const [useTicketmaster, setUseTicketmaster] = useState(false);
   const [countryDetected, setCountryDetected] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  
+  const preview = trpc.playlist.previewPlaylist.useQuery(
+    { playlistUrl },
+    { enabled: false } // Only fetch when user clicks preview
+  );
   
   // Auto-detect user country
   useEffect(() => {
@@ -71,15 +77,25 @@ export default function Home() {
     }
   };
   
+  const handlePreview = async () => {
+    if (!playlistUrl) {
+      toast.error("Please enter a playlist URL");
+      return;
+    }
+    
+    setShowPreview(true);
+    await preview.refetch();
+  };
+  
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!spotifyConnection.data?.connected) {
-      toast.error("Please connect your Spotify account first");
+      toast.error("Please connect Spotify first");
       return;
     }
     
-    if (!playlistUrl.trim()) {
+    if (!playlistUrl) {
       toast.error("Please enter a playlist URL");
       return;
     }
@@ -250,7 +266,46 @@ export default function Home() {
                   <p className="text-xs text-muted-foreground">
                     Copy the link from Spotify: Right-click playlist → Share → Copy link
                   </p>
+                  {spotifyConnection.data?.connected && playlistUrl && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handlePreview}
+                      disabled={preview.isFetching}
+                      className="mt-2"
+                    >
+                      {preview.isFetching ? "Loading..." : "Preview Playlist"}
+                    </Button>
+                  )}
                 </div>
+                
+                {/* Playlist Preview */}
+                {showPreview && preview.data && (
+                  <Card className="bg-muted/30">
+                    <CardHeader>
+                      <CardTitle className="text-base">{preview.data.name}</CardTitle>
+                      <CardDescription>
+                        {preview.data.totalTracks} tracks total • Showing first {preview.data.preview.length}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2 max-h-60 overflow-y-auto">
+                        {preview.data.preview.map((track, idx) => (
+                          <div key={idx} className="flex items-start gap-2 text-sm">
+                            <span className="text-muted-foreground w-6">{idx + 1}.</span>
+                            <div className="flex-1">
+                              <p className="font-medium">{track.name}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {track.artist} • {track.album}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
                 
                 <div className="space-y-2">
                   <Label htmlFor="country">Country (for concerts)</Label>
@@ -315,6 +370,9 @@ export default function Home() {
                           </div>
                         );
                       })}
+                      <p className="text-xs text-muted-foreground mt-2 pt-2 border-t">
+                        CSV export has no API limits ✓
+                      </p>
                     </CardContent>
                   </Card>
                 )}

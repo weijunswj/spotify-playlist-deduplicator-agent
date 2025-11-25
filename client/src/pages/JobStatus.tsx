@@ -15,6 +15,38 @@ export default function JobStatus() {
   const [, setLocation] = useLocation();
   const { isAuthenticated, loading: authLoading } = useAuth();
   
+  const exportCSV = trpc.playlist.exportCSV.useQuery(
+    { jobId },
+    { enabled: false } // Only fetch when user clicks export
+  );
+  
+  const handleExportCSV = async () => {
+    const result = await exportCSV.refetch();
+    if (!result.data) {
+      toast.error("Failed to generate CSV export");
+      return;
+    }
+    
+    const { summary, tracks, concerts, playlistName } = result.data;
+    const safeName = playlistName.replace(/[^a-z0-9]/gi, '_');
+    
+    // Download each CSV file
+    downloadCSV(summary, `${safeName}_summary.csv`);
+    downloadCSV(tracks, `${safeName}_tracks.csv`);
+    downloadCSV(concerts, `${safeName}_concerts.csv`);
+    
+    toast.success("CSV files downloaded!");
+  };
+  
+  const downloadCSV = (content: string, filename: string) => {
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+  
   const { data, isLoading, refetch } = trpc.playlist.getJob.useQuery(
     { jobId },
     { 
@@ -132,9 +164,26 @@ export default function JobStatus() {
           </CardHeader>
           <CardContent className="space-y-4">
             {isRunning && (
-              <div className="bg-muted/50 p-4 rounded-lg">
-                <p className="text-sm text-muted-foreground">
-                  Processing your playlist... This may take a few minutes depending on playlist size.
+              <div className="bg-muted/50 p-4 rounded-lg space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm text-muted-foreground">
+                    Processing your playlist...
+                  </p>
+                  <span className="text-sm font-mono text-primary">
+                    {job.progress || 0}%
+                  </span>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+                  <div 
+                    className="bg-primary h-full transition-all duration-500 ease-out"
+                    style={{ width: `${job.progress || 0}%` }}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {job.status === 'analyzing' && 'Analyzing playlist and detecting duplicates...'}
+                  {job.status === 'creating_playlist' && 'Creating cleaned playlist...'}
+                  {job.status === 'searching_concerts' && 'Searching for concerts...'}
+                  {job.status === 'pending' && 'Initializing...'}
                 </p>
               </div>
             )}
@@ -176,8 +225,8 @@ export default function JobStatus() {
                     Open Cleaned Playlist in Spotify
                   </a>
                 </Button>
-                <Button variant="outline" onClick={() => toast.info("Google Sheets export coming soon!")}>
-                  Export to Sheets
+                <Button variant="outline" onClick={handleExportCSV} disabled={exportCSV.isFetching}>
+                  {exportCSV.isFetching ? "Generating..." : "Export to CSV"}
                 </Button>
               </div>
             )}

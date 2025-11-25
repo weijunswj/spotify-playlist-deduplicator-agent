@@ -34,6 +34,7 @@ export const jobs = mysqlTable("jobs", {
   playlistUrl: text("playlistUrl").notNull(),
   playlistName: text("playlistName"),
   status: mysqlEnum("status", ["pending", "analyzing", "searching_concerts", "creating_playlist", "completed", "failed"]).default("pending").notNull(),
+  progress: int("progress").default(0), // 0-100 percentage
   removeUnavailable: int("removeUnavailable").default(0).notNull(),
   countryCode: varchar("countryCode", { length: 2 }).notNull(),
   useTicketmaster: int("useTicketmaster").default(0).notNull(),

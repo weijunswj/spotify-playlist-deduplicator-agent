@@ -41,6 +41,95 @@ export const appRouter = router({
   }),
   
   playlist: router({
+    // Preview playlist before cleaning
+    previewPlaylist: protectedProcedure
+      .input(z.object({ playlistUrl: z.string() }))
+      .query(async ({ ctx, input }) => {
+        const { getValidSpotifyToken } = await import('./spotifyAuth');
+        const { createSpotifyClient } = await import('./spotify');
+        
+        const accessToken = await getValidSpotifyToken(ctx.user.id);
+        if (!accessToken) {
+          throw new Error('Spotify not connected');
+        }
+        
+        const spotify = createSpotifyClient(accessToken);
+        
+        // Extract playlist ID from URL
+        const playlistIdMatch = input.playlistUrl.match(/playlist\/([a-zA-Z0-9]+)/);
+        if (!playlistIdMatch) {
+          throw new Error('Invalid playlist URL');
+        }
+        
+        const playlistId = playlistIdMatch[1];
+        
+        // Fetch playlist details
+        const playlist = await spotify.playlists.getPlaylist(playlistId);
+        const items = playlist.tracks.items.slice(0, 20); // First 20 tracks
+        
+        return {
+          name: playlist.name,
+          totalTracks: playlist.tracks.total,
+          preview: items.map((item: any) => ({
+            name: item.track?.name || 'Unknown',
+            artist: item.track?.artists?.[0]?.name || 'Unknown',
+            album: item.track?.album?.name || 'Unknown',
+          }))
+        };
+      }),
+    
+    // Export job results as CSV
+    exportCSV: protectedProcedure
+      .input(z.object({ jobId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        const { getJobById, getJobTracks, getJobConcerts } = await import('./jobsDb');
+        const { generateSummaryCSV, generateTracksCSV, generateConcertsCSV } = await import('./csvExport');
+        
+        const job = await getJobById(input.jobId);
+        if (!job || job.userId !== ctx.user.id) {
+          throw new Error('Job not found');
+        }
+        
+        const tracks = await getJobTracks(input.jobId);
+        const concerts = await getJobConcerts(input.jobId);
+        
+        // Generate CSVs
+        const summaryCSV = generateSummaryCSV({
+          playlistName: job.playlistName || 'Playlist',
+          originalCount: job.originalCount || 0,
+          finalCount: job.finalCount || 0,
+          duplicatesRemoved: job.duplicatesRemoved || 0,
+          unavailableRemoved: (job.originalCount || 0) - (job.finalCount || 0) - (job.duplicatesRemoved || 0),
+          concertsFound: job.concertsFound || 0,
+          cleanedPlaylistUrl: job.cleanedPlaylistUrl
+        });
+        
+        const tracksCSV = generateTracksCSV(tracks.map(t => ({
+          name: t.name,
+          artist: t.artist,
+          album: t.album || '',
+          addedAt: t.addedAt,
+          kept: Boolean(t.kept),
+          reason: t.reason || 'kept'
+        })));
+        
+        const concertsCSV = generateConcertsCSV(concerts.map(c => ({
+          artist: c.artist,
+          date: new Date(c.date),
+          venue: c.venue || '',
+          city: c.city || '',
+          ticketLink: c.ticketLink,
+          source: c.source
+        })));
+        
+        return {
+          summary: summaryCSV,
+          tracks: tracksCSV,
+          concerts: concertsCSV,
+          playlistName: job.playlistName || 'Playlist'
+        };
+      }),
+    
     // Get rate limit status
     getRateLimits: publicProcedure.query(async () => {
       const { rateLimiter } = await import('./rateLimiter');
@@ -73,6 +162,9 @@ export const appRouter = router({
         
         // Start async processing
         processJob(jobId, input, ctx.user.id).catch(console.error);
+        
+        // Update initial progress
+        await updateJob(jobId, { progress: 5 });
         
         return { jobId };
       }),
@@ -119,8 +211,8 @@ async function processJob(jobId: number, input: any, userId: number) {
     
     const spotify = createSpotifyClient(accessToken);
     
-    // Step 1: Analyze playlist
-    await updateJob(jobId, { status: 'analyzing' });
+    // Step 1: Analyze playlist (10-50%)
+    await updateJob(jobId, { status: 'analyzing', progress: 10 });
     const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable);
     
     // Save tracks
@@ -137,9 +229,10 @@ async function processJob(jobId: number, input: any, userId: number) {
       reason: t.reason,
     }));
     await saveTracks(jobId, trackData);
+    await updateJob(jobId, { progress: 50 });
     
-    // Step 2: Create cleaned playlist
-    await updateJob(jobId, { status: 'creating_playlist' });
+    // Step 2: Create cleaned playlist (50-70%)
+    await updateJob(jobId, { status: 'creating_playlist', progress: 60 });
     const keptTracks = analysis.tracks.filter(t => t.kept).map(t => t.track.id);
     const spotifyUserId = await getCurrentUserId(spotify);
     const cleanedPlaylist = await createCleanedPlaylist(
@@ -148,9 +241,10 @@ async function processJob(jobId: number, input: any, userId: number) {
       keptTracks,
       spotifyUserId
     );
+    await updateJob(jobId, { progress: 70 });
     
-    // Step 3: Search concerts
-    await updateJob(jobId, { status: 'searching_concerts' });
+    // Step 3: Search concerts (70-95%)
+    await updateJob(jobId, { status: 'searching_concerts', progress: 75 });
     const keptTrackObjects = analysis.tracks.filter(t => t.kept).map(t => t.track);
     const artists = extractUniqueArtists(keptTrackObjects);
     const ticketmasterKey = input.useTicketmaster ? process.env.TICKETMASTER_API_KEY : undefined;
@@ -167,8 +261,9 @@ async function processJob(jobId: number, input: any, userId: number) {
       source: c.source,
     }));
     await saveConcerts(jobId, concertData);
+    await updateJob(jobId, { progress: 95 });
     
-    // Complete
+    // Complete (100%)
     await updateJob(jobId, {
       status: 'completed',
       playlistName: analysis.playlistName,
@@ -179,6 +274,7 @@ async function processJob(jobId: number, input: any, userId: number) {
       concertsFound: concerts.length,
       cleanedPlaylistUrl: cleanedPlaylist.url,
       cleanedPlaylistId: cleanedPlaylist.id,
+      progress: 100,
       completedAt: new Date(),
     });  } catch (error: any) {
     console.error(`[Job ${jobId}] Error:`, error);

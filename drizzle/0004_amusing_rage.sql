@@ -1,0 +1,1 @@
+ALTER TABLE `jobs` ADD `progress` int DEFAULT 0;

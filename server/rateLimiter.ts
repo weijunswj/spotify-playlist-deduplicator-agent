@@ -27,7 +27,6 @@ interface CacheData {
  * 
  * Hard Caps (per 24 hours):
  * - Ticketmaster: 4,500 calls (buffer below 5,000 limit)
- * - Google Sheets: 90 calls (buffer below 100/100s limit)
  * - Spotify: Unlimited (but we track for monitoring)
  * - Bandsintown: Unlimited (but we track for monitoring)
  */
@@ -37,7 +36,6 @@ export class RateLimiter {
   // Hard caps (conservative, below actual limits)
   private readonly HARD_CAPS: Record<string, number> = {
     ticketmaster: 4500,  // Actual limit: 5000/day
-    google_sheets: 90,   // Actual limit: 100 per 100 seconds
     spotify: 999999,     // Unlimited, but track for monitoring
     bandsintown: 999999  // Unlimited, but track for monitoring
   };
@@ -45,7 +43,6 @@ export class RateLimiter {
   // Rate limits (requests per second)
   private readonly RATE_LIMITS: Record<string, number> = {
     ticketmaster: 4,     // Actual limit: 5/second
-    google_sheets: 0.9,  // Actual limit: 1/second
     spotify: 10,         // Conservative
     bandsintown: 2       // Conservative
   };

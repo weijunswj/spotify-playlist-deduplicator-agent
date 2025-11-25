@@ -38,3 +38,9 @@
 - [x] Auto-detect user country using geolocation API
 - [x] Add "Export to Google Sheets" button on results page
 - [ ] Implement Google Sheets export functionality
+
+## Phase 6: Enhanced UX Features
+- [x] Change Google Sheets export to CSV export (3 files: summary, tracks, concerts)
+- [x] Add progress indicators with percentage during job processing
+- [x] Add playlist preview (first 10-20 tracks) before starting job
+- [x] Update rate limit display to remove Google Sheets API
