@@ -299,6 +299,7 @@ export default function JobStatus() {
                     <TableHead>Album</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Reason</TableHead>
+                    <TableHead>Details</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -316,6 +317,9 @@ export default function JobStatus() {
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground capitalize">
                         {track.reason}
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground max-w-xs">
+                        {track.removalDetails || '-'}
                       </TableCell>
                     </TableRow>
                   ))}

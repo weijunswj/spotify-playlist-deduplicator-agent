@@ -20,6 +20,7 @@ export default function Home() {
   const [countryCode, setCountryCode] = useState("US");
   const [removeUnavailable, setRemoveUnavailable] = useState(false);
   const [useTicketmaster, setUseTicketmaster] = useState(false);
+  const [duplicatePreference, setDuplicatePreference] = useState<'featured' | 'solo' | 'album'>('featured');
   const [countryDetected, setCountryDetected] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   
@@ -112,7 +113,8 @@ export default function Home() {
       playlistUrl,
       countryCode,
       removeUnavailable,
-      useTicketmaster
+      useTicketmaster,
+      duplicatePreference
     });
   };
   

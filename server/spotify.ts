@@ -21,6 +21,7 @@ export interface DuplicateInfo {
   track: SpotifyTrack;
   reason: 'duplicate' | 'unavailable' | 'kept';
   kept: boolean;
+  removalDetails?: string;
 }
 
 export interface AnalysisResult {
@@ -146,11 +147,14 @@ function normalizeString(str: string): string {
 }
 
 /**
- * Detect duplicate tracks
+ * Detect duplicate tracks with customizable preference
  */
-export function detectDuplicates(tracks: SpotifyTrack[]): {
-  kept: SpotifyTrack[];
-  removed: SpotifyTrack[];
+export function detectDuplicates(
+  tracks: SpotifyTrack[], 
+  preference: 'featured' | 'solo' | 'album' = 'featured'
+): {
+  kept: Array<SpotifyTrack & { removalDetails?: string }>;
+  removed: Array<SpotifyTrack & { removalDetails: string }>;
 } {
   const seen = new Map<string, SpotifyTrack>();
   const kept: SpotifyTrack[] = [];
@@ -168,22 +172,46 @@ export function detectDuplicates(tracks: SpotifyTrack[]): {
       seen.set(key, track);
       kept.push(track);
     } else {
-      // Duplicate found - prefer in this order:
-      // 1. More artists (featured versions)
-      // 2. Album over single
-      // 3. Older (first added)
-      
+      // Duplicate found - apply preference logic
       let shouldReplace = false;
+      let removalReason = '';
       
-      // Priority 1: More artists (featured versions)
-      if (track.artists.length > existing.artists.length) {
-        shouldReplace = true;
-      } else if (track.artists.length === existing.artists.length) {
-        // Priority 2: Album over single
+      if (preference === 'featured') {
+        // Prefer more artists (featured versions)
+        if (track.artists.length > existing.artists.length) {
+          shouldReplace = true;
+          removalReason = `Solo version (${existing.artists.length} artist), kept featured with ${track.artists.length} artists`;
+        } else if (track.artists.length < existing.artists.length) {
+          removalReason = `Solo version (${track.artists.length} artist), kept featured with ${existing.artists.length} artists`;
+        } else if (track.albumType === 'album' && existing.albumType === 'single') {
+          shouldReplace = true;
+          removalReason = `Single version, kept album version`;
+        } else {
+          removalReason = `Duplicate, kept older version (added ${existing.addedAt.toLocaleDateString()})`;
+        }
+      } else if (preference === 'solo') {
+        // Prefer fewer artists (solo versions)
+        if (track.artists.length < existing.artists.length) {
+          shouldReplace = true;
+          removalReason = `Featured version (${existing.artists.length} artists), kept solo version`;
+        } else if (track.artists.length > existing.artists.length) {
+          removalReason = `Featured version (${track.artists.length} artists), kept solo version`;
+        } else if (track.albumType === 'album' && existing.albumType === 'single') {
+          shouldReplace = true;
+          removalReason = `Single version, kept album version`;
+        } else {
+          removalReason = `Duplicate, kept older version (added ${existing.addedAt.toLocaleDateString()})`;
+        }
+      } else { // 'album'
+        // Prefer album versions
         if (track.albumType === 'album' && existing.albumType === 'single') {
           shouldReplace = true;
+          removalReason = `Single version, kept album version`;
+        } else if (track.albumType === 'single' && existing.albumType === 'album') {
+          removalReason = `Single version, kept album version`;
+        } else {
+          removalReason = `Duplicate, kept older version (added ${existing.addedAt.toLocaleDateString()})`;
         }
-        // If same artist count and same album type, keep existing (older)
       }
       
       if (shouldReplace) {
@@ -191,17 +219,22 @@ export function detectDuplicates(tracks: SpotifyTrack[]): {
         const index = kept.indexOf(existing);
         if (index !== -1) {
           kept[index] = track;
-          removed.push(existing);
+          (existing as any).removalDetails = removalReason;
+          removed.push(existing as any);
           seen.set(key, track);
         }
       } else {
         // Keep existing
-        removed.push(track);
+        (track as any).removalDetails = removalReason;
+        removed.push(track as any);
       }
     }
   }
   
-  return { kept, removed };
+  return { 
+    kept: kept as Array<SpotifyTrack & { removalDetails?: string }>, 
+    removed: removed as Array<SpotifyTrack & { removalDetails: string }> 
+  };
 }
 
 /**
@@ -210,7 +243,8 @@ export function detectDuplicates(tracks: SpotifyTrack[]): {
 export async function analyzePlaylist(
   spotify: SpotifyApi,
   playlistUrl: string,
-  removeUnavailable: boolean
+  removeUnavailable: boolean,
+  duplicatePreference: 'featured' | 'solo' | 'album' = 'featured'
 ): Promise<AnalysisResult> {
   const playlistId = extractPlaylistId(playlistUrl);
   const { tracks, playlistName } = await fetchPlaylistTracks(spotify, playlistId);
@@ -221,8 +255,8 @@ export async function analyzePlaylist(
   const unavailableTracks = tracks.filter(t => !t.isAvailable);
   const availableTracks = removeUnavailable ? tracks.filter(t => t.isAvailable) : tracks;
   
-  // Detect duplicates
-  const { kept, removed } = detectDuplicates(availableTracks);
+  // Detect duplicates with user preference
+  const { kept, removed } = detectDuplicates(availableTracks, duplicatePreference);
   
   // Build result with reasons
   const trackInfo: DuplicateInfo[] = [];
@@ -234,18 +268,22 @@ export async function analyzePlaylist(
         reason: 'unavailable',
         kept: false
       });
-    } else if (removed.includes(track)) {
-      trackInfo.push({
-        track,
-        reason: 'duplicate',
-        kept: false
-      });
     } else {
-      trackInfo.push({
-        track,
-        reason: 'kept',
-        kept: true
-      });
+      const removedTrack = removed.find(r => r.id === track.id);
+      if (removedTrack) {
+        trackInfo.push({
+          track,
+          reason: 'duplicate',
+          kept: false,
+          removalDetails: removedTrack.removalDetails
+        });
+      } else {
+        trackInfo.push({
+          track,
+          reason: 'kept',
+          kept: true
+        });
+      }
     }
   }
   

@@ -39,6 +39,7 @@ export const jobs = mysqlTable("jobs", {
   countryCode: varchar("countryCode", { length: 2 }).notNull(),
   useTicketmaster: int("useTicketmaster").default(0).notNull(),
   exportToSheets: int("exportToSheets").default(1).notNull(),
+  duplicatePreference: mysqlEnum("duplicatePreference", ["featured", "solo", "album"]).default("featured").notNull(),
   
   // Results
   originalCount: int("originalCount"),
@@ -70,8 +71,10 @@ export const tracks = mysqlTable("tracks", {
   addedAt: timestamp("addedAt").notNull(),
   isAvailable: int("isAvailable").notNull(),
   albumType: varchar("albumType", { length: 32 }),
+  artistCount: int("artistCount"),
   kept: int("kept").notNull(),
   reason: varchar("reason", { length: 64 }),
+  removalDetails: text("removalDetails"),
 });
 
 export type Track = typeof tracks.$inferSelect;

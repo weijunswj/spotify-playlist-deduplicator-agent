@@ -61,3 +61,10 @@
 ## Duplicate Detection Logic Update
 - [x] Change duplicate preference: keep featured versions (more artists) over solo versions
 - [x] Update priority: More artists > Album version > Oldest added
+
+## Phase 7: Enhanced Duplicate Management
+- [x] Add duplicate preview in results showing removal reasons (e.g., "Solo version, kept featured with 3 artists")
+- [x] Add customizable duplicate rules selector in form (Featured/Solo/Album priority)
+- [ ] Add undo functionality to restore removed tracks (deferred - requires complex playlist modification)
+- [ ] Store original analysis data for undo feature (deferred)
+- [ ] Add "Create New Version" button to re-clean with different settings (deferred)
