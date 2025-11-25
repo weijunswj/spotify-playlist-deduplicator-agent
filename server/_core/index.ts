@@ -35,6 +35,12 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
+  
+  // Spotify OAuth callback
+  app.get('/api/spotify/callback', async (req, res) => {
+    const { handleSpotifyCallback } = await import('../spotifyCallback');
+    return handleSpotifyCallback(req, res);
+  });
   // tRPC API
   app.use(
     "/api/trpc",

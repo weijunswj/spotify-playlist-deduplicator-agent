@@ -1,33 +1,323 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
-import { Streamdown } from 'streamdown';
+import { trpc } from "@/lib/trpc";
+import { Music, TrendingUp, Shield, Zap } from "lucide-react";
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { toast } from "sonner";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
 export default function Home() {
-  // The userAuth hooks provides authentication state
-  // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
-  let { user, loading, error, isAuthenticated, logout } = useAuth();
-
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
-
-  // Use APP_LOGO (as image src) and APP_TITLE if needed
-
+  const { user, loading, isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
+  
+  const [playlistUrl, setPlaylistUrl] = useState("");
+  const [countryCode, setCountryCode] = useState("US");
+  const [removeUnavailable, setRemoveUnavailable] = useState(false);
+  const [useTicketmaster, setUseTicketmaster] = useState(false);
+  
+  const rateLimits = trpc.playlist.getRateLimits.useQuery();
+  const spotifyConnection = trpc.spotify.checkConnection.useQuery(undefined, {
+    enabled: isAuthenticated
+  });
+  const getAuthUrl = trpc.spotify.getAuthUrl.useQuery(undefined, {
+    enabled: false // Only fetch when needed
+  });
+  const disconnect = trpc.spotify.disconnect.useMutation({
+    onSuccess: () => {
+      toast.success("Spotify disconnected");
+      spotifyConnection.refetch();
+    }
+  });
+  
+  const startJob = trpc.playlist.startJob.useMutation({
+    onSuccess: (data) => {
+      toast.success("Job started! Redirecting...");
+      setLocation(`/job/${data.jobId}`);
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to start job");
+    }
+  });
+  
+  const handleConnectSpotify = async () => {
+    const result = await getAuthUrl.refetch();
+    if (result.data?.url) {
+      window.location.href = result.data.url;
+    }
+  };
+  
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!spotifyConnection.data?.connected) {
+      toast.error("Please connect your Spotify account first");
+      return;
+    }
+    
+    if (!playlistUrl.trim()) {
+      toast.error("Please enter a playlist URL");
+      return;
+    }
+    
+    startJob.mutate({
+      playlistUrl,
+      countryCode,
+      removeUnavailable,
+      useTicketmaster
+    });
+  };
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+  
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted">
+      {/* Header */}
+      <header className="border-b bg-background/50 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Music className="h-8 w-8 text-primary" />
+            <h1 className="text-2xl font-bold">{APP_TITLE}</h1>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            {isAuthenticated ? (
+              <>
+                <Button variant="ghost" onClick={() => setLocation("/history")}>
+                  History
+                </Button>
+                <span className="text-sm text-muted-foreground">{user?.name}</span>
+              </>
+            ) : (
+              <Button asChild>
+                <a href={getLoginUrl()}>Sign In</a>
+              </Button>
+            )}
+          </div>
+        </div>
+      </header>
+      
+      {/* Hero Section */}
+      <section className="container mx-auto px-4 py-16 text-center">
+        <div className="max-w-3xl mx-auto space-y-6">
+          <h2 className="text-5xl font-bold tracking-tight">
+            Clean Your Spotify Playlists
+            <span className="block text-primary mt-2">Find Concerts Nearby</span>
+          </h2>
+          <p className="text-xl text-muted-foreground">
+            Remove duplicates, find unavailable tracks, and discover upcoming concerts for your favorite artists.
+            All with zero API costs guaranteed.
+          </p>
+          
+          {/* Features */}
+          <div className="grid md:grid-cols-3 gap-6 mt-12">
+            <Card>
+              <CardHeader>
+                <Zap className="h-10 w-10 text-primary mb-2" />
+                <CardTitle>Smart Cleaning</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Automatically detects duplicates by title and artist. Prefers album versions over singles.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader>
+                <TrendingUp className="h-10 w-10 text-primary mb-2" />
+                <CardTitle>Concert Discovery</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Search multiple sources (Bandsintown + Ticketmaster) for upcoming concerts in your area.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader>
+                <Shield className="h-10 w-10 text-primary mb-2" />
+                <CardTitle>Cost Protection</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Hard rate limits ensure you never exceed free tier limits. Zero spending guaranteed.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+      
+      {/* Main Form */}
+      <section className="container mx-auto px-4 pb-16">
+        <Card className="max-w-2xl mx-auto">
+          <CardHeader>
+            <CardTitle>Clean Your Playlist</CardTitle>
+            <CardDescription>
+              Enter your Spotify playlist URL and preferences below
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {!isAuthenticated ? (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground mb-4">
+                  Sign in to start cleaning your playlists
+                </p>
+                <Button asChild size="lg">
+                  <a href={getLoginUrl()}>Sign In with Manus</a>
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Spotify Connection Status */}
+                <Card className={spotifyConnection.data?.connected ? "bg-green-500/10 border-green-500/20" : "bg-yellow-500/10 border-yellow-500/20"}>
+                  <CardContent className="pt-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-semibold">
+                          {spotifyConnection.data?.connected ? "✓ Spotify Connected" : "⚠ Spotify Not Connected"}
+                        </p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {spotifyConnection.data?.connected 
+                            ? "Your Spotify token will auto-delete after 24 hours for privacy"
+                            : "Connect your Spotify account to clean playlists"}
+                        </p>
+                      </div>
+                      {spotifyConnection.data?.connected ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => disconnect.mutate()}
+                          disabled={disconnect.isPending}
+                        >
+                          Disconnect
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          onClick={handleConnectSpotify}
+                          disabled={getAuthUrl.isFetching}
+                        >
+                          Connect Spotify
+                        </Button>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="playlist">Playlist URL</Label>
+                  <Input
+                    id="playlist"
+                    placeholder="https://open.spotify.com/playlist/..."
+                    value={playlistUrl}
+                    onChange={(e) => setPlaylistUrl(e.target.value)}
+                    required
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Copy the link from Spotify: Right-click playlist → Share → Copy link
+                  </p>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="country">Country (for concerts)</Label>
+                  <Select value={countryCode} onValueChange={setCountryCode}>
+                    <SelectTrigger id="country">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="US">United States</SelectItem>
+                      <SelectItem value="SG">Singapore</SelectItem>
+                      <SelectItem value="MY">Malaysia</SelectItem>
+                      <SelectItem value="UK">United Kingdom</SelectItem>
+                      <SelectItem value="CA">Canada</SelectItem>
+                      <SelectItem value="AU">Australia</SelectItem>
+                      <SelectItem value="JP">Japan</SelectItem>
+                      <SelectItem value="KR">South Korea</SelectItem>
+                      <SelectItem value="DE">Germany</SelectItem>
+                      <SelectItem value="FR">France</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="remove-unavailable"
+                      checked={removeUnavailable}
+                      onCheckedChange={(checked) => setRemoveUnavailable(checked === true)}
+                    />
+                    <Label htmlFor="remove-unavailable" className="cursor-pointer">
+                      Remove unavailable tracks
+                    </Label>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="use-ticketmaster"
+                      checked={useTicketmaster}
+                      onCheckedChange={(checked) => setUseTicketmaster(checked === true)}
+                    />
+                    <Label htmlFor="use-ticketmaster" className="cursor-pointer">
+                      Use Ticketmaster API (more concert results)
+                    </Label>
+                  </div>
+                </div>
+                
+                {/* Rate Limits Display */}
+                {rateLimits.data && (
+                  <Card className="bg-muted/50">
+                    <CardHeader>
+                      <CardTitle className="text-sm">API Usage Today</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2 text-sm">
+                      {Object.entries(rateLimits.data).map(([api, stats]) => {
+                        if (stats.limit === 'Unlimited') return null;
+                        return (
+                          <div key={api} className="flex justify-between">
+                            <span className="capitalize">{api.replace('_', ' ')}:</span>
+                            <span className="font-mono">
+                              {stats.used}/{stats.limit} ({stats.percentage})
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </CardContent>
+                  </Card>
+                )}
+                
+                <Button
+                  type="submit"
+                  className="w-full"
+                  size="lg"
+                  disabled={startJob.isPending}
+                >
+                  {startJob.isPending ? "Starting..." : "Clean Playlist"}
+                </Button>
+              </form>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+      
+      {/* Footer */}
+      <footer className="border-t py-8 text-center text-sm text-muted-foreground">
+        <p>100% Free • Zero API Costs • Your original playlist is never modified</p>
+      </footer>
     </div>
   );
 }

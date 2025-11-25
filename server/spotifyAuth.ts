@@ -1,0 +1,219 @@
+/**
+ * Spotify OAuth Service with Auto-Expire
+ * Privacy-first: Tokens auto-delete after 24 hours
+ */
+
+import { eq, lt } from "drizzle-orm";
+import { getDb } from "./db";
+import { spotifyTokens, InsertSpotifyToken } from "../drizzle/schema";
+
+const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID!;
+const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET!;
+const SPOTIFY_REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI || 'https://3000-imgcgmmtbeizyohn64ecr-082db85e.manus-asia.computer/api/spotify/callback';
+
+/**
+ * Generate Spotify authorization URL
+ */
+export function getSpotifyAuthUrl(state: string): string {
+  const scopes = [
+    'playlist-read-private',
+    'playlist-read-collaborative',
+    'playlist-modify-public',
+    'playlist-modify-private'
+  ];
+  
+  const params = new URLSearchParams({
+    client_id: SPOTIFY_CLIENT_ID,
+    response_type: 'code',
+    redirect_uri: SPOTIFY_REDIRECT_URI,
+    scope: scopes.join(' '),
+    state,
+  });
+  
+  return `https://accounts.spotify.com/authorize?${params}`;
+}
+
+/**
+ * Exchange authorization code for access token
+ */
+export async function exchangeCodeForToken(code: string): Promise<{
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}> {
+  const response = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Authorization': `Basic ${Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString('base64')}`
+    },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: SPOTIFY_REDIRECT_URI
+    })
+  });
+  
+  if (!response.ok) {
+    throw new Error('Failed to exchange code for token');
+  }
+  
+  const data = await response.json();
+  
+  return {
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token,
+    expiresIn: data.expires_in
+  };
+}
+
+/**
+ * Refresh access token
+ */
+export async function refreshAccessToken(refreshToken: string): Promise<{
+  accessToken: string;
+  expiresIn: number;
+}> {
+  const response = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Authorization': `Basic ${Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString('base64')}`
+    },
+    body: new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: refreshToken
+    })
+  });
+  
+  if (!response.ok) {
+    throw new Error('Failed to refresh token');
+  }
+  
+  const data = await response.json();
+  
+  return {
+    accessToken: data.access_token,
+    expiresIn: data.expires_in
+  };
+}
+
+/**
+ * Store Spotify token with auto-delete after 24 hours
+ */
+export async function storeSpotifyToken(
+  userId: number,
+  accessToken: string,
+  refreshToken: string,
+  expiresIn: number
+): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + expiresIn * 1000);
+  const deleteAt = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 hours from now
+  
+  // Delete any existing tokens for this user
+  await db.delete(spotifyTokens).where(eq(spotifyTokens.userId, userId));
+  
+  // Insert new token
+  await db.insert(spotifyTokens).values({
+    userId,
+    accessToken,
+    refreshToken,
+    expiresAt,
+    deleteAt
+  });
+}
+
+/**
+ * Get valid Spotify token for user (auto-refresh if expired)
+ */
+export async function getValidSpotifyToken(userId: number): Promise<string | null> {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db
+    .select()
+    .from(spotifyTokens)
+    .where(eq(spotifyTokens.userId, userId))
+    .limit(1);
+  
+  if (result.length === 0) {
+    return null;
+  }
+  
+  const token = result[0]!;
+  const now = new Date();
+  
+  // Check if token should be deleted (past 24 hours)
+  if (now >= token.deleteAt) {
+    await db.delete(spotifyTokens).where(eq(spotifyTokens.id, token.id));
+    return null;
+  }
+  
+  // Check if token is expired
+  if (now >= token.expiresAt) {
+    // Try to refresh
+    if (!token.refreshToken) {
+      await db.delete(spotifyTokens).where(eq(spotifyTokens.id, token.id));
+      return null;
+    }
+    
+    try {
+      const { accessToken, expiresIn } = await refreshAccessToken(token.refreshToken);
+      const newExpiresAt = new Date(now.getTime() + expiresIn * 1000);
+      
+      // Update token
+      await db
+        .update(spotifyTokens)
+        .set({
+          accessToken,
+          expiresAt: newExpiresAt
+        })
+        .where(eq(spotifyTokens.id, token.id));
+      
+      return accessToken;
+    } catch (error) {
+      // Refresh failed, delete token
+      await db.delete(spotifyTokens).where(eq(spotifyTokens.id, token.id));
+      return null;
+    }
+  }
+  
+  return token.accessToken;
+}
+
+/**
+ * Delete Spotify token for user (disconnect)
+ */
+export async function deleteSpotifyToken(userId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  
+  await db.delete(spotifyTokens).where(eq(spotifyTokens.userId, userId));
+}
+
+/**
+ * Clean up expired tokens (run periodically)
+ */
+export async function cleanupExpiredTokens(): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  const now = new Date();
+  const result = await db
+    .delete(spotifyTokens)
+    .where(lt(spotifyTokens.deleteAt, now));
+  
+  return result[0].affectedRows;
+}
+
+/**
+ * Check if user has valid Spotify connection
+ */
+export async function hasSpotifyConnection(userId: number): Promise<boolean> {
+  const token = await getValidSpotifyToken(userId);
+  return token !== null;
+}
