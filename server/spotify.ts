@@ -168,9 +168,26 @@ export function detectDuplicates(tracks: SpotifyTrack[]): {
       seen.set(key, track);
       kept.push(track);
     } else {
-      // Duplicate found - prefer album over single
-      if (track.albumType === 'album' && existing.albumType === 'single') {
-        // Replace with album version
+      // Duplicate found - prefer in this order:
+      // 1. More artists (featured versions)
+      // 2. Album over single
+      // 3. Older (first added)
+      
+      let shouldReplace = false;
+      
+      // Priority 1: More artists (featured versions)
+      if (track.artists.length > existing.artists.length) {
+        shouldReplace = true;
+      } else if (track.artists.length === existing.artists.length) {
+        // Priority 2: Album over single
+        if (track.albumType === 'album' && existing.albumType === 'single') {
+          shouldReplace = true;
+        }
+        // If same artist count and same album type, keep existing (older)
+      }
+      
+      if (shouldReplace) {
+        // Replace existing with new track
         const index = kept.indexOf(existing);
         if (index !== -1) {
           kept[index] = track;
@@ -178,7 +195,7 @@ export function detectDuplicates(tracks: SpotifyTrack[]): {
           seen.set(key, track);
         }
       } else {
-        // Keep existing (older or same type)
+        // Keep existing
         removed.push(track);
       }
     }

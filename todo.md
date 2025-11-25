@@ -57,3 +57,7 @@
 - [x] Show connected Spotify account details (name, email, profile picture)
 - [x] Replace playlist URL input with playlist selection dropdown
 - [x] Add playlist picker UI with track counts
+
+## Duplicate Detection Logic Update
+- [x] Change duplicate preference: keep featured versions (more artists) over solo versions
+- [x] Update priority: More artists > Album version > Oldest added
