@@ -123,7 +123,9 @@
 
 
 ## Sorting Issues in Cleaned Spotify Playlist
-- [x] Custom order (default) in Spotify: Shows newest LAST, should show newest FIRST (reversed)
-- [x] Fixed: Changed sort from ASC to DESC (line 310 in routers.ts)
-- [x] Now matches CSV export order (newest first)
-- [ ] Need to test: Recently added sorting in Spotify should now work correctly
+- [x] MISUNDERSTOOD: User wants oldest first, newest last (chronological order)
+- [x] Spotify assigns current timestamp to all tracks when creating new playlist
+- [x] Cannot preserve original addedAt dates - all tracks show "3 minutes ago"
+- [x] Solution: Sort ASC (oldest first) so position reflects original timeline
+- [x] Position 1 = oldest track, last position = newest track
+- [x] Fixed: Reversed back to ASC order (line 310 in routers.ts)
