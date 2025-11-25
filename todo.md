@@ -49,3 +49,4 @@
 - [x] Fix Spotify OAuth redirect URI error on mobile (ERR_BLOCKED_BY_RESPONSE)
 - [x] Add dynamic redirect URI detection
 - [x] Improve OAuth error handling (show_dialog for mobile)
+- [x] Fix INVALID_CLIENT error - force HTTPS in redirect URI for Manus proxy

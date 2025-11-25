@@ -41,6 +41,12 @@ async function startServer() {
     const { handleSpotifyCallback } = await import('../spotifyCallback');
     return handleSpotifyCallback(req, res);
   });
+  
+  // Debug endpoint to check OAuth config
+  app.get('/api/debug/oauth', async (req, res) => {
+    const { handleDebugOAuth } = await import('../debug');
+    return handleDebugOAuth(req, res);
+  });
   // tRPC API
   app.use(
     "/api/trpc",

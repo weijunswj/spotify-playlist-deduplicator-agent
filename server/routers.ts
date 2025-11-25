@@ -23,7 +23,8 @@ export const appRouter = router({
     getAuthUrl: protectedProcedure.query(async ({ ctx }) => {
       const { getSpotifyAuthUrl } = await import('./spotifyAuth');
       const state = Math.random().toString(36).substring(7);
-      const origin = ctx.req.headers.origin || `${ctx.req.protocol}://${ctx.req.headers.host}`;
+      // Force HTTPS for Manus proxy (it terminates SSL)
+      const origin = `https://${ctx.req.headers.host}`;
       return { url: getSpotifyAuthUrl(state, origin), state };
     }),
     

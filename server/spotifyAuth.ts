@@ -20,7 +20,9 @@ function getRedirectUri(origin?: string): string {
   
   // Use origin from request if available
   if (origin) {
-    return `${origin}/api/spotify/callback`;
+    // Force HTTPS for Manus proxy (it terminates SSL)
+    const httpsOrigin = origin.replace(/^http:/, 'https:');
+    return `${httpsOrigin}/api/spotify/callback`;
   }
   
   // Fallback to default dev URL
