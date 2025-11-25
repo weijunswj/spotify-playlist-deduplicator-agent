@@ -172,7 +172,9 @@ export const appRouter = router({
         countryCode: z.string().length(2),
         removeUnavailable: z.boolean().default(false),
         useTicketmaster: z.boolean().default(false),
-        duplicatePreference: z.enum(['featured', 'solo', 'album']).default('featured'),
+        keepLive: z.boolean().default(false),
+        keepFeatured: z.boolean().default(false),
+        keepRemix: z.boolean().default(false),
       }))
       .mutation(async ({ ctx, input }) => {
         const { createJob, updateJob, saveTracks, saveConcerts } = await import('./jobsDb');
@@ -187,7 +189,9 @@ export const appRouter = router({
           countryCode: input.countryCode,
           removeUnavailable: input.removeUnavailable ? 1 : 0,
           useTicketmaster: input.useTicketmaster ? 1 : 0,
-          duplicatePreference: input.duplicatePreference,
+          keepLive: input.keepLive ? 1 : 0,
+          keepFeatured: input.keepFeatured ? 1 : 0,
+          keepRemix: input.keepRemix ? 1 : 0,
           status: 'pending',
         });
         
@@ -244,7 +248,11 @@ async function processJob(jobId: number, input: any, userId: number) {
     
     // Step 1: Analyze playlist (10-50%)
     await updateJob(jobId, { status: 'analyzing', progress: 10 });
-    const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable, input.duplicatePreference);
+    const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable, {
+      keepLive: input.keepLive,
+      keepFeatured: input.keepFeatured,
+      keepRemix: input.keepRemix,
+    });
     
     // Save tracks
     const trackData = analysis.tracks.map(t => ({

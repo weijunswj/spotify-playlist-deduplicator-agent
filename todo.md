@@ -68,3 +68,18 @@
 - [ ] Add undo functionality to restore removed tracks (deferred - requires complex playlist modification)
 - [ ] Store original analysis data for undo feature (deferred)
 - [ ] Add "Create New Version" button to re-clean with different settings (deferred)
+
+## Phase 8: Refined Duplicate Detection Logic
+- [x] Update default behavior: Keep 1 original studio version per song, remove all live/remix/featured
+- [x] Add checkbox: "Keep live versions" (adds 1 live version to keep)
+- [x] Add checkbox: "Keep featured collaborations" (adds 1 featured version to keep)
+- [x] Add checkbox: "Keep remixes" (adds 1 remix to keep)
+- [x] Detect live versions (keywords: "live", "Live from", "Live at", "Live in")
+- [x] Detect remixes (keywords: "remix", "Remix", "Remaster")
+- [x] Detect featured collaborations (check if track has more artists than original)
+- [x] Update removal details to show specific reason (live/remix/featured/duplicate)
+- [x] Remove old "duplicatePreference" selector (featured/solo/album) - replaced by checkboxes
+- [x] Update database schema to replace duplicatePreference enum with keepLive/keepFeatured/keepRemix boolean fields
+- [x] Update backend API to accept new checkbox parameters
+- [x] Update frontend form UI with three checkboxes
+- [x] Write comprehensive vitest tests for duplicate detection logic

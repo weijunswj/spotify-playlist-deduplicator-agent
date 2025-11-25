@@ -39,7 +39,9 @@ export const jobs = mysqlTable("jobs", {
   countryCode: varchar("countryCode", { length: 2 }).notNull(),
   useTicketmaster: int("useTicketmaster").default(0).notNull(),
   exportToSheets: int("exportToSheets").default(1).notNull(),
-  duplicatePreference: mysqlEnum("duplicatePreference", ["featured", "solo", "album"]).default("featured").notNull(),
+  keepLive: int("keepLive").default(0).notNull(),
+  keepFeatured: int("keepFeatured").default(0).notNull(),
+  keepRemix: int("keepRemix").default(0).notNull(),
   
   // Results
   originalCount: int("originalCount"),

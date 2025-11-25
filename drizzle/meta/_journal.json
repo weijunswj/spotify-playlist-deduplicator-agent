@@ -43,6 +43,13 @@
       "when": 1764038776963,
       "tag": "0005_fantastic_human_cannonball",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1764043187347,
+      "tag": "0006_good_sauron",
+      "breakpoints": true
     }
   ]
 }
