@@ -282,19 +282,30 @@ async function processJob(jobId: number, input: any, userId: number) {
       const refreshedSpotify = createSpotifyClient(refreshedToken);
       
       // Sort kept tracks by addedAt to preserve original playlist order
-      // Filter out tracks with fallback IDs (unknown-*) as they can't be added to Spotify playlists
+      // Filter out tracks with invalid Spotify IDs
+      
+      // Spotify track IDs are base62 strings (alphanumeric, typically 22 characters)
+      const isValidSpotifyId = (id: string): boolean => {
+        if (!id || typeof id !== 'string') return false;
+        if (id.startsWith('unknown-')) return false;
+        // Spotify IDs are base62: only alphanumeric characters, typically 22 chars but can vary
+        if (!/^[a-zA-Z0-9]+$/.test(id)) return false;
+        if (id.length < 10 || id.length > 30) return false; // Reasonable length bounds
+        return true;
+      };
+      
       const keptTracksWithIds = analysis.tracks.filter(t => t.kept);
-      const invalidTracks = keptTracksWithIds.filter(t => t.track.id.startsWith('unknown-'));
+      const invalidTracks = keptTracksWithIds.filter(t => !isValidSpotifyId(t.track.id));
       
       if (invalidTracks.length > 0) {
         console.warn(`[Playlist Creation] Skipping ${invalidTracks.length} tracks with invalid Spotify IDs:`);
         invalidTracks.forEach(t => {
-          console.warn(`  - "${t.track.name}" by ${t.track.primaryArtist}`);
+          console.warn(`  - "${t.track.name}" by ${t.track.primaryArtist} (ID: ${t.track.id})`);
         });
       }
       
       const keptTracks = keptTracksWithIds
-        .filter(t => !t.track.id.startsWith('unknown-')) // Only include valid Spotify IDs
+        .filter(t => isValidSpotifyId(t.track.id))
         .sort((a, b) => a.track.addedAt.getTime() - b.track.addedAt.getTime())
         .map(t => t.track.id);
       

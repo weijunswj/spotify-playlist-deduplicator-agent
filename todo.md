@@ -207,3 +207,10 @@
 - [x] Fix: Filter out tracks without valid Spotify IDs before playlist creation
 - [x] Only include tracks with real Spotify IDs (not starting with "unknown-")
 - [x] Added logging to show which tracks are skipped due to invalid IDs
+
+## Invalid base62 ID Error Still Occurring
+- [x] Filter for "unknown-" prefix not catching all invalid IDs
+- [x] Need to check server logs to identify which track IDs are invalid
+- [x] May need to validate track ID format (base62) before sending to Spotify
+- [x] Consider checking if track.id is null/undefined in addition to "unknown-" prefix
+- [x] Added comprehensive isValidSpotifyId() function that checks format, length, and characters
