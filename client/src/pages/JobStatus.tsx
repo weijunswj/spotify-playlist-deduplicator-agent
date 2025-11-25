@@ -179,18 +179,23 @@ export default function JobStatus() {
                     style={{ width: `${job.progress || 0}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between">
-                  <p className="text-xs text-muted-foreground">
-                    {job.status === 'analyzing' && 'Analyzing playlist and detecting duplicates...'}
-                    {job.status === 'creating_playlist' && 'Creating cleaned playlist...'}
-                    {job.status === 'searching_concerts' && 'Searching for concerts...'}
-                    {job.status === 'pending' && 'Initializing...'}
-                  </p>
-                  {job.totalTrackCount && job.totalTrackCount > 0 && (
-                    <p className="text-xs font-mono text-muted-foreground">
-                      {job.status === 'analyzing' && `[ ${job.totalTrackCount} / ${job.totalTrackCount} ]`}
-                      {job.status === 'creating_playlist' && job.finalCount && `[ ${job.finalCount} / ${job.totalTrackCount} ]`}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs text-muted-foreground">
+                      {job.status === 'analyzing' && 'Analyzing playlist and detecting duplicates...'}
+                      {job.status === 'creating_playlist' && 'Creating cleaned playlist...'}
+                      {job.status === 'searching_concerts' && 'Searching for concerts...'}
+                      {job.status === 'pending' && 'Initializing...'}
                     </p>
+                  </div>
+                  {job.totalTrackCount && job.totalTrackCount > 0 && (
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="font-mono text-xs">
+                        {job.status === 'analyzing' && `${job.totalTrackCount} tracks`}
+                        {job.status === 'creating_playlist' && job.finalCount && `${job.finalCount} / ${job.totalTrackCount} tracks`}
+                        {job.status === 'searching_concerts' && `${job.totalTrackCount} tracks analyzed`}
+                      </Badge>
+                    </div>
                   )}
                 </div>
               </div>

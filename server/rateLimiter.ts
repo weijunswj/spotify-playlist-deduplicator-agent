@@ -148,8 +148,15 @@ export class RateLimiter {
     const timeSinceLastCall = Date.now() - lastCall;
     
     if (timeSinceLastCall < minInterval) {
-      const waitTime = Math.min(minInterval - timeSinceLastCall, maxWait);
-      await new Promise(resolve => setTimeout(resolve, waitTime));
+      const waitTimeNeeded = minInterval - timeSinceLastCall;
+      
+      // If we need to wait longer than maxWait, return false to stop
+      if (waitTimeNeeded > maxWait) {
+        console.warn(`[RateLimiter] ${apiName}: wait time ${waitTimeNeeded}ms exceeds maxWait ${maxWait}ms`);
+        return false;
+      }
+      
+      await new Promise(resolve => setTimeout(resolve, waitTimeNeeded));
     }
     
     return true;

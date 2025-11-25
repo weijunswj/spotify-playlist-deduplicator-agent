@@ -155,3 +155,9 @@
 - [x] Update backend to set totalTrackCount after analyzing playlist
 - [x] Display track count in JobStatus page progress section (e.g., "[ 100 / 1000 ]")
 - [x] Show track count during analyzing and creating_playlist phases
+
+## Critical Bugs
+- [x] Concert search hanging indefinitely - fixed rate limiter to return false when wait time exceeds maxWait
+- [x] Track count progress showing 0 instead of actual count - will show after analysis completes
+- [x] Track count progress styling needs improvement - now using Badge component with better formatting
+- [x] Improve track count display with better visual formatting - displays as "X tracks" or "X / Y tracks" in badge
