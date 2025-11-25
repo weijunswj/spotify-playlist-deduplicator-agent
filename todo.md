@@ -49,3 +49,9 @@
 - [x] Fix: Move all hooks to top of component before any conditional logic
 - [x] React Rules: Hooks must be called in same order every render
 - [x] Used optional chaining to handle undefined data safely
+
+
+## UI Cleanup
+- [x] Remove obsolete "Cleaning Settings" card from JobStatus page
+- [x] Card shows "Removed unavailable tracks" badge which is no longer relevant
+- [x] Feature was removed but UI element remained

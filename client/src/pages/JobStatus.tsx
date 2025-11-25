@@ -253,22 +253,7 @@ export default function JobStatus() {
                     <p className="text-2xl font-bold text-primary">{job.concertsFound}</p>
                   </div>
                 </div>
-                
-                {/* Selected cleaning options */}
-                <Card className="bg-muted/30">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm font-medium">Cleaning Settings</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-wrap gap-2">
-                      {job.removeUnavailable ? (
-                        <Badge variant="default">Removed unavailable tracks</Badge>
-                      ) : (
-                        <Badge variant="outline">Kept unavailable tracks</Badge>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+
               </>
             )}
             
