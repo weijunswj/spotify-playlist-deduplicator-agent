@@ -167,3 +167,9 @@
 - [x] Add token refresh logic before playlist creation phase
 - [x] Show CSV export button as soon as playlist analysis completes (before concert search)
 - [x] Allow users to download results even if concert search is still running or fails
+
+## CSV Export Issues
+- [x] Chinese characters showing as gibberish - need UTF-8 BOM in CSV export
+- [x] Track order is wrong - should show latest additions (most recently added) first, not oldest
+- [x] Add UTF-8 BOM (Byte Order Mark) to CSV files for proper encoding in Excel
+- [x] Reverse track order by addedAt timestamp (descending) in getJobTracks query

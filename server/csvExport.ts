@@ -50,7 +50,7 @@ function escapeCSV(value: any): string {
 }
 
 /**
- * Generate Summary CSV
+ * Generate Summary CSV with UTF-8 BOM
  */
 export function generateSummaryCSV(summary: SummaryData): string {
   const rows = [
@@ -64,11 +64,12 @@ export function generateSummaryCSV(summary: SummaryData): string {
     ['Cleaned Playlist URL', escapeCSV(summary.cleanedPlaylistUrl || 'N/A')],
   ];
   
-  return rows.map(row => row.join(',')).join('\n');
+  // Add UTF-8 BOM for proper encoding in Excel
+  return '\uFEFF' + rows.map(row => row.join(',')).join('\n');
 }
 
 /**
- * Generate Tracks CSV
+ * Generate Tracks CSV with UTF-8 BOM
  */
 export function generateTracksCSV(tracks: TrackData[]): string {
   const headers = ['Track Name', 'Artist', 'Album', 'Added At', 'Status', 'Reason'];
@@ -82,11 +83,12 @@ export function generateTracksCSV(tracks: TrackData[]): string {
     escapeCSV(track.reason)
   ]);
   
-  return [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
+  // Add UTF-8 BOM for proper encoding in Excel
+  return '\uFEFF' + [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
 }
 
 /**
- * Generate Concerts CSV
+ * Generate Concerts CSV with UTF-8 BOM
  */
 export function generateConcertsCSV(concerts: ConcertData[]): string {
   const headers = ['Artist', 'Date', 'Venue', 'City', 'Ticket Link', 'Source'];
@@ -100,7 +102,8 @@ export function generateConcertsCSV(concerts: ConcertData[]): string {
     escapeCSV(concert.source)
   ]);
   
-  return [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
+  // Add UTF-8 BOM for proper encoding in Excel
+  return '\uFEFF' + [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
 }
 
 /**

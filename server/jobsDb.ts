@@ -74,13 +74,13 @@ export async function saveTracks(jobId: number, trackData: InsertTrack[]) {
 }
 
 /**
- * Get tracks for a job
+ * Get tracks for a job (ordered by most recently added first)
  */
 export async function getJobTracks(jobId: number) {
   const db = await getDb();
   if (!db) return [];
   
-  return await db.select().from(tracks).where(eq(tracks.jobId, jobId));
+  return await db.select().from(tracks).where(eq(tracks.jobId, jobId)).orderBy(desc(tracks.addedAt));
 }
 
 /**
