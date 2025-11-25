@@ -332,6 +332,8 @@ export async function createCleanedPlaylist(
   
   rateLimiter.recordCall('spotify');
   
+  console.log(`[createCleanedPlaylist] Created playlist with ID: ${playlist.id}`);
+  
   // Validate track IDs one more time before creating URIs
   const isValidSpotifyId = (id: string): boolean => {
     if (!id || typeof id !== 'string') return false;
@@ -366,10 +368,20 @@ export async function createCleanedPlaylist(
     const uris = batch.map(id => `spotify:track:${id}`);
     
     console.log(`[createCleanedPlaylist] Adding batch ${Math.floor(i / batchSize) + 1} (${batch.length} tracks)`);
+    console.log(`[createCleanedPlaylist] Playlist ID: ${playlist.id}`);
+    console.log(`[createCleanedPlaylist] First 3 URIs in batch: ${uris.slice(0, 3).join(', ')}`);
     
-    await rateLimiter.waitIfNeeded('spotify');
-    await spotify.playlists.addItemsToPlaylist(playlist.id, uris);
-    rateLimiter.recordCall('spotify');
+    try {
+      await rateLimiter.waitIfNeeded('spotify');
+      await spotify.playlists.addItemsToPlaylist(playlist.id, uris);
+      rateLimiter.recordCall('spotify');
+      console.log(`[createCleanedPlaylist] Batch ${Math.floor(i / batchSize) + 1} added successfully`);
+    } catch (error) {
+      console.error(`[createCleanedPlaylist] Error adding batch ${Math.floor(i / batchSize) + 1}:`, error);
+      console.error(`[createCleanedPlaylist] Failed playlist ID: ${playlist.id}`);
+      console.error(`[createCleanedPlaylist] Failed URIs: ${uris.join(', ')}`);
+      throw error;
+    }
   }
   
   return {

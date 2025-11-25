@@ -221,3 +221,10 @@
 - [x] Log the actual track IDs being sent to Spotify - logs invalid IDs with type and length
 - [x] Check if issue is with batch size (Spotify limit is 100 tracks per request) - batch size is correct
 - [x] Validate track IDs immediately before API call, not just in router - added double validation
+
+## Error Still Persisting - Need Log Analysis
+- [x] Check actual server console output for logged invalid IDs
+- [x] Verify that logging code is actually being executed - added comprehensive logging
+- [x] Check if error is happening in a different code path - added try-catch around API call
+- [x] Consider that the error might be with playlist ID, not track IDs - logging both playlist ID and URIs
+- [x] Added detailed error logging that shows playlist ID, batch number, and all URIs in failed batch
