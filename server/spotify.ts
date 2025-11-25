@@ -203,6 +203,17 @@ function detectDuplicates(
     // This treats "China" from "What If" and "China" from "Acoustic Versions" as DIFFERENT songs
     // But treats "Scream Aim Fire" from regular album and "Scream Aim Fire" from deluxe as SAME song
     const baseKey = normalizeString(track.name) + '|' + normalizeString(track.primaryArtist) + '|' + albumType;
+    
+    // Debug logging for specific tracks
+    if (track.name.toLowerCase().includes('na na na') || track.name.toLowerCase().includes('planetary')) {
+      console.log(`[DEBUG] Track: "${track.name}" | Artist: "${track.primaryArtist}" | Album: "${track.album}"`);
+      console.log(`[DEBUG] Normalized name: "${normalizeString(track.name)}"`);
+      console.log(`[DEBUG] Normalized artist: "${normalizeString(track.primaryArtist)}"`);
+      console.log(`[DEBUG] Album type: "${albumType}"`);
+      console.log(`[DEBUG] Grouping key: "${baseKey}"`);
+      console.log('---');
+    }
+    
     if (!groups.has(baseKey)) {
       groups.set(baseKey, []);
     }

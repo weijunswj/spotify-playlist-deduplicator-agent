@@ -108,3 +108,15 @@
 ## Fix Duplicate Style in Warning Banner
 - [x] Remove duplicate style attribute in JobStatus.tsx line 299
 - [x] Keep only style={{paddingTop: '0px'}}
+
+
+## Na Na Na / Planetary (GO!) Not Detected as Duplicates
+- [x] Both tracks appear twice (from "Danger Days" and "May Death Never Stop You")
+- [x] Both kept instead of one being removed
+- [x] Both albums should be classified as "studio" type
+- [x] Added debug logging to see grouping keys for these specific tracks
+- [ ] Hypothesis: Track names likely have differences in parentheses/punctuation
+  - Example: "Na Na Na" vs "Na Na Na (Na Na Na Na Na Na Na Na Na)"
+  - Current normalization only lowercases, doesn't strip parentheses/punctuation
+  - May need more aggressive normalization to detect these as duplicates
+- [ ] **WAITING FOR USER**: Need to run cleaning job to capture debug logs showing actual track names
