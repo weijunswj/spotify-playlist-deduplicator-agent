@@ -259,8 +259,8 @@ export default function JobStatus() {
             
             {/* No changes banner */}
             {job.status === 'completed' && !job.cleanedPlaylistUrl && (
-              <Card className="bg-blue-500/10 border-blue-500/20">
-                <CardContent className="pt-6">
+              <Card className="bg-blue-500/10 border-blue-500/20" style={{paddingTop: '0px', paddingBottom: '0px'}}>
+                <CardContent className="pt-6" style={{paddingBottom: '24px'}}>
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className="h-5 w-5 text-blue-500 mt-0.5" />
                     <div>

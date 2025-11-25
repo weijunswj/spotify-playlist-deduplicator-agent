@@ -55,3 +55,7 @@
 - [x] Remove obsolete "Cleaning Settings" card from JobStatus page
 - [x] Card shows "Removed unavailable tracks" badge which is no longer relevant
 - [x] Feature was removed but UI element remained
+
+
+## Minor Fix
+- [x] Fix padding typo: "024px" should be "24px" in JobStatus
