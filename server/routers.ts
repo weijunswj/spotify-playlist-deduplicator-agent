@@ -307,7 +307,7 @@ async function processJob(jobId: number, input: any, userId: number) {
       
       const keptTracks = keptTracksWithIds
         .filter(t => isValidSpotifyId(t.track.id))
-        .sort((a, b) => a.track.addedAt.getTime() - b.track.addedAt.getTime())
+        .sort((a, b) => b.track.addedAt.getTime() - a.track.addedAt.getTime()) // DESC: newest first
         .map(t => t.track.id);
       
       if (keptTracks.length === 0) {

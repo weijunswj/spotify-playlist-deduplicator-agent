@@ -120,3 +120,10 @@
   - Current normalization only lowercases, doesn't strip parentheses/punctuation
   - May need more aggressive normalization to detect these as duplicates
 - [ ] **WAITING FOR USER**: Need to run cleaning job to capture debug logs showing actual track names
+
+
+## Sorting Issues in Cleaned Spotify Playlist
+- [x] Custom order (default) in Spotify: Shows newest LAST, should show newest FIRST (reversed)
+- [x] Fixed: Changed sort from ASC to DESC (line 310 in routers.ts)
+- [x] Now matches CSV export order (newest first)
+- [ ] Need to test: Recently added sorting in Spotify should now work correctly
