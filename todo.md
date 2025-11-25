@@ -145,3 +145,7 @@
 - [x] Add "No changes needed" banner when cleanedPlaylistUrl is null
 - [x] Add confirmation dialog before starting cleaning job showing what will be kept
 - [x] Database schema already has keepLive, keepFeatured, keepRemix columns
+
+## Remove Confirmation Dialog
+- [x] Remove window.confirm dialog from handleSubmit in Home.tsx
+- [x] Cleaning should start immediately when user clicks "Clean Playlist" button
