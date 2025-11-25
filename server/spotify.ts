@@ -186,7 +186,16 @@ function detectDuplicates(
   const groups = new Map<string, SpotifyTrack[]>();
   
   for (const track of tracks) {
-    const baseKey = normalizeString(track.name.replace(/\s*[\(\[].*?[\)\]]/g, '')) + '|' + normalizeString(track.primaryArtist);
+    // Normalize track name: remove parentheses/brackets content, live/remix/featured indicators
+    let baseName = track.name;
+    // Remove content in parentheses and brackets
+    baseName = baseName.replace(/\s*[\(\[].*?[\)\]]/g, '');
+    // Remove common live/remix/featured patterns
+    baseName = baseName.replace(/\s*-\s*(live|remix|remaster|feat\.?|ft\.?|with|featuring).*$/i, '');
+    baseName = baseName.replace(/\s*\/\s*.*$/i, ''); // Remove everything after /
+    baseName = baseName.trim();
+    
+    const baseKey = normalizeString(baseName) + '|' + normalizeString(track.primaryArtist);
     if (!groups.has(baseKey)) {
       groups.set(baseKey, []);
     }
@@ -355,7 +364,23 @@ export async function createCleanedPlaylist(
   trackIds: string[],
   userId: string
 ): Promise<{ id: string; url: string }> {
-  const cleanedName = `[CLEAN] ${originalPlaylistName}`;
+  let cleanedName = `[CLEAN] ${originalPlaylistName}`;
+  
+  // Check if playlist with this name already exists
+  await rateLimiter.waitIfNeeded('spotify');
+  const existingPlaylists = await spotify.currentUser.playlists.playlists(50);
+  rateLimiter.recordCall('spotify');
+  
+  const existingNames = new Set(existingPlaylists.items.map(p => p.name));
+  
+  // If name exists, append a number
+  if (existingNames.has(cleanedName)) {
+    let counter = 2;
+    while (existingNames.has(`${cleanedName} (${counter})`)) {
+      counter++;
+    }
+    cleanedName = `${cleanedName} (${counter})`;
+  }
   
   await rateLimiter.waitIfNeeded('spotify');
   

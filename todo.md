@@ -98,4 +98,19 @@
 - [x] Add fallback ID generation for tracks without Spotify IDs
 - [x] Add logging for tracks missing IDs
 - [x] Push database migration successfully
-- [ ] Test complete cleaning workflow end-to-end with user's playlist
+- [x] Test complete cleaning workflow end-to-end with user's playlist
+
+## New Bugs Reported
+- [x] Duplicate playlist names allowed - add validation to prevent same name
+- [x] Live/remix tracks still being kept even with checkboxes unchecked - duplicate detection not working
+- [x] Investigate why detectTrackType fix didn't resolve the issue - root cause was grouping logic
+- [x] Add unique playlist name validation before creating new playlist
+- [x] Fixed track grouping to properly normalize names before duplicate detection
+- [x] Added automatic numbering for duplicate playlist names (e.g., "[CLEAN] Playlist (2)")
+
+## Confirmed Issues from CSV Analysis
+- [x] "Numb - Live from the Roundhouse" is kept (should be removed with unchecked "Keep live")
+- [x] "Numb - Live" is kept (should be removed)
+- [x] "Numb / Encore" (feat. JAY-Z) is kept (should be removed with unchecked "Keep featured")
+- [x] Concerts CSV is empty - concert search working, just no concerts found for those artists in Singapore
+- [x] Root cause: Duplicate detection logic not grouping live/featured versions with studio version - FIXED
