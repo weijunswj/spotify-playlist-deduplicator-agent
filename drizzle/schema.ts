@@ -43,6 +43,10 @@ export const jobs = mysqlTable("jobs", {
   keepFeatured: int("keepFeatured").default(0).notNull(),
   keepRemix: int("keepRemix").default(0).notNull(),
   
+  // Progress tracking
+  currentTrackCount: int("currentTrackCount").default(0),
+  totalTrackCount: int("totalTrackCount").default(0),
+  
   // Results
   originalCount: int("originalCount"),
   finalCount: int("finalCount"),

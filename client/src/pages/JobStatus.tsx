@@ -179,12 +179,20 @@ export default function JobStatus() {
                     style={{ width: `${job.progress || 0}%` }}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {job.status === 'analyzing' && 'Analyzing playlist and detecting duplicates...'}
-                  {job.status === 'creating_playlist' && 'Creating cleaned playlist...'}
-                  {job.status === 'searching_concerts' && 'Searching for concerts...'}
-                  {job.status === 'pending' && 'Initializing...'}
-                </p>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-muted-foreground">
+                    {job.status === 'analyzing' && 'Analyzing playlist and detecting duplicates...'}
+                    {job.status === 'creating_playlist' && 'Creating cleaned playlist...'}
+                    {job.status === 'searching_concerts' && 'Searching for concerts...'}
+                    {job.status === 'pending' && 'Initializing...'}
+                  </p>
+                  {job.totalTrackCount && job.totalTrackCount > 0 && (
+                    <p className="text-xs font-mono text-muted-foreground">
+                      {job.status === 'analyzing' && `[ ${job.totalTrackCount} / ${job.totalTrackCount} ]`}
+                      {job.status === 'creating_playlist' && job.finalCount && `[ ${job.finalCount} / ${job.totalTrackCount} ]`}
+                    </p>
+                  )}
+                </div>
               </div>
             )}
             

@@ -149,3 +149,9 @@
 ## Remove Confirmation Dialog
 - [x] Remove window.confirm dialog from handleSubmit in Home.tsx
 - [x] Cleaning should start immediately when user clicks "Clean Playlist" button
+
+## Track Count Progress Display
+- [x] Add currentTrackCount and totalTrackCount fields to jobs table schema
+- [x] Update backend to set totalTrackCount after analyzing playlist
+- [x] Display track count in JobStatus page progress section (e.g., "[ 100 / 1000 ]")
+- [x] Show track count during analyzing and creating_playlist phases

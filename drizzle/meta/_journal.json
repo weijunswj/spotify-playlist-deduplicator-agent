@@ -57,6 +57,13 @@
       "when": 1764046650906,
       "tag": "0007_smiling_tusk",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1764053156468,
+      "tag": "0008_bent_grey_gargoyle",
+      "breakpoints": true
     }
   ]
 }

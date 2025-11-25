@@ -254,6 +254,9 @@ async function processJob(jobId: number, input: any, userId: number) {
       keepRemix: input.keepRemix,
     });
     
+    // Update total track count
+    await updateJob(jobId, { totalTrackCount: analysis.tracks.length });
+    
     // Save tracks
     const trackData = analysis.tracks.map(t => ({
       jobId,
