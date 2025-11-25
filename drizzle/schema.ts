@@ -37,6 +37,7 @@ export const jobs = mysqlTable("jobs", {
   removeUnavailable: int("removeUnavailable").default(0).notNull(),
   countryCode: varchar("countryCode", { length: 2 }).notNull(),
   useTicketmaster: int("useTicketmaster").default(0).notNull(),
+  exportToSheets: int("exportToSheets").default(1).notNull(),
   
   // Results
   originalCount: int("originalCount"),

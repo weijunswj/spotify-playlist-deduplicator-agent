@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { Music, TrendingUp, Shield, Zap } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 
@@ -20,6 +20,26 @@ export default function Home() {
   const [countryCode, setCountryCode] = useState("US");
   const [removeUnavailable, setRemoveUnavailable] = useState(false);
   const [useTicketmaster, setUseTicketmaster] = useState(false);
+  const [exportToSheets, setExportToSheets] = useState(true);
+  const [countryDetected, setCountryDetected] = useState(false);
+  
+  // Auto-detect user country
+  useEffect(() => {
+    if (!countryDetected) {
+      fetch('https://ipapi.co/json/')
+        .then(res => res.json())
+        .then(data => {
+          if (data.country_code) {
+            setCountryCode(data.country_code);
+            setCountryDetected(true);
+          }
+        })
+        .catch(() => {
+          // Fallback to US if detection fails
+          setCountryDetected(true);
+        });
+    }
+  }, [countryDetected]);
   
   const rateLimits = trpc.playlist.getRateLimits.useQuery();
   const spotifyConnection = trpc.spotify.checkConnection.useQuery(undefined, {
@@ -69,7 +89,8 @@ export default function Home() {
       playlistUrl,
       countryCode,
       removeUnavailable,
-      useTicketmaster
+      useTicketmaster,
+      exportToSheets
     });
   };
   
@@ -274,6 +295,17 @@ export default function Home() {
                     />
                     <Label htmlFor="use-ticketmaster" className="cursor-pointer">
                       Use Ticketmaster API (more concert results)
+                    </Label>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="export-sheets"
+                      checked={exportToSheets}
+                      onCheckedChange={(checked) => setExportToSheets(checked === true)}
+                    />
+                    <Label htmlFor="export-sheets" className="cursor-pointer">
+                      Export results to Google Sheets
                     </Label>
                   </div>
                 </div>

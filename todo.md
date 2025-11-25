@@ -33,3 +33,8 @@
 - [x] Clear UI messaging about token lifecycle
 - [x] Add "Disconnect Spotify" button
 - [x] Validate credentials with vitest
+
+## Phase 5: UX Improvements
+- [x] Add "Export to Google Sheets" option (ticked by default)
+- [x] Auto-detect user country using geolocation API
+- [ ] Implement Google Sheets export functionality

@@ -54,6 +54,7 @@ export const appRouter = router({
         countryCode: z.string().length(2),
         removeUnavailable: z.boolean().default(false),
         useTicketmaster: z.boolean().default(false),
+        exportToSheets: z.boolean().default(true),
       }))
       .mutation(async ({ ctx, input }) => {
         const { createJob, updateJob, saveTracks, saveConcerts } = await import('./jobsDb');
@@ -68,6 +69,7 @@ export const appRouter = router({
           countryCode: input.countryCode,
           removeUnavailable: input.removeUnavailable ? 1 : 0,
           useTicketmaster: input.useTicketmaster ? 1 : 0,
+          exportToSheets: input.exportToSheets ? 1 : 0,
           status: 'pending',
         });
         
