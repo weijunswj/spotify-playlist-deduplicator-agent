@@ -310,7 +310,7 @@ export default function JobStatus() {
             {/* Show CSV export as soon as tracks are available (after analysis) */}
             {tracks && tracks.length > 0 && (
               <div className="flex items-center gap-2 flex-wrap">
-                {job.cleanedPlaylistUrl && (
+                {job.cleanedPlaylistUrl && job.status === 'completed' && (
                   <>
                     <Button asChild>
                       <a href={job.cleanedPlaylistUrl} target="_blank" rel="noopener noreferrer">

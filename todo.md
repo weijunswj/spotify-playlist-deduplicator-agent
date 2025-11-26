@@ -235,3 +235,12 @@
 - [x] Pass slowMode flag to createCleanedPlaylist function
 - [x] Default is fast mode (no delay)
 - [ ] User needs to test with actual playlist
+
+
+## NEW FIXES NEEDED
+
+- [x] Remove "Cost Protection" card from homepage
+- [x] Fix cleaned CSV download button - only show after job completes with cleaned playlist
+- [x] Increase slow mode delay from 3s to 10s per track
+- [x] Update estimated time calculation for 10s delay (tracks * 10 / 60 minutes)
+- [ ] User needs to test sorting with 10s delay

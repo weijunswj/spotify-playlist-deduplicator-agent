@@ -384,8 +384,8 @@ export async function createCleanedPlaylist(
   console.log(`[createCleanedPlaylist] Adding ${validTrackIds.length} tracks to playlist "${cleanedName}" (slowMode: ${slowMode})`);
   
   if (slowMode) {
-    // Slow mode: Add 1 track per API call with 3 second delay
-    console.log(`[createCleanedPlaylist] Slow mode enabled: adding 1 track per call with 3s delay`);
+    // Slow mode: Add 1 track per API call with 10 second delay
+    console.log(`[createCleanedPlaylist] Slow mode enabled: adding 1 track per call with 10s delay`);
     for (let i = 0; i < validTrackIds.length; i++) {
       const trackId = validTrackIds[i];
       const uri = `spotify:track:${trackId}`;
@@ -399,9 +399,9 @@ export async function createCleanedPlaylist(
           console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks`);
         }
         
-        // 3 second delay between tracks (except for last track)
+        // 10 second delay between tracks (except for last track)
         if (i < validTrackIds.length - 1) {
-          await new Promise(resolve => setTimeout(resolve, 3000));
+          await new Promise(resolve => setTimeout(resolve, 10000));
         }
       } catch (error) {
         console.error(`[createCleanedPlaylist] Error adding track ${i + 1}:`, error);

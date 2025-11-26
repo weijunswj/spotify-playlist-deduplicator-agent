@@ -145,7 +145,7 @@ export default function Home() {
           </p>
           
           {/* Features */}
-          <div className="grid md:grid-cols-3 gap-6 mt-12">
+          <div className="grid md:grid-cols-2 gap-6 mt-12 max-w-2xl mx-auto">
             <Card>
               <CardHeader>
                 <Zap className="h-10 w-10 text-primary mb-2" />
@@ -166,18 +166,6 @@ export default function Home() {
               <CardContent>
                 <p className="text-sm text-muted-foreground">
                   Optional slow mode adds delays to preserve chronological order in Spotify.
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader>
-                <Shield className="h-10 w-10 text-primary mb-2" />
-                <CardTitle>Cost Protection</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  Hard rate limits ensure you never exceed free tier limits. Zero spending guaranteed.
                 </p>
               </CardContent>
             </Card>
@@ -336,11 +324,11 @@ export default function Home() {
                       Slow Mode (Preserve Chronological Order)
                     </Label>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Adds tracks one-by-one with 3 second delays to create unique timestamps in Spotify.
+                      Adds tracks one-by-one with 10 second delays to create unique timestamps in Spotify.
                       This makes "Recently added" sorting work correctly, but takes much longer.
                       {playlistUrl && preview.data && (
                         <span className="block mt-1 font-medium">
-                          Estimated time: {slowMode ? Math.ceil(preview.data.totalTracks * 3 / 60) : '< 1'} minutes
+                          Estimated time: {slowMode ? Math.ceil(preview.data.totalTracks * 10 / 60) : '< 1'} minutes
                         </span>
                       )}
                     </p>
