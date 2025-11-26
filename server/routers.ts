@@ -169,23 +169,19 @@ export const appRouter = router({
     startJob: protectedProcedure
       .input(z.object({
         playlistUrl: z.string(),
-        countryCode: z.string().length(2),
         removeUnavailable: z.boolean().default(false),
-        useTicketmaster: z.boolean().default(false),
+        slowMode: z.boolean().default(false),
       }))
       .mutation(async ({ ctx, input }) => {
-        const { createJob, updateJob, saveTracks, saveConcerts } = await import('./jobsDb');
-        const { analyzePlaylist, createCleanedPlaylist, getCurrentUserId, createSpotifyClient } = await import('./spotify');
-        const { searchConcerts, extractUniqueArtists } = await import('./concerts');
+        const { createJob, updateJob } = await import('./jobsDb');
         const { rateLimiter } = await import('./rateLimiter');
         
         // Create job record
         const jobId = await createJob({
           userId: ctx.user.id,
           playlistUrl: input.playlistUrl,
-          countryCode: input.countryCode,
+          countryCode: '',
           removeUnavailable: input.removeUnavailable ? 1 : 0,
-          useTicketmaster: input.useTicketmaster ? 1 : 0,
           status: 'pending',
         });
         
@@ -220,14 +216,57 @@ export const appRouter = router({
       const { getUserJobs } = await import('./jobsDb');
       return await getUserJobs(ctx.user.id);
     }),
+    
+    // Get cleaned playlist tracks with timestamps
+    getCleanedPlaylistTracks: protectedProcedure
+      .input(z.object({ playlistId: z.string() }))
+      .query(async ({ ctx, input }) => {
+        const { getValidSpotifyToken } = await import('./spotifyAuth');
+        const { createSpotifyClient } = await import('./spotify');
+        
+        const accessToken = await getValidSpotifyToken(ctx.user.id);
+        if (!accessToken) {
+          throw new Error('Spotify not connected');
+        }
+        
+        const spotify = createSpotifyClient(accessToken);
+        const playlist = await spotify.playlists.getPlaylist(input.playlistId);
+        
+        const tracks: any[] = [];
+        let offset = 0;
+        const limit = 50;
+        
+        while (true) {
+          const response = await spotify.playlists.getPlaylistItems(input.playlistId, undefined, undefined, limit, offset);
+          
+          for (const item of response.items) {
+            if (!item.track || item.track.type !== 'track') continue;
+            
+            const track = item.track;
+            tracks.push({
+              name: track.name,
+              artist: track.artists.map(a => a.name).join(', '),
+              album: track.album.name,
+              addedAt: item.added_at,
+            });
+          }
+          
+          if (!response.next) break;
+          offset += limit;
+        }
+        
+        return {
+          playlistName: playlist.name,
+          tracks
+        };
+      }),
   }),
 });
 
 // Async job processor
 async function processJob(jobId: number, input: any, userId: number) {
-  const { updateJob, saveTracks, saveConcerts } = await import('./jobsDb');
+  const { updateJob, saveTracks } = await import('./jobsDb');
   const { analyzePlaylist, createCleanedPlaylist, getCurrentUserId, createSpotifyClient } = await import('./spotify');
-  const { searchConcerts, extractUniqueArtists } = await import('./concerts');
   
   try {
     // Get Spotify access token from database
@@ -320,50 +359,17 @@ async function processJob(jobId: number, input: any, userId: number) {
       }
       const spotifyUserId = await getCurrentUserId(refreshedSpotify);
       cleanedPlaylist = await createCleanedPlaylist(
-        refreshedSpotify,
+        spotify,
         analysis.playlistName,
         keptTracks,
-        spotifyUserId
+        spotifyUserId,
+        input.slowMode || false
       );
-      await updateJob(jobId, { progress: 70 });
+      await updateJob(jobId, { progress: 95 });
     } else {
       // No changes needed, skip playlist creation
-      await updateJob(jobId, { progress: 70 });
+      await updateJob(jobId, { progress: 95 });
     }
-    
-    // Step 3: Search concerts (70-95%) with timeout
-    await updateJob(jobId, { status: 'searching_concerts', progress: 75 });
-    const keptTrackObjects = analysis.tracks.filter(t => t.kept).map(t => t.track);
-    const artists = extractUniqueArtists(keptTrackObjects); // Top 50 most frequent artists
-    console.log(`[Concert Search] Searching concerts for ${artists.length} artists`);
-    const ticketmasterKey = input.useTicketmaster ? process.env.TICKETMASTER_API_KEY : undefined;
-    
-    let concerts: any[] = [];
-    try {
-      // Add 120 second timeout to prevent infinite hanging
-      const concertSearchPromise = searchConcerts(artists, input.countryCode, ticketmasterKey);
-      const timeoutPromise = new Promise<never>((_, reject) => 
-        setTimeout(() => reject(new Error('Concert search timeout')), 120000)
-      );
-      concerts = await Promise.race([concertSearchPromise, timeoutPromise]);
-    } catch (error) {
-      console.error('[Concert Search] Error or timeout:', error);
-      // Continue with empty concerts array
-      concerts = [];
-    }
-    
-    // Save concerts
-    const concertData = concerts.map(c => ({
-      jobId,
-      artist: c.artist,
-      date: c.date,
-      venue: c.venue,
-      city: c.city,
-      ticketLink: c.ticketLink || null,
-      source: c.source,
-    }));
-    await saveConcerts(jobId, concertData);
-    await updateJob(jobId, { progress: 95 });
     
     // Complete (100%)
     await updateJob(jobId, {
@@ -373,7 +379,7 @@ async function processJob(jobId: number, input: any, userId: number) {
       finalCount: analysis.finalCount,
       duplicatesRemoved: analysis.duplicatesRemoved,
       unavailableCount: analysis.unavailableCount,
-      concertsFound: concerts.length,
+      concertsFound: 0,
       cleanedPlaylistUrl: cleanedPlaylist?.url || null,
       cleanedPlaylistId: cleanedPlaylist?.id || null,
       progress: 100,

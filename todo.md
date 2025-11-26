@@ -180,3 +180,58 @@
 - [ ] 5 second delay still not sufficient
 - [ ] Need to investigate if Spotify API is actually creating different timestamps
 - [ ] May need to try different approach or accept limitation
+
+
+## Concert Search Still Not Working
+- [ ] User tested with "Bullet for My Valentine" + Mexico
+- [ ] Bandsintown website shows concert on Nov 29 in Mexico
+- [ ] Our app returns 0 results
+- [ ] Need to test API directly to see what's wrong
+- [ ] Possible issues:
+  - Artist name encoding/matching
+  - Country code filtering not working
+  - API response format different than expected
+  - Rate limiting or blocking
+
+
+## Replace Bandsintown with Ticketmaster API
+- [x] Research Ticketmaster Discovery API endpoints
+- [x] Replace concert search implementation
+- [x] Add TICKETMASTER_API_KEY to secrets (user needs to provide)
+- [x] Update UI to reflect Ticketmaster instead of Bandsintown
+- [x] Create registration guide (TICKETMASTER_SETUP.md)
+- [ ] User needs to register and add API key to enable feature
+
+
+## Remove Concert Feature & Redesign
+- [ ] Remove concert search from backend (routers.ts)
+- [ ] Remove concert database operations (jobsDb.ts)
+- [ ] Remove concerts.ts file
+- [ ] Remove country selector from UI
+- [ ] Redesign homepage without concert references
+- [ ] Update app title and description
+- [ ] Clean up job status page (remove concert display)
+
+## Add Slow Mode Option
+- [ ] Add "preserveTimestamps" boolean option to job input
+- [ ] When enabled: 1 minute delay between each track (not batches)
+- [ ] When disabled (default): No delay, fast creation
+- [ ] Add checkbox in UI with explanation
+- [ ] Update job processing logic
+- [ ] Show estimated time in UI based on mode
+
+
+## CSV Download for Cleaned Playlist
+- [x] Add endpoint to fetch cleaned playlist tracks from Spotify
+- [x] Include track name, artist, album, added_at timestamp
+- [x] Generate CSV with proper formatting
+- [x] Add download button in job status page
+- [x] Show timestamp in human-readable format
+
+## Slow Mode Implementation
+- [x] Change slow mode to: 1 track per API call (not batches)
+- [x] Add 3 second delay between each track
+- [x] Update estimated time calculation in UI (tracks * 3 / 60 minutes)
+- [x] Pass slowMode flag to createCleanedPlaylist function
+- [x] Default is fast mode (no delay)
+- [ ] User needs to test with actual playlist

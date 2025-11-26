@@ -17,9 +17,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   
   const [playlistUrl, setPlaylistUrl] = useState("");
-  const [countryCode, setCountryCode] = useState("US");
-
-  const [countryDetected, setCountryDetected] = useState(false);
+  const [slowMode, setSlowMode] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   
   const preview = trpc.playlist.previewPlaylist.useQuery(
@@ -27,23 +25,7 @@ export default function Home() {
     { enabled: false } // Only fetch when user clicks preview
   );
   
-  // Auto-detect user country
-  useEffect(() => {
-    if (!countryDetected) {
-      fetch('https://ipapi.co/json/')
-        .then(res => res.json())
-        .then(data => {
-          if (data.country_code) {
-            setCountryCode(data.country_code);
-            setCountryDetected(true);
-          }
-        })
-        .catch(() => {
-          // Fallback to US if detection fails
-          setCountryDetected(true);
-        });
-    }
-  }, [countryDetected]);
+
   
   const rateLimits = trpc.playlist.getRateLimits.useQuery();
   const spotifyConnection = trpc.spotify.checkConnection.useQuery(undefined, {
@@ -110,9 +92,8 @@ export default function Home() {
     
     startJob.mutate({
       playlistUrl,
-      countryCode,
       removeUnavailable: false,
-      useTicketmaster: false
+      slowMode
     });
   };
   
@@ -156,11 +137,11 @@ export default function Home() {
         <div className="max-w-3xl mx-auto space-y-6">
           <h2 className="text-5xl font-bold tracking-tight">
             Clean Your Spotify Playlists
-            <span className="block text-primary mt-2">Find Concerts Nearby</span>
+            <span className="block text-primary mt-2">Remove Duplicates Instantly</span>
           </h2>
           <p className="text-xl text-muted-foreground">
-            Remove duplicates, find unavailable tracks, and discover upcoming concerts for your favorite artists.
-            All with zero API costs guaranteed.
+            Automatically remove duplicate tracks and unavailable songs from your playlists.
+            Smart detection prefers album versions over singles.
           </p>
           
           {/* Features */}
@@ -180,11 +161,11 @@ export default function Home() {
             <Card>
               <CardHeader>
                 <TrendingUp className="h-10 w-10 text-primary mb-2" />
-                <CardTitle>Concert Discovery</CardTitle>
+                <CardTitle>Preserve Order</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Discover upcoming concerts in your area using Bandsintown.
+                  Optional slow mode adds delays to preserve chronological order in Spotify.
                 </p>
               </CardContent>
             </Card>
@@ -344,58 +325,26 @@ export default function Home() {
                   </Card>
                 )}
                 
-                <div className="space-y-2">
-                  <Label htmlFor="country">Country (for concerts)</Label>
-                  <Select value={countryCode} onValueChange={setCountryCode}>
-                    <SelectTrigger id="country">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-[300px]">
-                      <SelectItem value="AR">Argentina</SelectItem>
-                      <SelectItem value="AU">Australia</SelectItem>
-                      <SelectItem value="AT">Austria</SelectItem>
-                      <SelectItem value="BE">Belgium</SelectItem>
-                      <SelectItem value="BR">Brazil</SelectItem>
-                      <SelectItem value="CA">Canada</SelectItem>
-                      <SelectItem value="CL">Chile</SelectItem>
-                      <SelectItem value="CN">China</SelectItem>
-                      <SelectItem value="CO">Colombia</SelectItem>
-                      <SelectItem value="CZ">Czech Republic</SelectItem>
-                      <SelectItem value="DK">Denmark</SelectItem>
-                      <SelectItem value="FI">Finland</SelectItem>
-                      <SelectItem value="FR">France</SelectItem>
-                      <SelectItem value="DE">Germany</SelectItem>
-                      <SelectItem value="HK">Hong Kong</SelectItem>
-                      <SelectItem value="IN">India</SelectItem>
-                      <SelectItem value="ID">Indonesia</SelectItem>
-                      <SelectItem value="IE">Ireland</SelectItem>
-                      <SelectItem value="IL">Israel</SelectItem>
-                      <SelectItem value="IT">Italy</SelectItem>
-                      <SelectItem value="JP">Japan</SelectItem>
-                      <SelectItem value="KR">South Korea</SelectItem>
-                      <SelectItem value="MY">Malaysia</SelectItem>
-                      <SelectItem value="MX">Mexico</SelectItem>
-                      <SelectItem value="NL">Netherlands</SelectItem>
-                      <SelectItem value="NZ">New Zealand</SelectItem>
-                      <SelectItem value="NO">Norway</SelectItem>
-                      <SelectItem value="PH">Philippines</SelectItem>
-                      <SelectItem value="PL">Poland</SelectItem>
-                      <SelectItem value="PT">Portugal</SelectItem>
-                      <SelectItem value="RU">Russia</SelectItem>
-                      <SelectItem value="SG">Singapore</SelectItem>
-                      <SelectItem value="ZA">South Africa</SelectItem>
-                      <SelectItem value="ES">Spain</SelectItem>
-                      <SelectItem value="SE">Sweden</SelectItem>
-                      <SelectItem value="CH">Switzerland</SelectItem>
-                      <SelectItem value="TW">Taiwan</SelectItem>
-                      <SelectItem value="TH">Thailand</SelectItem>
-                      <SelectItem value="TR">Turkey</SelectItem>
-                      <SelectItem value="AE">United Arab Emirates</SelectItem>
-                      <SelectItem value="GB">United Kingdom</SelectItem>
-                      <SelectItem value="US">United States</SelectItem>
-                      <SelectItem value="VN">Vietnam</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="flex items-start space-x-3 rounded-lg border p-4">
+                  <Checkbox 
+                    id="slowMode" 
+                    checked={slowMode}
+                    onCheckedChange={(checked) => setSlowMode(checked as boolean)}
+                  />
+                  <div className="flex-1">
+                    <Label htmlFor="slowMode" className="font-semibold cursor-pointer">
+                      Slow Mode (Preserve Chronological Order)
+                    </Label>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Adds tracks one-by-one with 3 second delays to create unique timestamps in Spotify.
+                      This makes "Recently added" sorting work correctly, but takes much longer.
+                      {playlistUrl && preview.data && (
+                        <span className="block mt-1 font-medium">
+                          Estimated time: {slowMode ? Math.ceil(preview.data.totalTracks * 3 / 60) : '< 1'} minutes
+                        </span>
+                      )}
+                    </p>
+                  </div>
                 </div>
                 
 

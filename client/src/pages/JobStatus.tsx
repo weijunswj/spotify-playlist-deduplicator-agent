@@ -20,6 +20,39 @@ export default function JobStatus() {
     { enabled: false } // Only fetch when user clicks export
   );
   
+  const cleanedPlaylistTracks = trpc.playlist.getCleanedPlaylistTracks.useQuery(
+    { playlistId: '' },
+    { enabled: false } // Only fetch when user clicks download
+  );
+  
+  const handleDownloadCleanedPlaylistCSV = async (playlistId: string) => {
+    const result = await cleanedPlaylistTracks.refetch({ queryKey: [{ playlistId }] } as any);
+    if (!result.data) {
+      toast.error("Failed to fetch cleaned playlist tracks");
+      return;
+    }
+    
+    const { playlistName, tracks } = result.data;
+    const safeName = playlistName.replace(/[^a-z0-9]/gi, '_');
+    
+    // Generate CSV
+    const headers = ['Track Name', 'Artist', 'Album', 'Added At'];
+    const rows = tracks.map(t => [
+      t.name,
+      t.artist,
+      t.album,
+      new Date(t.addedAt).toLocaleString()
+    ]);
+    
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+    
+    downloadCSV(csvContent, `${safeName}_cleaned_tracks.csv`);
+    toast.success("CSV downloaded!");
+  };
+  
   const handleExportCSV = async () => {
     const result = await exportCSV.refetch();
     if (!result.data) {
@@ -276,17 +309,22 @@ export default function JobStatus() {
             
             {/* Show CSV export as soon as tracks are available (after analysis) */}
             {tracks && tracks.length > 0 && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 {job.cleanedPlaylistUrl && (
-                  <Button asChild>
-                    <a href={job.cleanedPlaylistUrl} target="_blank" rel="noopener noreferrer">
-                      <ExternalLink className="h-4 w-4 mr-2" />
-                      Open Cleaned Playlist in Spotify
-                    </a>
-                  </Button>
+                  <>
+                    <Button asChild>
+                      <a href={job.cleanedPlaylistUrl} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink className="h-4 w-4 mr-2" />
+                        Open Cleaned Playlist in Spotify
+                      </a>
+                    </Button>
+                    <Button variant="outline" onClick={() => handleDownloadCleanedPlaylistCSV(job.cleanedPlaylistId!)}>
+                      Download Cleaned Playlist CSV
+                    </Button>
+                  </>
                 )}
                 <Button variant="outline" onClick={handleExportCSV} disabled={exportCSV.isFetching}>
-                  {exportCSV.isFetching ? "Generating..." : "Export to CSV"}
+                  {exportCSV.isFetching ? "Generating..." : "Export Analysis CSV"}
                 </Button>
               </div>
             )}

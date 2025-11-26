@@ -322,7 +322,8 @@ export async function createCleanedPlaylist(
   spotify: SpotifyApi,
   originalPlaylistName: string,
   trackIds: string[],
-  userId: string
+  userId: string,
+  slowMode: boolean = false
 ): Promise<{ id: string; url: string }> {
   let cleanedName = `[CLEAN] ${originalPlaylistName}`;
   
@@ -380,44 +381,54 @@ export async function createCleanedPlaylist(
     throw new Error('No valid track IDs to add to playlist');
   }
   
-  console.log(`[createCleanedPlaylist] Adding ${validTrackIds.length} tracks to playlist "${cleanedName}"`);
+  console.log(`[createCleanedPlaylist] Adding ${validTrackIds.length} tracks to playlist "${cleanedName}" (slowMode: ${slowMode})`);
   
-  // Add tracks in batches of 100
-  const batchSize = 100;
-  for (let i = 0; i < validTrackIds.length; i += batchSize) {
-    const batch = validTrackIds.slice(i, i + batchSize);
-    const uris = batch.map(id => `spotify:track:${id}`);
-    
-    const batchNum = Math.floor(i / batchSize) + 1;
-    console.log(`[createCleanedPlaylist] Adding batch ${batchNum} (${batch.length} tracks)`);
-    console.log(`[createCleanedPlaylist] Playlist ID: ${playlist.id}`);
-    console.log(`[createCleanedPlaylist] First 3 URIs in batch: ${uris.slice(0, 3).join(', ')}`);
-    
-    // Write batch details to file for debugging
-    if (batchNum >= 19 && batchNum <= 21) {
-      const { writeFileSync } = await import('fs');
-      const debugPath = `/tmp/batch-${batchNum}-debug.txt`;
-      writeFileSync(debugPath, `Batch ${batchNum}\nPlaylist ID: ${playlist.id}\nURIs:\n${uris.join('\n')}`);
-      console.log(`[createCleanedPlaylist] Debug file written: ${debugPath}`);
-    }
-    
-    try {
-      await rateLimiter.waitIfNeeded('spotify');
-      await spotify.playlists.addItemsToPlaylist(playlist.id, uris);
-      rateLimiter.recordCall('spotify');
-      console.log(`[createCleanedPlaylist] Batch ${Math.floor(i / batchSize) + 1} added successfully`);
+  if (slowMode) {
+    // Slow mode: Add 1 track per API call with 3 second delay
+    console.log(`[createCleanedPlaylist] Slow mode enabled: adding 1 track per call with 3s delay`);
+    for (let i = 0; i < validTrackIds.length; i++) {
+      const trackId = validTrackIds[i];
+      const uri = `spotify:track:${trackId}`;
       
-      // Add 5 second delay between batches to create different timestamps
-      // This allows Spotify's "Recently added" sorting to work correctly
-      if (i + batchSize < validTrackIds.length) {
-        console.log(`[createCleanedPlaylist] Waiting 5 seconds before next batch...`);
-        await new Promise(resolve => setTimeout(resolve, 5000));
+      try {
+        await rateLimiter.waitIfNeeded('spotify');
+        await spotify.playlists.addItemsToPlaylist(playlist.id, [uri]);
+        rateLimiter.recordCall('spotify');
+        
+        if ((i + 1) % 10 === 0) {
+          console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks`);
+        }
+        
+        // 3 second delay between tracks (except for last track)
+        if (i < validTrackIds.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+      } catch (error) {
+        console.error(`[createCleanedPlaylist] Error adding track ${i + 1}:`, error);
+        console.error(`[createCleanedPlaylist] Failed URI: ${uri}`);
+        throw error;
       }
-    } catch (error) {
-      console.error(`[createCleanedPlaylist] Error adding batch ${Math.floor(i / batchSize) + 1}:`, error);
-      console.error(`[createCleanedPlaylist] Failed playlist ID: ${playlist.id}`);
-      console.error(`[createCleanedPlaylist] Failed URIs: ${uris.join(', ')}`);
-      throw error;
+    }
+    console.log(`[createCleanedPlaylist] Slow mode complete: ${validTrackIds.length} tracks added`);
+  } else {
+    // Fast mode: Add tracks in batches of 100
+    const batchSize = 100;
+    for (let i = 0; i < validTrackIds.length; i += batchSize) {
+      const batch = validTrackIds.slice(i, i + batchSize);
+      const uris = batch.map(id => `spotify:track:${id}`);
+      
+      const batchNum = Math.floor(i / batchSize) + 1;
+      console.log(`[createCleanedPlaylist] Adding batch ${batchNum} (${batch.length} tracks)`);
+      
+      try {
+        await rateLimiter.waitIfNeeded('spotify');
+        await spotify.playlists.addItemsToPlaylist(playlist.id, uris);
+        rateLimiter.recordCall('spotify');
+        console.log(`[createCleanedPlaylist] Batch ${batchNum} added successfully`);
+      } catch (error) {
+        console.error(`[createCleanedPlaylist] Error adding batch ${batchNum}:`, error);
+        throw error;
+      }
     }
   }
   

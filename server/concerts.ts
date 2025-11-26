@@ -1,261 +1,150 @@
 /**
- * Concert Search Service
- * Multi-source concert search with rate limiting
+ * Concert search using Ticketmaster Discovery API
  */
-
-import { rateLimiter } from './rateLimiter';
 
 export interface Concert {
-  artist: string;
-  date: string;
+  name: string;
   venue: string;
   city: string;
-  ticketLink: string;
-  source: 'bandsintown' | 'ticketmaster';
+  country: string;
+  date: string;
+  url: string;
 }
 
-/**
- * Search Bandsintown API for artist events
- */
-async function searchBandsintown(
-  artistName: string,
-  countryCode?: string
-): Promise<Concert[]> {
-  const canProceed = await rateLimiter.waitIfNeeded('bandsintown', 5000);
-  if (!canProceed) {
-    console.warn(`[Bandsintown] Rate limit reached`);
-    return [];
+const RATE_LIMIT_DELAY = 200; // ms between requests
+let lastRequestTime = 0;
+
+async function searchArtistEvents(artistName: string, apiKey: string): Promise<Concert[]> {
+  // Rate limiting
+  const now = Date.now();
+  const timeSinceLastRequest = now - lastRequestTime;
+  if (timeSinceLastRequest < RATE_LIMIT_DELAY) {
+    await new Promise(resolve => setTimeout(resolve, RATE_LIMIT_DELAY - timeSinceLastRequest));
   }
-  
-  // Calculate date range for next year
-  const today = new Date();
-  const oneYearLater = new Date(today);
-  oneYearLater.setFullYear(today.getFullYear() + 1);
-  
-  const startDate = today.toISOString().split('T')[0]; // yyyy-mm-dd
-  const endDate = oneYearLater.toISOString().split('T')[0]; // yyyy-mm-dd
-  
-  const url = `https://rest.bandsintown.com/artists/${encodeURIComponent(artistName)}/events?app_id=spotify-playlist-cleaner&date=${startDate},${endDate}`;
+  lastRequestTime = Date.now();
+
+  const url = `https://app.ticketmaster.com/discovery/v2/events.json?keyword=${encodeURIComponent(artistName)}&apikey=${apiKey}&size=50&sort=date,asc`;
   
   try {
     const response = await fetch(url, {
       headers: {
         'Accept': 'application/json',
-        'User-Agent': 'SpotifyPlaylistCleaner/1.0'
-      }
+      },
     });
-    
-    rateLimiter.recordCall('bandsintown');
-    
+
     if (!response.ok) {
-      return [];
-    }
-    
-    const events = await response.json();
-    
-    if (!Array.isArray(events)) {
-      return [];
-    }
-    
-    const concerts: Concert[] = [];
-    
-    for (const event of events) {
-      // Filter by country if specified
-      if (countryCode && event.venue?.country) {
-        const eventCountry = event.venue.country.toUpperCase();
-        if (eventCountry !== countryCode.toUpperCase()) {
-          continue;
-        }
+      if (response.status === 401) {
+        console.warn(`[Ticketmaster] Invalid API key`);
+        return [];
       }
-      
-      concerts.push({
-        artist: artistName,
-        date: event.datetime || event.starts_at || 'TBA',
-        venue: event.venue?.name || 'Unknown Venue',
-        city: event.venue?.city || 'Unknown City',
-        ticketLink: event.url || event.offers?.[0]?.url || '',
-        source: 'bandsintown'
-      });
+      if (response.status === 429) {
+        console.warn(`[Ticketmaster] Rate limit reached`);
+        return [];
+      }
+      console.warn(`[Ticketmaster] API error: ${response.status}`);
+      return [];
     }
+
+    const data = await response.json();
     
+    if (!data._embedded?.events) {
+      return [];
+    }
+
+    const concerts: Concert[] = data._embedded.events
+      .filter((event: any) => {
+        // Filter for music events only
+        const classifications = event.classifications || [];
+        return classifications.some((c: any) => 
+          c.segment?.name?.toLowerCase() === 'music'
+        );
+      })
+      .map((event: any) => {
+        const venue = event._embedded?.venues?.[0];
+        return {
+          name: event.name,
+          venue: venue?.name || 'TBA',
+          city: venue?.city?.name || 'TBA',
+          country: venue?.country?.name || 'TBA',
+          date: event.dates?.start?.localDate || 'TBA',
+          url: event.url || '',
+        };
+      });
+
     return concerts;
   } catch (error) {
-    console.error(`[Bandsintown] Error searching for ${artistName}:`, error);
+    console.error(`[Ticketmaster] Error fetching events for ${artistName}:`, error);
     return [];
   }
 }
 
 /**
- * Search Ticketmaster API for artist events
+ * Extract unique artists from tracks, sorted by frequency (most common first)
+ * Limits to top N artists to avoid excessive API calls
  */
-async function searchTicketmaster(
-  artistName: string,
-  countryCode?: string,
-  apiKey?: string
-): Promise<Concert[]> {
-  if (!apiKey) {
-    return [];
-  }
-  
-  const canProceed = await rateLimiter.waitIfNeeded('ticketmaster', 5000);
-  if (!canProceed) {
-    const remaining = rateLimiter.getRemainingCalls('ticketmaster');
-    console.warn(`[Ticketmaster] Rate limit reached (${remaining} remaining)`);
-    return [];
-  }
-  
-  // First, search for the artist
-  const searchUrl = 'https://app.ticketmaster.com/discovery/v2/attractions.json';
-  const searchParams = new URLSearchParams({
-    apikey: apiKey,
-    keyword: artistName,
-    size: '1'
-  });
-  
-  try {
-    const searchResponse = await fetch(`${searchUrl}?${searchParams}`);
-    rateLimiter.recordCall('ticketmaster');
-    
-    if (!searchResponse.ok) {
-      return [];
-    }
-    
-    const searchData = await searchResponse.json();
-    const attractions = searchData._embedded?.attractions;
-    
-    if (!attractions || attractions.length === 0) {
-      return [];
-    }
-    
-    const attractionId = attractions[0].id;
-    
-    // Now search for events
-    const canProceedEvents = await rateLimiter.waitIfNeeded('ticketmaster', 5000);
-    if (!canProceedEvents) {
-      console.warn(`[Ticketmaster] Rate limit reached for events`);
-      return [];
-    }
-    
-    const eventsUrl = 'https://app.ticketmaster.com/discovery/v2/events.json';
-    const eventsParams = new URLSearchParams({
-      apikey: apiKey,
-      attractionId,
-      size: '50'
-    });
-    
-    if (countryCode) {
-      eventsParams.set('countryCode', countryCode.toUpperCase());
-    }
-    
-    const eventsResponse = await fetch(`${eventsUrl}?${eventsParams}`);
-    rateLimiter.recordCall('ticketmaster');
-    
-    if (!eventsResponse.ok) {
-      return [];
-    }
-    
-    const eventsData = await eventsResponse.json();
-    const events = eventsData._embedded?.events;
-    
-    if (!events || events.length === 0) {
-      return [];
-    }
-    
-    const concerts: Concert[] = [];
-    
-    for (const event of events) {
-      const venue = event._embedded?.venues?.[0];
-      
-      concerts.push({
-        artist: artistName,
-        date: event.dates?.start?.dateTime || event.dates?.start?.localDate || 'TBA',
-        venue: venue?.name || 'Unknown Venue',
-        city: venue?.city?.name || 'Unknown City',
-        ticketLink: event.url || '',
-        source: 'ticketmaster'
-      });
-    }
-    
-    return concerts;
-  } catch (error) {
-    console.error(`[Ticketmaster] Error searching for ${artistName}:`, error);
-    return [];
-  }
-}
-
-/**
- * Remove duplicate concerts (same artist, date, venue)
- */
-function removeDuplicates(concerts: Concert[]): Concert[] {
-  const seen = new Set<string>();
-  const unique: Concert[] = [];
-  
-  for (const concert of concerts) {
-    const key = `${concert.artist}|${concert.date}|${concert.venue}`.toLowerCase();
-    
-    if (!seen.has(key)) {
-      seen.add(key);
-      unique.push(concert);
-    }
-  }
-  
-  return unique;
-}
-
-/**
- * Search for concerts across all sources
- */
-export async function searchConcerts(
-  artists: string[],
-  countryCode: string,
-  ticketmasterApiKey?: string
-): Promise<Concert[]> {
-  const allConcerts: Concert[] = [];
-  
-  for (const artist of artists) {
-    // Search Bandsintown
-    const bandsintownResults = await searchBandsintown(artist, countryCode);
-    allConcerts.push(...bandsintownResults);
-    
-    // Search Ticketmaster if API key provided
-    if (ticketmasterApiKey) {
-      const ticketmasterResults = await searchTicketmaster(artist, countryCode, ticketmasterApiKey);
-      allConcerts.push(...ticketmasterResults);
-    }
-    
-    // Small delay between artists
-    await new Promise(resolve => setTimeout(resolve, 200));
-  }
-  
-  // Remove duplicates and sort by date
-  const unique = removeDuplicates(allConcerts);
-  
-  unique.sort((a, b) => {
-    const dateA = new Date(a.date).getTime();
-    const dateB = new Date(b.date).getTime();
-    return dateA - dateB;
-  });
-  
-  return unique;
-}
-
-/**
- * Extract unique artists from track list, sorted by frequency
- * Returns top N most frequent artists to avoid timeout
- */
-export function extractUniqueArtists(tracks: Array<{ primaryArtist: string }>, limit: number = 50): string[] {
+export function extractUniqueArtists(tracks: Array<{ artists: string[] }>, limit: number = 50): string[] {
   const artistCounts = new Map<string, number>();
   
   for (const track of tracks) {
-    const count = artistCounts.get(track.primaryArtist) || 0;
-    artistCounts.set(track.primaryArtist, count + 1);
+    for (const artist of track.artists) {
+      const trimmed = artist.trim();
+      if (trimmed) {
+        artistCounts.set(trimmed, (artistCounts.get(trimmed) || 0) + 1);
+      }
+    }
   }
   
-  // Sort by frequency (most tracks first) and take top N
-  const sortedArtists = Array.from(artistCounts.entries())
+  // Sort by frequency (descending) and take top N
+  return Array.from(artistCounts.entries())
     .sort((a, b) => b[1] - a[1])
     .slice(0, limit)
     .map(([artist]) => artist);
+}
+
+export async function searchConcerts(
+  artists: string[],
+  countryFilter?: string,
+  apiKey?: string
+): Promise<Concert[]> {
+  if (!apiKey) {
+    console.warn('[Ticketmaster] No API key provided');
+    return [];
+  }
+
+  console.log(`[Ticketmaster] Searching concerts for ${artists.length} artists`);
   
-  return sortedArtists;
+  const allConcerts: Concert[] = [];
+  
+  for (const artist of artists) {
+    const concerts = await searchArtistEvents(artist, apiKey);
+    allConcerts.push(...concerts);
+  }
+
+  // Filter by country if specified
+  let filtered = allConcerts;
+  if (countryFilter && countryFilter !== 'All') {
+    filtered = allConcerts.filter(concert => 
+      concert.country.toLowerCase() === countryFilter.toLowerCase()
+    );
+  }
+
+  // Remove duplicates (same event name, venue, and date)
+  const unique = filtered.filter((concert, index, self) =>
+    index === self.findIndex(c =>
+      c.name === concert.name &&
+      c.venue === concert.venue &&
+      c.date === concert.date
+    )
+  );
+
+  // Sort by date
+  unique.sort((a, b) => {
+    if (a.date === 'TBA') return 1;
+    if (b.date === 'TBA') return -1;
+    return new Date(a.date).getTime() - new Date(b.date).getTime();
+  });
+
+  console.log(`[Ticketmaster] Found ${unique.length} unique concerts`);
+  
+  return unique;
 }
