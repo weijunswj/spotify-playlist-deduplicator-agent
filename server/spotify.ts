@@ -323,7 +323,9 @@ export async function createCleanedPlaylist(
   originalPlaylistName: string,
   trackIds: string[],
   userId: string,
-  slowMode: boolean = false
+  slowMode: boolean = false,
+  delaySeconds: number = 3,
+  onProgress?: (current: number, total: number) => Promise<void>
 ): Promise<{ id: string; url: string }> {
   let cleanedName = `[CLEAN] ${originalPlaylistName}`;
   
@@ -384,29 +386,56 @@ export async function createCleanedPlaylist(
   console.log(`[createCleanedPlaylist] Adding ${validTrackIds.length} tracks to playlist "${cleanedName}" (slowMode: ${slowMode})`);
   
   if (slowMode) {
-    // Slow mode: Add 1 track per API call with 10 second delay
-    console.log(`[createCleanedPlaylist] Slow mode enabled: adding 1 track per call with 10s delay`);
+    // Slow mode: Add 1 track per API call with custom delay
+    console.log(`[createCleanedPlaylist] Slow mode enabled: adding 1 track per call with ${delaySeconds}s delay`);
     for (let i = 0; i < validTrackIds.length; i++) {
       const trackId = validTrackIds[i];
       const uri = `spotify:track:${trackId}`;
       
-      try {
-        await rateLimiter.waitIfNeeded('spotify');
-        await spotify.playlists.addItemsToPlaylist(playlist.id, [uri]);
-        rateLimiter.recordCall('spotify');
-        
-        if ((i + 1) % 10 === 0) {
-          console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks`);
+      let retries = 0;
+      const maxRetries = 5;
+      let success = false;
+      
+      while (!success && retries < maxRetries) {
+        try {
+          await rateLimiter.waitIfNeeded('spotify');
+          await spotify.playlists.addItemsToPlaylist(playlist.id, [uri]);
+          rateLimiter.recordCall('spotify');
+          success = true;
+          
+          // Report progress
+          if (onProgress) {
+            await onProgress(i + 1, validTrackIds.length);
+          }
+          
+          if ((i + 1) % 10 === 0) {
+            console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks`);
+          }
+          
+          // Custom delay between tracks (except for last track)
+          if (i < validTrackIds.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
+          }
+        } catch (error: any) {
+          retries++;
+          const errorMsg = error?.message || String(error);
+          
+          if (errorMsg.includes('expired token') || errorMsg.includes('Bad or expired token')) {
+            console.log(`[createCleanedPlaylist] Token expired, attempt ${retries}/${maxRetries} - waiting 2s before retry`);
+            if (retries < maxRetries) {
+              await new Promise(resolve => setTimeout(resolve, 2000));
+              // Token will be automatically refreshed on next API call
+              continue;
+            }
+          }
+          
+          console.error(`[createCleanedPlaylist] Error adding track ${i + 1} (attempt ${retries}/${maxRetries}):`, error);
+          console.error(`[createCleanedPlaylist] Failed URI: ${uri}`);
+          
+          if (retries >= maxRetries) {
+            throw new Error(`Failed to add track after ${maxRetries} attempts: ${errorMsg}`);
+          }
         }
-        
-        // 10 second delay between tracks (except for last track)
-        if (i < validTrackIds.length - 1) {
-          await new Promise(resolve => setTimeout(resolve, 10000));
-        }
-      } catch (error) {
-        console.error(`[createCleanedPlaylist] Error adding track ${i + 1}:`, error);
-        console.error(`[createCleanedPlaylist] Failed URI: ${uri}`);
-        throw error;
       }
     }
     console.log(`[createCleanedPlaylist] Slow mode complete: ${validTrackIds.length} tracks added`);
@@ -424,6 +453,13 @@ export async function createCleanedPlaylist(
         await rateLimiter.waitIfNeeded('spotify');
         await spotify.playlists.addItemsToPlaylist(playlist.id, uris);
         rateLimiter.recordCall('spotify');
+        
+        // Report progress
+        if (onProgress) {
+          const tracksAdded = Math.min(i + batchSize, validTrackIds.length);
+          await onProgress(tracksAdded, validTrackIds.length);
+        }
+        
         console.log(`[createCleanedPlaylist] Batch ${batchNum} added successfully`);
       } catch (error) {
         console.error(`[createCleanedPlaylist] Error adding batch ${batchNum}:`, error);

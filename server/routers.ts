@@ -363,7 +363,15 @@ async function processJob(jobId: number, input: any, userId: number) {
         analysis.playlistName,
         keptTracks,
         spotifyUserId,
-        input.slowMode || false
+        input.slowMode || false,
+        3, // delaySeconds - TODO: get from input
+        async (current: number, total: number) => {
+          // Update progress in real-time
+          await updateJob(jobId, {
+            currentTrackCount: current,
+            totalTrackCount: total
+          });
+        }
       );
       await updateJob(jobId, { progress: 95 });
     } else {

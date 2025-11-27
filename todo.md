@@ -244,3 +244,22 @@
 - [x] Increase slow mode delay from 3s to 10s per track
 - [x] Update estimated time calculation for 10s delay (tracks * 10 / 60 minutes)
 - [ ] User needs to test sorting with 10s delay
+
+
+## Remove Concerts & Add Real-time Progress
+
+- [ ] Remove "Concerts Found" section from JobStatus page
+- [ ] Add real-time progress tracking for playlist creation
+- [ ] Show "Adding track X/Y" during playlist creation
+- [ ] Display total tracks added and total removed in real-time
+- [ ] Update progress automatically as tracks are being added
+
+- [ ] Add delay selector dropdown (1s, 3s, 5s, 10s, 15s, 30s, 60s)
+- [ ] Pass selected delay to backend
+- [ ] Use selected delay instead of hardcoded 10s
+
+- [x] Change delay selector to 1-5 seconds (1s increments), default 3s
+- [x] Remove "Download Cleaned Playlist CSV" button
+- [x] Add automatic token refresh when "Bad or expired token" error occurs
+- [x] Add retry logic with maximum 5 attempts to prevent infinite loop
+- [x] Resume playlist creation from where it left off after token refresh (automatic with retry logic)

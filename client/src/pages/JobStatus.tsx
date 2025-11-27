@@ -20,38 +20,7 @@ export default function JobStatus() {
     { enabled: false } // Only fetch when user clicks export
   );
   
-  const cleanedPlaylistTracks = trpc.playlist.getCleanedPlaylistTracks.useQuery(
-    { playlistId: '' },
-    { enabled: false } // Only fetch when user clicks download
-  );
-  
-  const handleDownloadCleanedPlaylistCSV = async (playlistId: string) => {
-    const result = await cleanedPlaylistTracks.refetch({ queryKey: [{ playlistId }] } as any);
-    if (!result.data) {
-      toast.error("Failed to fetch cleaned playlist tracks");
-      return;
-    }
-    
-    const { playlistName, tracks } = result.data;
-    const safeName = playlistName.replace(/[^a-z0-9]/gi, '_');
-    
-    // Generate CSV
-    const headers = ['Track Name', 'Artist', 'Album', 'Added At'];
-    const rows = tracks.map(t => [
-      t.name,
-      t.artist,
-      t.album,
-      new Date(t.addedAt).toLocaleString()
-    ]);
-    
-    const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
-    ].join('\n');
-    
-    downloadCSV(csvContent, `${safeName}_cleaned_tracks.csv`);
-    toast.success("CSV downloaded!");
-  };
+
   
   const handleExportCSV = async () => {
     const result = await exportCSV.refetch();
@@ -60,13 +29,12 @@ export default function JobStatus() {
       return;
     }
     
-    const { summary, tracks, concerts, playlistName } = result.data;
+    const { summary, tracks, playlistName } = result.data;
     const safeName = playlistName.replace(/[^a-z0-9]/gi, '_');
     
     // Download each CSV file
     downloadCSV(summary, `${safeName}_summary.csv`);
     downloadCSV(tracks, `${safeName}_tracks.csv`);
-    downloadCSV(concerts, `${safeName}_concerts.csv`);
     
     toast.success("CSV files downloaded!");
   };
@@ -155,7 +123,7 @@ export default function JobStatus() {
     );
   }
   
-  const { job, tracks, concerts } = data;
+  const { job, tracks } = data;
   const isRunning = !['completed', 'failed'].includes(job.status);
   
   const getStatusIcon = () => {
@@ -169,7 +137,6 @@ export default function JobStatus() {
       pending: "secondary",
       analyzing: "default",
       creating_playlist: "default",
-      searching_concerts: "default",
       completed: "default",
       failed: "destructive"
     };
@@ -244,7 +211,6 @@ export default function JobStatus() {
                     <p className="text-xs text-muted-foreground">
                       {job.status === 'analyzing' && 'Analyzing playlist and detecting duplicates...'}
                       {job.status === 'creating_playlist' && 'Creating cleaned playlist...'}
-                      {job.status === 'searching_concerts' && 'Searching for concerts...'}
                       {job.status === 'pending' && 'Initializing...'}
                     </p>
                   </div>
@@ -255,6 +221,22 @@ export default function JobStatus() {
                     </span>
                   </div>
                 </div>
+                
+                {/* Real-time playlist creation progress */}
+                {job.status === 'creating_playlist' && job.totalTrackCount && job.totalTrackCount > 0 && (
+                  <div className="mt-3 space-y-2 pt-3 border-t border-border">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Adding tracks to playlist...</span>
+                      <span className="font-medium text-primary">{job.currentTrackCount || 0} / {job.totalTrackCount}</span>
+                    </div>
+                    <div className="w-full bg-muted rounded-full h-2">
+                      <div 
+                        className="bg-green-500 h-2 rounded-full transition-all duration-300"
+                        style={{ width: `${((job.currentTrackCount || 0) / job.totalTrackCount) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             )}
             
@@ -280,10 +262,6 @@ export default function JobStatus() {
                   <div className="bg-muted/50 p-4 rounded-lg">
                     <p className="text-sm text-muted-foreground">Duplicates Removed</p>
                     <p className="text-2xl font-bold text-orange-500">{job.duplicatesRemoved}</p>
-                  </div>
-                  <div className="bg-muted/50 p-4 rounded-lg">
-                    <p className="text-sm text-muted-foreground">Concerts Found</p>
-                    <p className="text-2xl font-bold text-primary">{job.concertsFound}</p>
                   </div>
                 </div>
 
@@ -318,9 +296,6 @@ export default function JobStatus() {
                         Open Cleaned Playlist in Spotify
                       </a>
                     </Button>
-                    <Button variant="outline" onClick={() => handleDownloadCleanedPlaylistCSV(job.cleanedPlaylistId!)}>
-                      Download Cleaned Playlist CSV
-                    </Button>
                   </>
                 )}
                 <Button variant="outline" onClick={handleExportCSV} disabled={exportCSV.isFetching}>
@@ -352,53 +327,6 @@ export default function JobStatus() {
           </Card>
         )}
         
-        {/* Concerts */}
-        {concerts.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Upcoming Concerts ({concerts.length})</CardTitle>
-              <CardDescription>
-                Concerts for artists in your cleaned playlist
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Artist</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Venue</TableHead>
-                    <TableHead>City</TableHead>
-                    <TableHead>Source</TableHead>
-                    <TableHead>Tickets</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {concerts.map((concert, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell className="font-medium">{concert.artist}</TableCell>
-                      <TableCell>{new Date(concert.date).toLocaleDateString()}</TableCell>
-                      <TableCell>{concert.venue}</TableCell>
-                      <TableCell>{concert.city}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{concert.source}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        {concert.ticketLink && (
-                          <Button asChild variant="ghost" size="sm">
-                            <a href={concert.ticketLink} target="_blank" rel="noopener noreferrer">
-                              <ExternalLink className="h-4 w-4" />
-                            </a>
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        )}
         
         {/* Track Details */}
         {tracks.length > 0 && (
