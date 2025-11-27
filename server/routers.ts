@@ -171,6 +171,7 @@ export const appRouter = router({
         playlistUrl: z.string(),
         removeUnavailable: z.boolean().default(false),
         slowMode: z.boolean().default(false),
+        delaySeconds: z.number().min(1).max(60).default(3),
       }))
       .mutation(async ({ ctx, input }) => {
         const { createJob, updateJob } = await import('./jobsDb');
@@ -364,7 +365,7 @@ async function processJob(jobId: number, input: any, userId: number) {
         keptTracks,
         spotifyUserId,
         input.slowMode || false,
-        3, // delaySeconds - TODO: get from input
+        input.delaySeconds || 3,
         async (current: number, total: number) => {
           // Update progress in real-time
           await updateJob(jobId, {

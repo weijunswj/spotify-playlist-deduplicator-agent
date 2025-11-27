@@ -263,3 +263,10 @@
 - [x] Add automatic token refresh when "Bad or expired token" error occurs
 - [x] Add retry logic with maximum 5 attempts to prevent infinite loop
 - [x] Resume playlist creation from where it left off after token refresh (automatic with retry logic)
+
+
+## BUG: delaySeconds not being passed from frontend
+- [x] Add delaySeconds to startJob input schema in routers.ts
+- [x] Pass delaySeconds from Home.tsx when calling startJob mutation
+- [x] Update backend to use input.delaySeconds instead of hardcoded 3
+- [x] delaySeconds now properly flows from frontend to backend

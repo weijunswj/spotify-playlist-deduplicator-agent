@@ -94,7 +94,8 @@ export default function Home() {
     startJob.mutate({
       playlistUrl,
       removeUnavailable: false,
-      slowMode
+      slowMode,
+      delaySeconds
     });
   };
   
