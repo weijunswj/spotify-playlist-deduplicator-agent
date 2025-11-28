@@ -270,3 +270,29 @@
 - [x] Pass delaySeconds from Home.tsx when calling startJob mutation
 - [x] Update backend to use input.delaySeconds instead of hardcoded 3
 - [x] delaySeconds now properly flows from frontend to backend
+
+
+## NEW REQUIREMENTS
+
+### Force Slow Mode Always On
+- [x] Remove slow mode checkbox
+- [x] Force slowMode to always be true
+- [x] Change default delay to 1 second
+- [x] Keep dropdown for 1-5 seconds in 1s increments
+- [x] Update instruction text: "Increase delay if 'Recently added' sorting doesn't work as expected"
+
+### Show Analysis Results Only After Completion
+- [x] Hide export CSV button until analysis is complete
+- [x] Hide check warning until analysis is complete
+- [x] Show these elements only when status is 'creating_playlist' or 'completed'
+- Note: Track list table still shown during analysis (intentional for progress visibility)
+
+### Investigate Failed Job
+- [x] Check logs for WJ playlist job that stopped halfway
+- [x] Root cause: Spotify token expired after 1 hour at track 1530
+- [x] Issue: Spotify SDK initialized without refresh token (line 44 in spotify.ts)
+- [x] Solution: Add proactive token refresh during long playlist creation
+- [x] Implemented: Token refresh callback in createCleanedPlaylist function
+- [x] On token expiration error: Call getValidSpotifyToken to refresh
+- [x] Update Spotify client with new token and retry failed track
+- [x] Retry logic: 5 attempts per track with automatic token refresh

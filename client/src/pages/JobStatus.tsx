@@ -268,8 +268,8 @@ export default function JobStatus() {
               </>
             )}
             
-            {/* No changes banner */}
-            {job.status === 'completed' && !job.cleanedPlaylistUrl && (
+            {/* Warning message - show after analysis completes */}
+            {(job.status === 'creating_playlist' || job.status === 'completed') && !job.cleanedPlaylistUrl && (
               <Card className="bg-blue-500/10 border-blue-500/20" style={{paddingTop: '0px', paddingBottom: '0px'}}>
                 <CardContent className="pt-6" style={{paddingBottom: '24px'}}>
                   <div className="flex items-start gap-3">
@@ -285,8 +285,8 @@ export default function JobStatus() {
               </Card>
             )}
             
-            {/* Show CSV export as soon as tracks are available (after analysis) */}
-            {tracks && tracks.length > 0 && (
+            {/* Show CSV export only after analysis completes (creating_playlist or completed) */}
+            {tracks && tracks.length > 0 && (job.status === 'creating_playlist' || job.status === 'completed') && (
               <div className="flex items-center gap-2 flex-wrap">
                 {job.cleanedPlaylistUrl && job.status === 'completed' && (
                   <>

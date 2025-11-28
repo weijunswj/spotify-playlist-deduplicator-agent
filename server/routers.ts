@@ -360,7 +360,7 @@ async function processJob(jobId: number, input: any, userId: number) {
       }
       const spotifyUserId = await getCurrentUserId(refreshedSpotify);
       cleanedPlaylist = await createCleanedPlaylist(
-        spotify,
+        refreshedSpotify,
         analysis.playlistName,
         keptTracks,
         spotifyUserId,
@@ -372,6 +372,17 @@ async function processJob(jobId: number, input: any, userId: number) {
             currentTrackCount: current,
             totalTrackCount: total
           });
+        },
+        async () => {
+          // Token refresh callback - called when token expires during playlist creation
+          console.log('[Job] Refreshing Spotify token during playlist creation...');
+          const { getValidSpotifyToken } = await import('./spotifyAuth');
+          const newToken = await getValidSpotifyToken(userId);
+          if (!newToken) {
+            throw new Error('Failed to refresh Spotify token');
+          }
+          console.log('[Job] Token refreshed successfully');
+          return createSpotifyClient(newToken);
         }
       );
       await updateJob(jobId, { progress: 95 });

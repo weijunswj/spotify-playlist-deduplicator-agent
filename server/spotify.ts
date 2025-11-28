@@ -325,7 +325,8 @@ export async function createCleanedPlaylist(
   userId: string,
   slowMode: boolean = false,
   delaySeconds: number = 3,
-  onProgress?: (current: number, total: number) => Promise<void>
+  onProgress?: (current: number, total: number) => Promise<void>,
+  onTokenRefresh?: () => Promise<SpotifyApi>
 ): Promise<{ id: string; url: string }> {
   let cleanedName = `[CLEAN] ${originalPlaylistName}`;
   
@@ -421,11 +422,18 @@ export async function createCleanedPlaylist(
           const errorMsg = error?.message || String(error);
           
           if (errorMsg.includes('expired token') || errorMsg.includes('Bad or expired token')) {
-            console.log(`[createCleanedPlaylist] Token expired, attempt ${retries}/${maxRetries} - waiting 2s before retry`);
-            if (retries < maxRetries) {
-              await new Promise(resolve => setTimeout(resolve, 2000));
-              // Token will be automatically refreshed on next API call
-              continue;
+            console.log(`[createCleanedPlaylist] Token expired, attempt ${retries}/${maxRetries} - refreshing token`);
+            if (retries < maxRetries && onTokenRefresh) {
+              try {
+                // Call the token refresh callback to get a new Spotify client
+                spotify = await onTokenRefresh();
+                console.log(`[createCleanedPlaylist] Token refreshed successfully, retrying track ${i + 1}`);
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                continue;
+              } catch (refreshError) {
+                console.error(`[createCleanedPlaylist] Token refresh failed:`, refreshError);
+                throw new Error('Failed to refresh Spotify token. Please reconnect your account.');
+              }
             }
           }
           

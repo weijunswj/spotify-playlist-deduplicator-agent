@@ -17,8 +17,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   
   const [playlistUrl, setPlaylistUrl] = useState("");
-  const [slowMode, setSlowMode] = useState(false);
-  const [delaySeconds, setDelaySeconds] = useState(3);
+  const [delaySeconds, setDelaySeconds] = useState(1);
   const [showPreview, setShowPreview] = useState(false);
   
   const preview = trpc.playlist.previewPlaylist.useQuery(
@@ -94,7 +93,7 @@ export default function Home() {
     startJob.mutate({
       playlistUrl,
       removeUnavailable: false,
-      slowMode,
+      slowMode: true, // Always use slow mode
       delaySeconds
     });
   };
@@ -167,7 +166,7 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Optional slow mode adds delays to preserve chronological order in Spotify.
+                  Tracks are added one-by-one with delays to preserve chronological order in Spotify.
                 </p>
               </CardContent>
             </Card>
@@ -316,30 +315,22 @@ export default function Home() {
                 )}
                 
                 <div className="rounded-lg border p-4 space-y-4">
-                  <div className="flex items-start space-x-3">
-                    <Checkbox 
-                      id="slowMode" 
-                      checked={slowMode}
-                      onCheckedChange={(checked) => setSlowMode(checked as boolean)}
-                    />
-                    <div className="flex-1">
-                      <Label htmlFor="slowMode" className="font-semibold cursor-pointer">
-                        Slow Mode (Preserve Chronological Order)
+                           <div className="space-y-3">
+                    <div>
+                      <Label className="font-semibold">
+                        Track Addition Delay
                       </Label>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Adds tracks one-by-one with delays to create unique timestamps in Spotify.
-                        This makes "Recently added" sorting work correctly, but takes much longer.
+                        Tracks are added one-by-one with delays to preserve chronological order in Spotify. Increase delay if "Recently added" sorting doesn't work as expected.
+                      </p>
                         {playlistUrl && preview.data && (
                           <span className="block mt-1 font-medium">
-                            Estimated time: {slowMode ? Math.ceil(preview.data.totalTracks * delaySeconds / 60) : '< 1'} minutes
+                            Estimated time: {Math.ceil(preview.data.totalTracks * delaySeconds / 60)} minutes
                           </span>
                         )}
-                      </p>
                     </div>
-                  </div>
-                  
-                  {slowMode && (
-                    <div className="space-y-2 pl-9">
+                    
+                    <div className="space-y-2">
                       <Label htmlFor="delaySeconds" className="text-sm">
                         Delay between tracks
                       </Label>
@@ -351,9 +342,9 @@ export default function Home() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="1">1 second</SelectItem>
+                          <SelectItem value="1">1 second (default)</SelectItem>
                           <SelectItem value="2">2 seconds</SelectItem>
-                          <SelectItem value="3">3 seconds (recommended)</SelectItem>
+                          <SelectItem value="3">3 seconds</SelectItem>
                           <SelectItem value="4">4 seconds</SelectItem>
                           <SelectItem value="5">5 seconds</SelectItem>
                         </SelectContent>
@@ -362,7 +353,7 @@ export default function Home() {
                         Experiment with different delays to find what works best for your playlist.
                       </p>
                     </div>
-                  )}
+                  </div>
                 </div>
                 
 
