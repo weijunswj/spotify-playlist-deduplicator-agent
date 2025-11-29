@@ -296,3 +296,27 @@
 - [x] On token expiration error: Call getValidSpotifyToken to refresh
 - [x] Update Spotify client with new token and retry failed track
 - [x] Retry logic: 5 attempts per track with automatic token refresh
+
+
+## NEW USER-REPORTED ISSUES
+
+### "Already Clean" Banner Showing Incorrectly
+- [x] Banner shows while tracks are being added (e.g., "Adding tracks 111/4984")
+- [x] Banner should ONLY show when removedCount === 0 (no tracks removed)
+- [x] Currently showing because of wrong condition check
+- [x] Fix: Only show banner when job.status === 'completed' AND removedCount === 0
+
+### Export CSV/Warning/Track Table Showing Too Early
+- [x] Currently showing during analysis phase
+- [x] Should ONLY show after first track is added to new playlist
+- [x] Condition: (job.status === 'creating_playlist' AND job.currentTrackCount > 0) OR job.status === 'completed'
+- [x] Applied to: Export CSV button, warning banner, and track analysis table
+
+### Add Batch Mode to Delay Dropdown
+- [x] Add "Batch mode (100 tracks at once, no delay)" option to dropdown
+- [x] Remove separate checkbox, integrate into delay selector
+- [x] Options: Batch mode (0), 1s, 2s, 3s, 4s, 5s
+- [x] When batch mode selected (0): slowMode = false
+- [x] When 1-5s selected: slowMode = true with selected delay
+- [x] Updated estimated time calculation for batch mode
+- [x] Added dynamic description based on selected mode

@@ -17,7 +17,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   
   const [playlistUrl, setPlaylistUrl] = useState("");
-  const [delaySeconds, setDelaySeconds] = useState(1);
+  const [delaySeconds, setDelaySeconds] = useState(1); // 0 = batch mode, 1-5 = slow mode with delay
   const [showPreview, setShowPreview] = useState(false);
   
   const preview = trpc.playlist.previewPlaylist.useQuery(
@@ -93,8 +93,8 @@ export default function Home() {
     startJob.mutate({
       playlistUrl,
       removeUnavailable: false,
-      slowMode: true, // Always use slow mode
-      delaySeconds
+      slowMode: delaySeconds > 0, // Batch mode when 0, slow mode when 1-5
+      delaySeconds: delaySeconds > 0 ? delaySeconds : 1 // Use 1 as fallback for batch mode
     });
   };
   
@@ -318,14 +318,19 @@ export default function Home() {
                            <div className="space-y-3">
                     <div>
                       <Label className="font-semibold">
-                        Track Addition Delay
+                        Track Addition Mode
                       </Label>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Tracks are added one-by-one with delays to preserve chronological order in Spotify. Increase delay if "Recently added" sorting doesn't work as expected.
+                        Choose between fast batch mode or slow mode with delays to preserve chronological order in Spotify.
                       </p>
-                        {playlistUrl && preview.data && (
+                        {playlistUrl && preview.data && delaySeconds > 0 && (
                           <span className="block mt-1 font-medium">
                             Estimated time: {Math.ceil(preview.data.totalTracks * delaySeconds / 60)} minutes
+                          </span>
+                        )}
+                        {playlistUrl && preview.data && delaySeconds === 0 && (
+                          <span className="block mt-1 font-medium">
+                            Estimated time: ~{Math.ceil(preview.data.totalTracks / 100)} seconds (batch mode)
                           </span>
                         )}
                     </div>
@@ -342,15 +347,18 @@ export default function Home() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="1">1 second (default)</SelectItem>
-                          <SelectItem value="2">2 seconds</SelectItem>
-                          <SelectItem value="3">3 seconds</SelectItem>
-                          <SelectItem value="4">4 seconds</SelectItem>
-                          <SelectItem value="5">5 seconds</SelectItem>
+                          <SelectItem value="0">Batch mode (fast, 100 tracks at once)</SelectItem>
+                          <SelectItem value="1">1 second delay (default)</SelectItem>
+                          <SelectItem value="2">2 seconds delay</SelectItem>
+                          <SelectItem value="3">3 seconds delay</SelectItem>
+                          <SelectItem value="4">4 seconds delay</SelectItem>
+                          <SelectItem value="5">5 seconds delay</SelectItem>
                         </SelectContent>
                       </Select>
                       <p className="text-xs text-muted-foreground">
-                        Experiment with different delays to find what works best for your playlist.
+                        {delaySeconds === 0 
+                          ? "Batch mode: Fast creation but chronological order may not be preserved in Spotify."
+                          : "Slow mode: Preserves chronological order. Increase delay if 'Recently added' sorting doesn't work."}
                       </p>
                     </div>
                   </div>

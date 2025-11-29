@@ -268,8 +268,8 @@ export default function JobStatus() {
               </>
             )}
             
-            {/* Warning message - show after analysis completes */}
-            {(job.status === 'creating_playlist' || job.status === 'completed') && !job.cleanedPlaylistUrl && (
+            {/* "Already clean" banner - only show when completed with no tracks removed */}
+            {job.status === 'completed' && !job.cleanedPlaylistUrl && (
               <Card className="bg-blue-500/10 border-blue-500/20" style={{paddingTop: '0px', paddingBottom: '0px'}}>
                 <CardContent className="pt-6" style={{paddingBottom: '24px'}}>
                   <div className="flex items-start gap-3">
@@ -285,8 +285,8 @@ export default function JobStatus() {
               </Card>
             )}
             
-            {/* Show CSV export only after analysis completes (creating_playlist or completed) */}
-            {tracks && tracks.length > 0 && (job.status === 'creating_playlist' || job.status === 'completed') && (
+            {/* Show CSV export only after first track is added to new playlist */}
+            {tracks && tracks.length > 0 && ((job.status === 'creating_playlist' && job.currentTrackCount && job.currentTrackCount > 0) || job.status === 'completed') && (
               <div className="flex items-center gap-2 flex-wrap">
                 {job.cleanedPlaylistUrl && job.status === 'completed' && (
                   <>
@@ -306,8 +306,8 @@ export default function JobStatus() {
           </CardContent>
         </Card>
         
-        {/* Warning Banner */}
-        {tracks && tracks.length > 0 && removedTracks.length > 0 && (
+        {/* Warning Banner - show only after first track is added */}
+        {tracks && tracks.length > 0 && removedTracks.length > 0 && ((job.status === 'creating_playlist' && job.currentTrackCount && job.currentTrackCount > 0) || job.status === 'completed') && (
           <Card className="bg-yellow-500/10 border-yellow-500/20">
             <CardContent className="pt-6" style={{paddingTop: '0px'}}>
               <div className="flex items-start gap-3">
@@ -328,8 +328,8 @@ export default function JobStatus() {
         )}
         
         
-        {/* Track Details */}
-        {tracks.length > 0 && (
+        {/* Track Details - show only after first track is added */}
+        {tracks.length > 0 && ((job.status === 'creating_playlist' && job.currentTrackCount && job.currentTrackCount > 0) || job.status === 'completed') && (
           <Card>
             <CardHeader>
               <CardTitle>Track Analysis</CardTitle>
