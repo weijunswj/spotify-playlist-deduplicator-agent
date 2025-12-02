@@ -1,0 +1,9 @@
+{
+  "query": "SELECT id, userId, \n  CASE \n    WHEN refreshToken IS NULL THEN 'NULL' \n    WHEN refreshToken = '' THEN 'EMPTY' \n    ELSE CONCAT('HAS_VALUE (', LENGTH(refreshToken), ' chars)')\n  END as refreshToken_status,\n  expiresAt, \n  deleteAt,\n  createdAt\nFROM spotify_tokens \nORDER BY id DESC \nLIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, userId, \n  CASE \n    WHEN refreshToken IS NULL THEN 'NULL' \n    WHEN refreshToken = '' THEN 'EMPTY' \n    ELSE CONCAT('HAS_VALUE (', LENGTH(refreshToken), ' chars)')\n  END as refreshToken_status,\n  expiresAt, \n  deleteAt,\n  createdAt\nFROM spotify_tokens \nORDER BY id DESC \nLIMIT 5;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1664
+}

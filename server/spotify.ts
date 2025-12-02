@@ -421,11 +421,11 @@ export async function createCleanedPlaylist(
           retries++;
           const errorMsg = error?.message || String(error);
           
+          // Handle token expiration
           if (errorMsg.includes('expired token') || errorMsg.includes('Bad or expired token')) {
             console.log(`[createCleanedPlaylist] Token expired, attempt ${retries}/${maxRetries} - refreshing token`);
             if (retries < maxRetries && onTokenRefresh) {
               try {
-                // Call the token refresh callback to get a new Spotify client
                 spotify = await onTokenRefresh();
                 console.log(`[createCleanedPlaylist] Token refreshed successfully, retrying track ${i + 1}`);
                 await new Promise(resolve => setTimeout(resolve, 2000));
@@ -437,12 +437,23 @@ export async function createCleanedPlaylist(
             }
           }
           
+          // Handle rate limiting with exponential backoff
+          if (errorMsg.includes('rate limit') || errorMsg.includes('Too Many Requests') || error?.status === 429) {
+            const backoffDelay = Math.min(1000 * Math.pow(2, retries), 30000); // Max 30 seconds
+            console.log(`[createCleanedPlaylist] Rate limit hit, waiting ${backoffDelay}ms before retry ${retries}/${maxRetries}`);
+            await new Promise(resolve => setTimeout(resolve, backoffDelay));
+            continue;
+          }
+          
           console.error(`[createCleanedPlaylist] Error adding track ${i + 1} (attempt ${retries}/${maxRetries}):`, error);
           console.error(`[createCleanedPlaylist] Failed URI: ${uri}`);
           
           if (retries >= maxRetries) {
             throw new Error(`Failed to add track after ${maxRetries} attempts: ${errorMsg}`);
           }
+          
+          // General retry with small delay
+          await new Promise(resolve => setTimeout(resolve, 1000 * retries));
         }
       }
     }

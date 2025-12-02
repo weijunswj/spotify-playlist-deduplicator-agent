@@ -25,8 +25,13 @@ export const appRouter = router({
       // Include user ID in state for callback
       const state = `${ctx.user.id}-${Math.random().toString(36).substring(7)}`;
       // Force HTTPS for Manus proxy (it terminates SSL)
-      const origin = `https://${ctx.req.headers.host}`;
-      return { url: getSpotifyAuthUrl(state, origin), state };
+      const host = ctx.req.headers.host;
+      const origin = `https://${host}`;
+      console.log('[getAuthUrl] Request host:', host);
+      console.log('[getAuthUrl] Origin:', origin);
+      const result = { url: getSpotifyAuthUrl(state, origin), state };
+      console.log('[getAuthUrl] Generated auth URL:', result.url);
+      return result;
     }),
     
     // Check if user has Spotify connected
@@ -171,7 +176,7 @@ export const appRouter = router({
         playlistUrl: z.string(),
         removeUnavailable: z.boolean().default(false),
         slowMode: z.boolean().default(false),
-        delaySeconds: z.number().min(1).max(60).default(3),
+        delaySeconds: z.number().min(1).max(10).default(2),
       }))
       .mutation(async ({ ctx, input }) => {
         const { createJob, updateJob } = await import('./jobsDb');

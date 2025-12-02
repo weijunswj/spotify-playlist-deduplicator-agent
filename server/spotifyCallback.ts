@@ -31,8 +31,14 @@ export async function handleSpotifyCallback(req: Request, res: Response) {
     const origin = `https://${req.get('host')}`;
     const { accessToken, refreshToken, expiresIn } = await exchangeCodeForToken(code as string, origin);
     
+    console.log('[Spotify OAuth] Token exchange successful');
+    console.log('[Spotify OAuth] Access token length:', accessToken?.length || 0);
+    console.log('[Spotify OAuth] Refresh token:', refreshToken ? `Present (${refreshToken.length} chars)` : 'NULL/MISSING');
+    console.log('[Spotify OAuth] Expires in:', expiresIn, 'seconds');
+    
     // Store tokens with auto-delete after 24 hours
     await storeSpotifyToken(userId, accessToken, refreshToken, expiresIn);
+    console.log('[Spotify OAuth] Tokens stored for user', userId);
     
     // Redirect to home with success message
     res.redirect('/?spotify_connected=true');

@@ -41,6 +41,8 @@ export function getSpotifyAuthUrl(state: string, origin?: string): string {
   ];
   
   const redirectUri = getRedirectUri(origin);
+  console.log('[Spotify Auth] Generating auth URL with redirect URI:', redirectUri);
+  console.log('[Spotify Auth] Origin:', origin);
   
   const params = new URLSearchParams({
     client_id: SPOTIFY_CLIENT_ID,
@@ -133,21 +135,35 @@ export async function storeSpotifyToken(
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
+  console.log('[storeSpotifyToken] Starting token storage...');
+  console.log('[storeSpotifyToken] userId:', userId);
+  console.log('[storeSpotifyToken] accessToken length:', accessToken?.length || 0);
+  console.log('[storeSpotifyToken] refreshToken:', refreshToken ? `Present (${refreshToken.length} chars)` : 'NULL/MISSING');
+  console.log('[storeSpotifyToken] expiresIn:', expiresIn);
+  
   const now = new Date();
   const expiresAt = new Date(now.getTime() + expiresIn * 1000);
   const deleteAt = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 hours from now
   
-  // Delete any existing tokens for this user
-  await db.delete(spotifyTokens).where(eq(spotifyTokens.userId, userId));
-  
-  // Insert new token
-  await db.insert(spotifyTokens).values({
-    userId,
-    accessToken,
-    refreshToken,
-    expiresAt,
-    deleteAt
-  });
+  try {
+    // Delete any existing tokens for this user
+    console.log('[storeSpotifyToken] Deleting existing tokens for user', userId);
+    await db.delete(spotifyTokens).where(eq(spotifyTokens.userId, userId));
+    
+    // Insert new token
+    console.log('[storeSpotifyToken] Inserting new token...');
+    const result = await db.insert(spotifyTokens).values({
+      userId,
+      accessToken,
+      refreshToken,
+      expiresAt,
+      deleteAt
+    });
+    console.log('[storeSpotifyToken] Token inserted successfully:', result);
+  } catch (error) {
+    console.error('[storeSpotifyToken] ERROR storing token:', error);
+    throw error;
+  }
 }
 
 /**

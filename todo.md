@@ -320,3 +320,65 @@
 - [x] When 1-5s selected: slowMode = true with selected delay
 - [x] Updated estimated time calculation for batch mode
 - [x] Added dynamic description based on selected mode
+
+
+## CRITICAL: Refresh Token Not Being Stored
+
+### Issue
+- [ ] Jobs failing at ~1 hour mark (track 3513) with token refresh error
+- [ ] Error: "refresh_token must be supplied" when trying to refresh
+- [ ] User is still connected to Spotify but refresh token is NULL in database
+- [ ] Root cause: Refresh token not being saved during OAuth callback
+
+### Investigation Needed
+- [ ] Check OAuth callback handler - is it receiving refresh token from Spotify?
+- [ ] Check storeSpotifyToken function - is it saving the refresh token?
+- [ ] Verify Spotify OAuth scopes include offline_access if needed
+- [ ] Check if refresh token is being passed correctly from callback to storage
+
+### Expected Behavior
+- [ ] When user connects Spotify, both access token AND refresh token should be stored
+- [ ] When access token expires (after 1 hour), refresh token should be used to get new access token
+- [ ] Job should continue without failure even if it takes multiple hours
+
+
+## NEW CRITICAL ISSUES
+
+### Spotify OAuth Redirect URL Error on Published Domain
+- [ ] Error: "INVALID_CLIENT: Invalid redirect URL" when connecting Spotify on published domain
+- [ ] Root cause: Spotify Developer Dashboard only has dev domain registered
+- [ ] Need to add published domain redirect URI to Spotify app settings
+- [ ] User needs to add: https://[published-domain]/api/spotify/callback
+
+### Job Stopping at 3269 Tracks But Timer Still Running
+- [ ] Job stopped adding tracks at 3269 but timer continues
+- [ ] Status shows job is still "creating_playlist"
+- [ ] Possible causes:
+  - Token refresh still failing (need to verify logs)
+  - Rate limiting from Spotify API
+  - Silent error not being caught/logged
+  - Job process crashed but status not updated
+- [ ] Need to investigate server logs for errors at that timestamp
+
+
+## CRITICAL: Spotify Rate Limiting Issues
+
+### Rate Limit Exceeded Error
+- [x] Error: "The app has exceeded its rate limits"
+- [x] Spotify limits: 30 requests/second per app, 180 requests/30s per user
+- [x] Current implementation hits rate limit when adding 5000+ tracks
+- [x] Added rate limit detection and exponential backoff (1s, 2s, 4s, 8s, 16s, max 30s)
+- [x] Increased default delay from 1s to 2s
+- [x] Added 10s delay option for safest operation
+- [x] Rate limit errors now trigger automatic retry with backoff
+
+### Preview Playlist Not Working
+- [ ] Click preview playlist button - nothing happens
+- [ ] Likely related to rate limiting or expired token
+- [ ] Need to add error handling and user feedback
+
+### OAuth Redirect Issue (Low Priority)
+- [ ] After Spotify OAuth, redirected to Azure URL
+- [ ] Manus platform shows "not allowed" error
+- [ ] Connection actually works after going back to main page
+- [ ] This is a Manus platform limitation, not a bug in our code
