@@ -43,9 +43,12 @@ export class RateLimiter {
   // Rate limits (requests per second)
   private readonly RATE_LIMITS: Record<string, number> = {
     ticketmaster: 4,     // Actual limit: 5/second
-    spotify: 10,         // Conservative
+    spotify: 25,         // Spotify limit: 30/second, use 25 for safety
     bandsintown: 2       // Conservative
   };
+  
+  // Sliding window for Spotify's 30-second rate limit (180 requests/30s)
+  private spotifyCallTimestamps: number[] = [];
   
   private cacheFile: string;
   private callCounts: CallCounts = {};
@@ -140,7 +143,28 @@ export class RateLimiter {
       return false;
     }
     
-    // Wait for rate limit
+    // For Spotify, check 30-second sliding window (180 requests/30s)
+    if (normalizedName === 'spotify') {
+      const now = Date.now();
+      const thirtySecondsAgo = now - 30000;
+      const recentCalls = this.spotifyCallTimestamps.filter(t => t > thirtySecondsAgo);
+      
+      // If we're at or near the 30-second limit, wait
+      if (recentCalls.length >= 175) { // Use 175 instead of 180 for safety
+        const oldestCall = recentCalls[0];
+        const waitTimeNeeded = 30000 - (now - oldestCall) + 100; // Add 100ms buffer
+        
+        if (waitTimeNeeded > 0 && waitTimeNeeded <= maxWait) {
+          console.log(`[RateLimiter] Spotify 30s window: ${recentCalls.length}/180 calls, waiting ${waitTimeNeeded}ms`);
+          await new Promise(resolve => setTimeout(resolve, waitTimeNeeded));
+        } else if (waitTimeNeeded > maxWait) {
+          console.warn(`[RateLimiter] Spotify: wait time ${waitTimeNeeded}ms exceeds maxWait ${maxWait}ms`);
+          return false;
+        }
+      }
+    }
+    
+    // Wait for per-second rate limit
     const rateLimit = this.RATE_LIMITS[normalizedName] || 1;
     const minInterval = 1000 / rateLimit;
     
@@ -172,7 +196,16 @@ export class RateLimiter {
     this.callCounts[normalizedName] = (this.callCounts[normalizedName] || 0) + 1;
     
     // Record time
-    this.lastCallTime[normalizedName] = Date.now();
+    const now = Date.now();
+    this.lastCallTime[normalizedName] = now;
+    
+    // Track Spotify calls in sliding window for 30-second rate limit
+    if (normalizedName === 'spotify') {
+      this.spotifyCallTimestamps.push(now);
+      // Keep only last 30 seconds of calls
+      const thirtySecondsAgo = now - 30000;
+      this.spotifyCallTimestamps = this.spotifyCallTimestamps.filter(t => t > thirtySecondsAgo);
+    }
     
     // Save to cache
     this.saveCache();

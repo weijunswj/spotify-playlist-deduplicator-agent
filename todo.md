@@ -382,3 +382,34 @@
 - [ ] Manus platform shows "not allowed" error
 - [ ] Connection actually works after going back to main page
 - [ ] This is a Manus platform limitation, not a bug in our code
+
+
+## CRITICAL: OAuth Redirect Issue
+
+### Manus Login Required After Spotify OAuth
+- [x] After Spotify OAuth callback, user is redirected to Azure URL
+- [x] Manus platform asks user to sign in
+- [x] User gets "not allowed to access this URL" error
+- [x] Connection works after returning to main page, but UX is confusing
+- [x] Root cause: OAuth callback uses Azure container URL instead of published domain
+- [x] Solution: Force redirect URI to use published domain (spotifyplaylistdeduplicatoragent.manus.space)
+- [x] Added PUBLISHED_DOMAIN environment variable
+- [x] Updated getRedirectUri to prioritize PUBLISHED_DOMAIN over request origin
+
+
+## NEW IMPROVEMENTS
+
+### Dynamic Rate Limiting
+- [x] Allow 1s delay but cap API calls to stay under Spotify limits
+- [x] Spotify limits: 30 req/sec, 180 req/30sec
+- [x] Track API call timestamps in sliding window (spotifyCallTimestamps array)
+- [x] Automatically throttle when approaching limits (175/180 threshold)
+- [x] Updated rate limit from 10/sec to 25/sec (Spotify allows 30/sec)
+- [x] Added 30-second sliding window check in waitIfNeeded
+- [x] Logs when throttling occurs for monitoring
+
+### Delay Options Adjustment
+- [x] Keep 1s option (with dynamic rate limiting)
+- [x] Set max delay to 5s (remove 10s option)
+- [x] Options: Batch (0s), 1s, 2s (default), 3s, 5s (safest)
+- [x] Updated input validation to max 5 seconds

@@ -18,6 +18,11 @@ function getRedirectUri(origin?: string): string {
     return process.env.SPOTIFY_REDIRECT_URI;
   }
   
+  // Use published domain if available (fixes OAuth redirect issue)
+  if (process.env.PUBLISHED_DOMAIN) {
+    return `https://${process.env.PUBLISHED_DOMAIN}/api/spotify/callback`;
+  }
+  
   // Use origin from request if available
   if (origin) {
     // Force HTTPS for Manus proxy (it terminates SSL)
