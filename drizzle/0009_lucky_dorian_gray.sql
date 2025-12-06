@@ -1,0 +1,1 @@
+ALTER TABLE `spotify_tokens` DROP COLUMN `deleteAt`;

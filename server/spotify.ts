@@ -325,7 +325,7 @@ export async function createCleanedPlaylist(
   userId: string,
   slowMode: boolean = false,
   delaySeconds: number = 3,
-  onProgress?: (current: number, total: number) => Promise<void>,
+  onProgress?: (current: number, total: number, statusMessage: string) => Promise<void>,
   onTokenRefresh?: () => Promise<SpotifyApi>
 ): Promise<{ id: string; url: string }> {
   let cleanedName = `[CLEAN] ${originalPlaylistName}`;
@@ -406,7 +406,8 @@ export async function createCleanedPlaylist(
           
           // Report progress
           if (onProgress) {
-            await onProgress(i + 1, validTrackIds.length);
+            const statusMsg = `Adding track ${i + 1}/${validTrackIds.length}...`;
+            await onProgress(i + 1, validTrackIds.length, statusMsg);
           }
           
           if ((i + 1) % 10 === 0) {
@@ -423,7 +424,14 @@ export async function createCleanedPlaylist(
           
           // Handle token expiration
           if (errorMsg.includes('expired token') || errorMsg.includes('Bad or expired token')) {
-            console.log(`[createCleanedPlaylist] Token expired, attempt ${retries}/${maxRetries} - refreshing token`);
+            const statusMsg = `Token expired, refreshing...`;
+            console.log(`[createCleanedPlaylist] ${statusMsg} (attempt ${retries}/${maxRetries})`);
+            
+            // Update status message
+            if (onProgress) {
+              await onProgress(i, validTrackIds.length, statusMsg);
+            }
+            
             if (retries < maxRetries && onTokenRefresh) {
               try {
                 spotify = await onTokenRefresh();
@@ -437,10 +445,21 @@ export async function createCleanedPlaylist(
             }
           }
           
-          // Handle rate limiting with exponential backoff
+          // Handle rate limiting with long exponential backoff (rate limits need minutes to recover)
           if (errorMsg.includes('rate limit') || errorMsg.includes('Too Many Requests') || error?.status === 429) {
-            const backoffDelay = Math.min(1000 * Math.pow(2, retries), 30000); // Max 30 seconds
-            console.log(`[createCleanedPlaylist] Rate limit hit, waiting ${backoffDelay}ms before retry ${retries}/${maxRetries}`);
+            // Rate limit backoff: 1min, 2min, 5min, 10min, 15min
+            const rateLimitDelays = [60000, 120000, 300000, 600000, 900000];
+            const backoffDelay = rateLimitDelays[Math.min(retries - 1, rateLimitDelays.length - 1)];
+            const minutes = Math.floor(backoffDelay / 60000);
+            const statusMsg = `Rate limit reached, pausing for ${minutes} minute(s)...`;
+            console.log(`[createCleanedPlaylist] ${statusMsg} (retry ${retries}/${maxRetries})`);
+            console.log(`[createCleanedPlaylist] Track ${i + 1}/${validTrackIds.length}: Rate limit exceeded, pausing for ${minutes}m`);
+            
+            // Update status message
+            if (onProgress) {
+              await onProgress(i, validTrackIds.length, statusMsg);
+            }
+            
             await new Promise(resolve => setTimeout(resolve, backoffDelay));
             continue;
           }
@@ -450,6 +469,12 @@ export async function createCleanedPlaylist(
           
           if (retries >= maxRetries) {
             throw new Error(`Failed to add track after ${maxRetries} attempts: ${errorMsg}`);
+          }
+          
+          // Update status for retry
+          if (onProgress) {
+            const statusMsg = `Retrying track ${i + 1} (attempt ${retries + 1}/${maxRetries})...`;
+            await onProgress(i, validTrackIds.length, statusMsg);
           }
           
           // General retry with small delay
@@ -476,7 +501,8 @@ export async function createCleanedPlaylist(
         // Report progress
         if (onProgress) {
           const tracksAdded = Math.min(i + batchSize, validTrackIds.length);
-          await onProgress(tracksAdded, validTrackIds.length);
+          const statusMsg = `Adding tracks in batch mode: ${tracksAdded}/${validTrackIds.length}...`;
+          await onProgress(tracksAdded, validTrackIds.length, statusMsg);
         }
         
         console.log(`[createCleanedPlaylist] Batch ${batchNum} added successfully`);

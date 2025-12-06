@@ -413,3 +413,76 @@
 - [x] Set max delay to 5s (remove 10s option)
 - [x] Options: Batch (0s), 1s, 2s (default), 3s, 5s (safest)
 - [x] Updated input validation to max 5 seconds
+
+
+## NEW FEATURE: Real-Time Status Messages
+
+### Add Status Text for User Visibility
+- [x] Add statusMessage field to jobs table schema
+- [x] Update job tracking to store current status message
+- [x] Show messages for:
+  - "Adding track 1234/5000..."
+  - "Rate limit reached, pausing for X minutes..."
+  - "Token expired, refreshing..."
+  - "Retrying track 1234 (attempt 3/5)..."
+  - "Adding tracks in batch mode: 1234/5000..."
+- [x] Display status message in JobStatus UI below progress bar
+- [x] Update status message in real-time during job execution
+- [x] All status messages also logged to console for debugging
+
+
+## CRITICAL ISSUES FROM USER TESTING
+
+### Rate Limit Retry Logic is Flawed
+- [x] Current: Retries 5 times in quick succession when rate limited
+- [x] Problem: Rate limits don't recover in seconds, need minutes
+- [x] Solution: Use exponential backoff with 1min+ delays for rate limit errors
+- [x] Rate limit retry: 1min, 2min, 5min, 10min, 15min
+- [x] Token/other errors: Keep current fast retry (2s, 4s, 8s, 16s, 30s)
+
+### Token Expiration Breaks Overnight Jobs
+- [x] Current: 24-hour auto-delete causes tokens to expire during long jobs
+- [x] User report: Both jobs stopped halfway overnight, Spotify disconnected
+- [x] Problem: deleteAt timestamp causes token deletion while job is running
+- [x] Solution: Removed 24-hour auto-delete completely
+- [x] Tokens now persist until user manually disconnects
+- [x] Removed deleteAt field from schema and all related code
+
+### Select Playlist Button Not Working After Reconnect
+- [ ] User report: After reconnecting Spotify, select playlist button doesn't work
+- [ ] Persists even after manual disconnect/reconnect
+- [ ] Likely related to preview playlist issue mentioned earlier
+- [ ] Need to debug: Check if getUserPlaylists is failing silently
+- [ ] Check: Cookie/session state after reconnect
+
+### Multi-Job Rate Limiting Verification
+- [ ] User launched 2 playlist cleaning jobs simultaneously
+- [ ] Both stopped halfway (likely token expiration, not rate limit)
+- [ ] Need to verify: Is rate limiter singleton properly shared across jobs?
+- [ ] Need to verify: Does sliding window work correctly with concurrent jobs?
+
+### Delay Options
+- [x] Change default back to 1s (user preference)
+- [x] Add 4s option back
+- [x] Options: Batch (0s), 1s (default), 2s, 3s, 4s, 5s
+
+
+## NEW CRITICAL ISSUES (Dec 1)
+
+### OAuth Token Exchange Failing
+- [ ] Error: `?error=token_exchange_failed` on callback
+- [ ] Likely caused by schema changes (removed deleteAt field)
+- [ ] Need to check spotifyCallback.ts for errors
+- [ ] Check if storeSpotifyToken is failing silently
+
+### Select Playlist Dropdown Not Responding
+- [ ] After reconnecting Spotify, dropdown doesn't react when clicked
+- [ ] Likely frontend issue - query failing or returning empty
+- [ ] Need to check Home.tsx playlist selector implementation
+- [ ] Add error handling and logging to getUserPlaylists query
+
+### Jobs Stuck in Permanent Loop
+- [ ] Jobs can run indefinitely if something goes wrong
+- [ ] Need auto-termination after 5 days
+- [ ] Check for jobs in 'analyzing' or 'creating_playlist' status older than 5 days
+- [ ] Mark as 'failed' with timeout error message

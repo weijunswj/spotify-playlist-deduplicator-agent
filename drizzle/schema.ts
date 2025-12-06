@@ -46,6 +46,7 @@ export const jobs = mysqlTable("jobs", {
   // Progress tracking
   currentTrackCount: int("currentTrackCount").default(0),
   totalTrackCount: int("totalTrackCount").default(0),
+  statusMessage: text("statusMessage"), // Real-time status message for user visibility
   
   // Results
   originalCount: int("originalCount"),
@@ -104,8 +105,8 @@ export type Concert = typeof concerts.$inferSelect;
 export type InsertConcert = typeof concerts.$inferInsert;
 
 /**
- * Spotify tokens table - stores temporary Spotify access tokens
- * Tokens auto-expire and are deleted after 24 hours for user privacy
+ * Spotify tokens table - stores Spotify access tokens
+ * Tokens remain until user disconnects or manually deleted
  */
 export const spotifyTokens = mysqlTable("spotify_tokens", {
   id: int("id").autoincrement().primaryKey(),
@@ -114,8 +115,6 @@ export const spotifyTokens = mysqlTable("spotify_tokens", {
   refreshToken: text("refreshToken"),
   expiresAt: timestamp("expiresAt").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-  // Auto-delete after 24 hours for privacy
-  deleteAt: timestamp("deleteAt").notNull(),
 });
 
 export type SpotifyToken = typeof spotifyTokens.$inferSelect;

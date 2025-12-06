@@ -64,6 +64,20 @@
       "when": 1764053156468,
       "tag": "0008_bent_grey_gargoyle",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1764864236913,
+      "tag": "0009_lucky_dorian_gray",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1764864276660,
+      "tag": "0010_many_magik",
+      "breakpoints": true
     }
   ]
 }

@@ -17,7 +17,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   
   const [playlistUrl, setPlaylistUrl] = useState("");
-  const [delaySeconds, setDelaySeconds] = useState(2); // 0 = batch mode, 1-5 = slow mode with delay
+  const [delaySeconds, setDelaySeconds] = useState(1); // 0 = batch mode, 1-5 = slow mode with delay
   const [showPreview, setShowPreview] = useState(false);
   
   const preview = trpc.playlist.previewPlaylist.useQuery(
@@ -348,9 +348,10 @@ export default function Home() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="0">Batch mode (fast, 100 tracks at once)</SelectItem>
-                          <SelectItem value="1">1 second delay</SelectItem>
-                          <SelectItem value="2">2 seconds delay (default, recommended)</SelectItem>
+                          <SelectItem value="1">1 second delay (default, recommended)</SelectItem>
+                          <SelectItem value="2">2 seconds delay</SelectItem>
                           <SelectItem value="3">3 seconds delay</SelectItem>
+                          <SelectItem value="4">4 seconds delay</SelectItem>
                           <SelectItem value="5">5 seconds delay (safest)</SelectItem>
                         </SelectContent>
                       </Select>

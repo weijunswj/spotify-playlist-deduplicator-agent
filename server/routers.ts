@@ -371,11 +371,13 @@ async function processJob(jobId: number, input: any, userId: number) {
         spotifyUserId,
         input.slowMode || false,
         input.delaySeconds || 3,
-        async (current: number, total: number) => {
-          // Update progress in real-time
+        async (current: number, total: number, statusMessage: string) => {
+          // Update progress and status message in real-time
+          console.log(`[Job ${jobId}] ${statusMessage}`);
           await updateJob(jobId, {
             currentTrackCount: current,
-            totalTrackCount: total
+            totalTrackCount: total,
+            statusMessage
           });
         },
         async () => {

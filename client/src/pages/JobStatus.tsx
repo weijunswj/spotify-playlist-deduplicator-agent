@@ -226,7 +226,9 @@ export default function JobStatus() {
                 {job.status === 'creating_playlist' && job.totalTrackCount && job.totalTrackCount > 0 && (
                   <div className="mt-3 space-y-2 pt-3 border-t border-border">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Adding tracks to playlist...</span>
+                      <span className="text-muted-foreground">
+                        {job.statusMessage || 'Adding tracks to playlist...'}
+                      </span>
                       <span className="font-medium text-primary">{job.currentTrackCount || 0} / {job.totalTrackCount}</span>
                     </div>
                     <div className="w-full bg-muted rounded-full h-2">

@@ -129,7 +129,7 @@ export async function refreshAccessToken(refreshToken: string): Promise<{
 }
 
 /**
- * Store Spotify token with auto-delete after 24 hours
+ * Store Spotify token (remains until user disconnects)
  */
 export async function storeSpotifyToken(
   userId: number,
@@ -148,7 +148,6 @@ export async function storeSpotifyToken(
   
   const now = new Date();
   const expiresAt = new Date(now.getTime() + expiresIn * 1000);
-  const deleteAt = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 hours from now
   
   try {
     // Delete any existing tokens for this user
@@ -161,8 +160,7 @@ export async function storeSpotifyToken(
       userId,
       accessToken,
       refreshToken,
-      expiresAt,
-      deleteAt
+      expiresAt
     });
     console.log('[storeSpotifyToken] Token inserted successfully:', result);
   } catch (error) {
@@ -190,12 +188,6 @@ export async function getValidSpotifyToken(userId: number): Promise<string | nul
   
   const token = result[0]!;
   const now = new Date();
-  
-  // Check if token should be deleted (past 24 hours)
-  if (now >= token.deleteAt) {
-    await db.delete(spotifyTokens).where(eq(spotifyTokens.id, token.id));
-    return null;
-  }
   
   // Check if token is expired
   if (now >= token.expiresAt) {
@@ -237,21 +229,6 @@ export async function deleteSpotifyToken(userId: number): Promise<void> {
   if (!db) return;
   
   await db.delete(spotifyTokens).where(eq(spotifyTokens.userId, userId));
-}
-
-/**
- * Clean up expired tokens (run periodically)
- */
-export async function cleanupExpiredTokens(): Promise<number> {
-  const db = await getDb();
-  if (!db) return 0;
-  
-  const now = new Date();
-  const result = await db
-    .delete(spotifyTokens)
-    .where(lt(spotifyTokens.deleteAt, now));
-  
-  return result[0].affectedRows;
 }
 
 /**
