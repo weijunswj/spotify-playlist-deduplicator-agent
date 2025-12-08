@@ -1,0 +1,16 @@
+{
+  "query": "SELECT userId, LENGTH(accessToken) as accessTokenLen, LENGTH(refreshToken) as refreshTokenLen, expiresAt FROM spotify_tokens WHERE userId = 1",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT userId, LENGTH(accessToken) as accessTokenLen, LENGTH(refreshToken) as refreshTokenLen, expiresAt FROM spotify_tokens WHERE userId = 1",
+  "rows": [
+    {
+      "userId": "1",
+      "accessTokenLen": "295",
+      "refreshTokenLen": "131",
+      "expiresAt": "2025-12-06 19:57:45"
+    }
+  ],
+  "messages": [],
+  "stdout": "userId\taccessTokenLen\trefreshTokenLen\texpiresAt\n1\t295\t131\t2025-12-06 19:57:45\n",
+  "stderr": "",
+  "execution_time_ms": 2520
+}

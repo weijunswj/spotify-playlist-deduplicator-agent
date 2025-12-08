@@ -486,3 +486,42 @@
 - [ ] Need auto-termination after 5 days
 - [ ] Check for jobs in 'analyzing' or 'creating_playlist' status older than 5 days
 - [ ] Mark as 'failed' with timeout error message
+
+
+## JOB AUTO-TERMINATION
+
+### Implement 5-Day Timeout for Stuck Jobs
+- [ ] Create cleanupStuckJobs function in jobsDb.ts
+- [ ] Find jobs in 'analyzing' or 'creating_playlist' status older than 5 days
+- [ ] Mark as 'failed' with error message: "Job timed out after 5 days"
+- [ ] Add scheduled task to run cleanup every 6 hours
+- [ ] Log terminated jobs for monitoring
+
+
+## CRITICAL: Refresh Token Still Not Saving
+
+### Refresh Token NULL in Database
+- [x] Error: "refresh_token must be supplied" during token refresh
+- [x] Added detailed logging to exchangeCodeForToken to see Spotify response
+- [x] Added warning if Spotify doesn't return refresh token
+- [x] Added access_type=offline parameter (though Spotify doesn't use this)
+- [x] Return empty string instead of undefined if refresh token missing
+- [ ] Need to verify refresh token is actually being saved after reconnect
+- [ ] If still NULL, may need to revoke app access in Spotify and re-authorize
+
+## Status Message Improvements
+
+### Add API Rate Limit Countdown
+- [ ] Show countdown during delays: "Next track in 3...2...1..."
+- [ ] Show current rate limit status
+- [ ] Currently only shows "Adding track X/Y" without delay info
+- [ ] Make delays more transparent to users
+
+## Retry Logic Changes
+
+### Infinite Retry Until 5-Day Timeout
+- [ ] Current: Fails after 5 attempts
+- [ ] New: Keep retrying with 2-minute delays until 5-day timeout
+- [ ] Check job age before each retry
+- [ ] If job > 5 days old, mark as failed with timeout error
+- [ ] This prevents permanent failures from transient API issues

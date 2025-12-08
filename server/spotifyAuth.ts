@@ -56,6 +56,7 @@ export function getSpotifyAuthUrl(state: string, origin?: string): string {
     scope: scopes.join(' '),
     state,
     show_dialog: 'true', // Always show auth dialog for better mobile experience
+    access_type: 'offline', // Force refresh token
   });
   
   return `https://accounts.spotify.com/authorize?${params}`;
@@ -90,9 +91,22 @@ export async function exchangeCodeForToken(code: string, origin?: string): Promi
   
   const data = await response.json();
   
+  console.log('[exchangeCodeForToken] Spotify response:', {
+    has_access_token: !!data.access_token,
+    has_refresh_token: !!data.refresh_token,
+    access_token_length: data.access_token?.length || 0,
+    refresh_token_length: data.refresh_token?.length || 0,
+    expires_in: data.expires_in
+  });
+  
+  if (!data.refresh_token) {
+    console.error('[exchangeCodeForToken] WARNING: Spotify did not return a refresh token!');
+    console.error('[exchangeCodeForToken] Full response:', JSON.stringify(data));
+  }
+  
   return {
     accessToken: data.access_token,
-    refreshToken: data.refresh_token,
+    refreshToken: data.refresh_token || '', // Use empty string if missing
     expiresIn: data.expires_in
   };
 }

@@ -1,0 +1,15 @@
+{
+  "query": "SELECT userId, refreshToken IS NULL as isNull, CASE WHEN refreshToken IS NULL THEN 'NULL' WHEN refreshToken = '' THEN 'EMPTY' ELSE 'HAS_VALUE' END as status FROM spotify_tokens WHERE userId = 1",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT userId, refreshToken IS NULL as isNull, CASE WHEN refreshToken IS NULL THEN 'NULL' WHEN refreshToken = '' THEN 'EMPTY' ELSE 'HAS_VALUE' END as status FROM spotify_tokens WHERE userId = 1",
+  "rows": [
+    {
+      "userId": "1",
+      "isNull": "0",
+      "status": "HAS_VALUE"
+    }
+  ],
+  "messages": [],
+  "stdout": "userId\tisNull\tstatus\n1\t0\tHAS_VALUE\n",
+  "stderr": "",
+  "execution_time_ms": 1568
+}
