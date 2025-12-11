@@ -271,7 +271,7 @@ export const appRouter = router({
 
 // Async job processor
 async function processJob(jobId: number, input: any, userId: number) {
-  const { updateJob, saveTracks } = await import('./jobsDb');
+  const { updateJob, saveTracks, getJobById } = await import('./jobsDb');
   const { analyzePlaylist, createCleanedPlaylist, getCurrentUserId, createSpotifyClient } = await import('./spotify');
   
   try {
@@ -364,6 +364,11 @@ async function processJob(jobId: number, input: any, userId: number) {
         console.log(`[Playlist Creation] Note: ${invalidTracks.length} tracks were skipped due to missing Spotify IDs`);
       }
       const spotifyUserId = await getCurrentUserId(refreshedSpotify);
+      
+      // Get job creation timestamp for 5-day timeout check
+      const job = await getJobById(jobId);
+      const jobCreatedAt = job?.createdAt;
+      
       cleanedPlaylist = await createCleanedPlaylist(
         refreshedSpotify,
         analysis.playlistName,
@@ -390,7 +395,8 @@ async function processJob(jobId: number, input: any, userId: number) {
           }
           console.log('[Job] Token refreshed successfully');
           return createSpotifyClient(newToken);
-        }
+        },
+        jobCreatedAt
       );
       await updateJob(jobId, { progress: 95 });
     } else {

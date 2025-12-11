@@ -491,11 +491,13 @@
 ## JOB AUTO-TERMINATION
 
 ### Implement 5-Day Timeout for Stuck Jobs
-- [ ] Create cleanupStuckJobs function in jobsDb.ts
-- [ ] Find jobs in 'analyzing' or 'creating_playlist' status older than 5 days
-- [ ] Mark as 'failed' with error message: "Job timed out after 5 days"
-- [ ] Add scheduled task to run cleanup every 6 hours
-- [ ] Log terminated jobs for monitoring
+- [x] Create cleanupStuckJobs function in jobsDb.ts
+- [x] Find jobs in 'analyzing' or 'creating_playlist' status older than 5 days
+- [x] Mark as 'failed' with errorMessage: "Job timed out after 5 days"
+- [x] Add scheduled task to run cleanup every 6 hours
+- [x] Log terminated jobs for monitoring
+- [x] Runs on server startup and then every 6 hours
+- [x] Cleanup runs in background without blocking server
 
 
 ## CRITICAL: Refresh Token Still Not Saving
@@ -512,16 +514,20 @@
 ## Status Message Improvements
 
 ### Add API Rate Limit Countdown
-- [ ] Show countdown during delays: "Next track in 3...2...1..."
-- [ ] Show current rate limit status
-- [ ] Currently only shows "Adding track X/Y" without delay info
-- [ ] Make delays more transparent to users
+- [x] Show countdown during delays: "Next track in 3...2...1..."
+- [x] Countdown updates every second during track delays
+- [x] Shows "(X/Y completed)" to give context
+- [x] Makes delays transparent to users
 
 ## Retry Logic Changes
 
 ### Infinite Retry Until 5-Day Timeout
-- [ ] Current: Fails after 5 attempts
-- [ ] New: Keep retrying with 2-minute delays until 5-day timeout
-- [ ] Check job age before each retry
-- [ ] If job > 5 days old, mark as failed with timeout error
-- [ ] This prevents permanent failures from transient API issues
+- [x] Current: Fails after 5 attempts
+- [x] New: Keep retrying with 2-minute delays until 5-day timeout
+- [x] Check job age at start of each retry loop
+- [x] If job > 5 days old, throw error and mark as failed
+- [x] Token refresh: retry immediately on success, 2-min delay on failure
+- [x] Rate limit: 2-minute retry delay (simplified from exponential backoff)
+- [x] All other errors: 2-minute retry delay
+- [x] Countdown shows "Retrying in X seconds (attempt N)..." every 10 seconds
+- [x] Only stops on 5-day timeout - prevents permanent failures from transient issues

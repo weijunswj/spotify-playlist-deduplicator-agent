@@ -326,7 +326,8 @@ export async function createCleanedPlaylist(
   slowMode: boolean = false,
   delaySeconds: number = 3,
   onProgress?: (current: number, total: number, statusMessage: string) => Promise<void>,
-  onTokenRefresh?: () => Promise<SpotifyApi>
+  onTokenRefresh?: () => Promise<SpotifyApi>,
+  jobCreatedAt?: Date
 ): Promise<{ id: string; url: string }> {
   let cleanedName = `[CLEAN] ${originalPlaylistName}`;
   
@@ -394,10 +395,18 @@ export async function createCleanedPlaylist(
       const uri = `spotify:track:${trackId}`;
       
       let retries = 0;
-      const maxRetries = 5;
       let success = false;
+      const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
       
-      while (!success && retries < maxRetries) {
+      // Infinite retry until success or 5-day timeout
+      while (!success) {
+        // Check if job has exceeded 5-day timeout
+        if (jobCreatedAt) {
+          const jobAge = Date.now() - jobCreatedAt.getTime();
+          if (jobAge > FIVE_DAYS_MS) {
+            throw new Error('Job timed out after 5 days');
+          }
+        }
         try {
           await rateLimiter.waitIfNeeded('spotify');
           await spotify.playlists.addItemsToPlaylist(playlist.id, [uri]);
@@ -415,70 +424,64 @@ export async function createCleanedPlaylist(
           }
           
           // Custom delay between tracks (except for last track)
-          if (i < validTrackIds.length - 1) {
-            await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
+          if (i < validTrackIds.length - 1 && delaySeconds > 0) {
+            // Show countdown during delay
+            for (let countdown = delaySeconds; countdown > 0; countdown--) {
+              if (onProgress) {
+                const statusMsg = `Next track in ${countdown} second${countdown > 1 ? 's' : ''}... (${i + 1}/${validTrackIds.length} completed)`;
+                await onProgress(i + 1, validTrackIds.length, statusMsg);
+              }
+              await new Promise(resolve => setTimeout(resolve, 1000));
+            }
           }
         } catch (error: any) {
           retries++;
           const errorMsg = error?.message || String(error);
           
-          // Handle token expiration
+          // Handle token expiration - try to refresh and retry immediately
           if (errorMsg.includes('expired token') || errorMsg.includes('Bad or expired token')) {
-            const statusMsg = `Token expired, refreshing...`;
-            console.log(`[createCleanedPlaylist] ${statusMsg} (attempt ${retries}/${maxRetries})`);
+            console.log(`[createCleanedPlaylist] Token expired (attempt ${retries + 1}), attempting refresh...`);
             
-            // Update status message
-            if (onProgress) {
-              await onProgress(i, validTrackIds.length, statusMsg);
-            }
-            
-            if (retries < maxRetries && onTokenRefresh) {
+            if (onTokenRefresh) {
               try {
+                if (onProgress) {
+                  await onProgress(i, validTrackIds.length, 'Token expired, refreshing...');
+                }
                 spotify = await onTokenRefresh();
-                console.log(`[createCleanedPlaylist] Token refreshed successfully, retrying track ${i + 1}`);
-                await new Promise(resolve => setTimeout(resolve, 2000));
+                console.log(`[createCleanedPlaylist] Token refreshed successfully, retrying track ${i + 1} immediately`);
+                // Retry immediately without delay
                 continue;
               } catch (refreshError) {
                 console.error(`[createCleanedPlaylist] Token refresh failed:`, refreshError);
-                throw new Error('Failed to refresh Spotify token. Please reconnect your account.');
+                // Don't throw - fall through to 2-minute retry delay
               }
             }
+            // If refresh failed or not available, fall through to 2-minute retry
           }
           
-          // Handle rate limiting with long exponential backoff (rate limits need minutes to recover)
+          // Handle rate limiting - use standard 2-minute retry like other errors
+          // (Rate limits typically recover within minutes, so 2-min retry is appropriate)
           if (errorMsg.includes('rate limit') || errorMsg.includes('Too Many Requests') || error?.status === 429) {
-            // Rate limit backoff: 1min, 2min, 5min, 10min, 15min
-            const rateLimitDelays = [60000, 120000, 300000, 600000, 900000];
-            const backoffDelay = rateLimitDelays[Math.min(retries - 1, rateLimitDelays.length - 1)];
-            const minutes = Math.floor(backoffDelay / 60000);
-            const statusMsg = `Rate limit reached, pausing for ${minutes} minute(s)...`;
-            console.log(`[createCleanedPlaylist] ${statusMsg} (retry ${retries}/${maxRetries})`);
-            console.log(`[createCleanedPlaylist] Track ${i + 1}/${validTrackIds.length}: Rate limit exceeded, pausing for ${minutes}m`);
-            
-            // Update status message
-            if (onProgress) {
-              await onProgress(i, validTrackIds.length, statusMsg);
-            }
-            
-            await new Promise(resolve => setTimeout(resolve, backoffDelay));
-            continue;
+            console.log(`[createCleanedPlaylist] Rate limit hit (retry ${retries + 1}), waiting 2 minutes...`);
+            console.log(`[createCleanedPlaylist] Track ${i + 1}/${validTrackIds.length}: Rate limit exceeded`);
+            // Fall through to standard 2-minute retry below
           }
           
-          console.error(`[createCleanedPlaylist] Error adding track ${i + 1} (attempt ${retries}/${maxRetries}):`, error);
+          console.error(`[createCleanedPlaylist] Error adding track ${i + 1} (attempt ${retries + 1}):`, error);
           console.error(`[createCleanedPlaylist] Failed URI: ${uri}`);
           
-          if (retries >= maxRetries) {
-            throw new Error(`Failed to add track after ${maxRetries} attempts: ${errorMsg}`);
-          }
+          // Always retry with 2-minute delay (no max attempts)
+          const retryDelayMs = 120000; // 2 minutes
+          const retryDelayMinutes = retryDelayMs / 60000;
           
-          // Update status for retry
-          if (onProgress) {
-            const statusMsg = `Retrying track ${i + 1} (attempt ${retries + 1}/${maxRetries})...`;
-            await onProgress(i, validTrackIds.length, statusMsg);
+          // Show countdown during 2-minute retry delay
+          for (let countdown = 120; countdown > 0; countdown -= 10) {
+            if (onProgress) {
+              const statusMsg = `Retrying track ${i + 1} in ${countdown} seconds (attempt ${retries + 1})...`;
+              await onProgress(i, validTrackIds.length, statusMsg);
+            }
+            await new Promise(resolve => setTimeout(resolve, 10000)); // Update every 10 seconds
           }
-          
-          // General retry with small delay
-          await new Promise(resolve => setTimeout(resolve, 1000 * retries));
         }
       }
     }

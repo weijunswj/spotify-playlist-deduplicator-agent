@@ -2,7 +2,7 @@
  * Database helpers for playlist cleaning jobs
  */
 
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and, inArray, lt } from "drizzle-orm";
 import { getDb } from "./db";
 import { jobs, tracks, concerts, InsertJob, InsertTrack, InsertConcert } from "../drizzle/schema";
 
@@ -70,6 +70,59 @@ export async function saveTracks(jobId: number, trackData: InsertTrack[]) {
   for (let i = 0; i < trackData.length; i += batchSize) {
     const batch = trackData.slice(i, i + batchSize);
     await db.insert(tracks).values(batch);
+  }
+}
+
+/**
+ * Cleanup stuck jobs older than 5 days
+ * Marks jobs in 'analyzing' or 'creating_playlist' status as 'failed' if older than 5 days
+ */
+export async function cleanupStuckJobs() {
+  const db = await getDb();
+  if (!db) {
+    console.warn('[cleanupStuckJobs] Database not available');
+    return 0;
+  }
+  
+  const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
+  const fiveDaysAgo = new Date(Date.now() - FIVE_DAYS_MS);
+  
+  try {
+    // Find stuck jobs
+    const stuckJobs = await db
+      .select()
+      .from(jobs)
+      .where(
+        and(
+          inArray(jobs.status, ['analyzing', 'creating_playlist']),
+          lt(jobs.createdAt, fiveDaysAgo)
+        )
+      );
+    
+    if (stuckJobs.length === 0) {
+      console.log('[cleanupStuckJobs] No stuck jobs found');
+      return 0;
+    }
+    
+    console.log(`[cleanupStuckJobs] Found ${stuckJobs.length} stuck jobs older than 5 days`);
+    
+    // Mark them as failed
+    for (const job of stuckJobs) {
+      await db.update(jobs)
+        .set({
+          status: 'failed',
+          errorMessage: 'Job timed out after 5 days',
+          statusMessage: 'Job terminated due to 5-day timeout'
+        })
+        .where(eq(jobs.id, job.id));
+      
+      console.log(`[cleanupStuckJobs] Terminated job ${job.id} (created ${job.createdAt})`);
+    }
+    
+    return stuckJobs.length;
+  } catch (error) {
+    console.error('[cleanupStuckJobs] Error:', error);
+    return 0;
   }
 }
 

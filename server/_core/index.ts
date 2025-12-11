@@ -71,6 +71,11 @@ async function startServer() {
 
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
+    
+    // Start scheduled cleanup tasks
+    import('../scheduledCleanup').then(({ startScheduledCleanup }) => {
+      startScheduledCleanup();
+    }).catch(console.error);
   });
 }
 
