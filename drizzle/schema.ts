@@ -119,3 +119,19 @@ export const spotifyTokens = mysqlTable("spotify_tokens", {
 
 export type SpotifyToken = typeof spotifyTokens.$inferSelect;
 export type InsertSpotifyToken = typeof spotifyTokens.$inferInsert;
+
+/**
+ * Error logs table - tracks all retry attempts, rate limits, and errors during job execution
+ */
+export const errorLogs = mysqlTable("error_logs", {
+  id: int("id").autoincrement().primaryKey(),
+  jobId: int("jobId").notNull().references(() => jobs.id),
+  trackNumber: int("trackNumber"),
+  errorType: varchar("errorType", { length: 64 }).notNull(), // 'rate_limit', 'token_expired', 'api_error', etc.
+  errorMessage: text("errorMessage"),
+  retryAttempt: int("retryAttempt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ErrorLog = typeof errorLogs.$inferSelect;
+export type InsertErrorLog = typeof errorLogs.$inferInsert;

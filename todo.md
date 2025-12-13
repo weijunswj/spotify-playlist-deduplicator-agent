@@ -531,3 +531,90 @@
 - [x] All other errors: 2-minute retry delay
 - [x] Countdown shows "Retrying in X seconds (attempt N)..." every 10 seconds
 - [x] Only stops on 5-day timeout - prevents permanent failures from transient issues
+
+
+## CRITICAL: Jobs Stuck/Frozen
+
+### Jobs Permanently Stuck at 1129 and 1058 Tracks
+- [ ] User ran 2 cleaning jobs simultaneously
+- [ ] Both jobs froze and never continued
+- [ ] Job 1: Stuck at 1129 tracks
+- [ ] Job 2: Stuck at 1058 tracks
+- [ ] Infinite retry not working - jobs should retry every 2 minutes
+- [ ] Need to check server logs for errors
+- [ ] Possible causes:
+  - Unhandled exception in retry loop
+  - Database update failing silently
+  - Rate limiter blocking all requests
+  - Token refresh failing without retry
+
+### Countdown Timer Not Working
+- [ ] Should show "Next track in 3...2...1..." during delays
+- [ ] Currently only shows "Adding next song in 1s"
+- [ ] Countdown code exists but not being called properly
+- [ ] Need to verify onProgress callback is being called during countdown
+
+### Rate Limit Handling Working But Not Visible
+- [ ] User can see rate limiting is working (songs adding slower than 1/sec)
+- [ ] But status message doesn't reflect this
+- [ ] Should show "Waiting for rate limit..." or countdown during throttling
+- [ ] Make rate limit waits transparent to user
+
+## UI IMPROVEMENTS
+
+### Add Total Time Taken
+- [ ] Show total duration after job completes
+- [ ] Calculate: completedAt - createdAt
+- [ ] Display as "Completed in X minutes Y seconds"
+- [ ] Show in job status page and history preview
+
+### Clean Up History Preview
+- [ ] Remove concerts section from history preview cards
+- [ ] Remove estimated time after clicking preview button
+- [ ] Keep preview cards minimal and focused on key stats
+- [ ] Only show: playlist name, tracks kept/removed, status
+
+### Add Error Log Visibility
+- [ ] Create error_logs table to track all retry attempts
+- [ ] Log: timestamp, jobId, trackNumber, errorType, errorMessage, retryAttempt
+- [ ] Add "Errors" tab in JobStatus page
+- [ ] Show all errors/retries for transparency and debugging
+- [ ] Include: rate limit hits, token refreshes, failed attempts
+
+
+## COMPLETED: Error Visibility & UI Improvements
+
+### Jobs Stuck at 1129 and 1058 Tracks
+- [x] Two jobs frozen mid-creation, not progressing
+- [x] No errors in logs, jobs just stopped
+- [x] Root cause: rate limiter waitIfNeeded returning false instead of waiting
+- [x] Fixed: waitIfNeeded now always waits, never returns false
+- [x] Added rate limit status message: "Rate limit reached, waiting X seconds..."
+- [x] Moved progress reporting to after countdown for better visibility
+
+### Countdown Timer Not Working
+- [x] Status message shows "Adding next song in 1s" instead of countdown
+- [x] Should show "Next track in 3...2...1..." during delays
+- [x] Implemented countdown with 1-second interval updates
+- [x] Shows "Next track in X seconds (Y/Z completed)" with live countdown
+- [x] Progress reporting moved to after countdown for visibility
+
+### Add Error Log Visibility
+- [x] Create error_logs table to track all retry attempts
+- [x] Log rate limit hits, token expiration, API errors
+- [x] Add tRPC endpoint to fetch error logs by jobId
+- [x] Error logs stored with: jobId, trackNumber, errorType, errorMessage, retryAttempt, createdAt
+- [x] Backend logging implemented in spotify.ts retry loop
+- [ ] TODO: Display error logs in JobStatus page UI (future enhancement)
+
+### Add Total Time Taken Display
+- [x] Show total duration after job completes
+- [x] Calculate: completedAt - createdAt
+- [x] Display in JobStatus page stats section (4th card)
+- [x] Format: "Xm Ys" or just "Ys" if under 1 minute
+
+### Clean Up History Preview UI
+- [x] Remove "Concerts" from history card preview
+- [x] Remove "Estimated time" after clicking Preview Playlist button
+- [x] Keep: Original, Final, Removed counts
+- [x] Estimated time now hidden when showPreview is true

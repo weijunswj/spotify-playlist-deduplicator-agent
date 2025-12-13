@@ -1,6 +1,7 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
+import { getErrorLogsByJobId } from "./errorLogsDb";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 
@@ -267,6 +268,14 @@ export const appRouter = router({
         };
       }),
   }),
+
+  errorLogs: router({
+    getByJobId: protectedProcedure
+      .input(z.object({ jobId: z.number() }))
+      .query(async ({ input }) => {
+        return await getErrorLogsByJobId(input.jobId);
+      }),
+  }),
 });
 
 // Async job processor
@@ -396,7 +405,8 @@ async function processJob(jobId: number, input: any, userId: number) {
           console.log('[Job] Token refreshed successfully');
           return createSpotifyClient(newToken);
         },
-        jobCreatedAt
+        jobCreatedAt,
+        jobId
       );
       await updateJob(jobId, { progress: 95 });
     } else {

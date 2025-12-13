@@ -1,0 +1,26 @@
+{
+  "query": "SELECT id, status, currentTrackCount, totalTrackCount, statusMessage, TIMESTAMPDIFF(MINUTE, createdAt, NOW()) as minutes_running FROM jobs WHERE userId = 1 AND status = 'creating_playlist' ORDER BY createdAt DESC LIMIT 2",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, currentTrackCount, totalTrackCount, statusMessage, TIMESTAMPDIFF(MINUTE, createdAt, NOW()) as minutes_running FROM jobs WHERE userId = 1 AND status = 'creating_playlist' ORDER BY createdAt DESC LIMIT 2",
+  "rows": [
+    {
+      "id": "1170003",
+      "status": "creating_playlist",
+      "currentTrackCount": "1058",
+      "totalTrackCount": "4983",
+      "statusMessage": "Next track in 1 second... (1058/4983 completed)",
+      "minutes_running": "805"
+    },
+    {
+      "id": "1170001",
+      "status": "creating_playlist",
+      "currentTrackCount": "1129",
+      "totalTrackCount": "4983",
+      "statusMessage": "Next track in 1 second... (1129/4983 completed)",
+      "minutes_running": "811"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tcurrentTrackCount\ttotalTrackCount\tstatusMessage\tminutes_running\n1170003\tcreating_playlist\t1058\t4983\tNext track in 1 second... (1058/4983 completed)\t805\n1170001\tcreating_playlist\t1129\t4983\tNext track in 1 second... (1129/4983 completed)\t811\n",
+  "stderr": "",
+  "execution_time_ms": 1539
+}

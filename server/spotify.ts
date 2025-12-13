@@ -5,6 +5,7 @@
 
 import { SpotifyApi } from '@spotify/web-api-ts-sdk';
 import { rateLimiter } from './rateLimiter';
+import { logError } from './errorLogsDb';
 
 export interface SpotifyTrack {
   id: string;
@@ -327,7 +328,8 @@ export async function createCleanedPlaylist(
   delaySeconds: number = 3,
   onProgress?: (current: number, total: number, statusMessage: string) => Promise<void>,
   onTokenRefresh?: () => Promise<SpotifyApi>,
-  jobCreatedAt?: Date
+  jobCreatedAt?: Date,
+  jobId?: number
 ): Promise<{ id: string; url: string }> {
   let cleanedName = `[CLEAN] ${originalPlaylistName}`;
   
@@ -408,16 +410,15 @@ export async function createCleanedPlaylist(
           }
         }
         try {
-          await rateLimiter.waitIfNeeded('spotify');
+          const waitTime = await rateLimiter.waitIfNeeded('spotify');
+          if (waitTime > 1000 && onProgress) {
+            // Show rate limit wait message if waiting more than 1 second
+            const waitSeconds = Math.ceil(waitTime / 1000);
+            await onProgress(i, validTrackIds.length, `Waiting for rate limit (${waitSeconds}s)...`);
+          }
           await spotify.playlists.addItemsToPlaylist(playlist.id, [uri]);
           rateLimiter.recordCall('spotify');
           success = true;
-          
-          // Report progress
-          if (onProgress) {
-            const statusMsg = `Adding track ${i + 1}/${validTrackIds.length}...`;
-            await onProgress(i + 1, validTrackIds.length, statusMsg);
-          }
           
           if ((i + 1) % 10 === 0) {
             console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks`);
@@ -433,6 +434,10 @@ export async function createCleanedPlaylist(
               }
               await new Promise(resolve => setTimeout(resolve, 1000));
             }
+          } else if (onProgress) {
+            // Report progress immediately if no delay
+            const statusMsg = `Adding track ${i + 1}/${validTrackIds.length}...`;
+            await onProgress(i + 1, validTrackIds.length, statusMsg);
           }
         } catch (error: any) {
           retries++;
@@ -441,6 +446,17 @@ export async function createCleanedPlaylist(
           // Handle token expiration - try to refresh and retry immediately
           if (errorMsg.includes('expired token') || errorMsg.includes('Bad or expired token')) {
             console.log(`[createCleanedPlaylist] Token expired (attempt ${retries + 1}), attempting refresh...`);
+            
+            // Log token expiration error
+            if (jobId) {
+              await logError({
+                jobId,
+                trackNumber: i + 1,
+                errorType: 'token_expired',
+                errorMessage: errorMsg,
+                retryAttempt: retries,
+              });
+            }
             
             if (onTokenRefresh) {
               try {
@@ -464,11 +480,33 @@ export async function createCleanedPlaylist(
           if (errorMsg.includes('rate limit') || errorMsg.includes('Too Many Requests') || error?.status === 429) {
             console.log(`[createCleanedPlaylist] Rate limit hit (retry ${retries + 1}), waiting 2 minutes...`);
             console.log(`[createCleanedPlaylist] Track ${i + 1}/${validTrackIds.length}: Rate limit exceeded`);
+            
+            // Log rate limit error
+            if (jobId) {
+              await logError({
+                jobId,
+                trackNumber: i + 1,
+                errorType: 'rate_limit',
+                errorMessage: errorMsg,
+                retryAttempt: retries,
+              });
+            }
             // Fall through to standard 2-minute retry below
           }
           
           console.error(`[createCleanedPlaylist] Error adding track ${i + 1} (attempt ${retries + 1}):`, error);
           console.error(`[createCleanedPlaylist] Failed URI: ${uri}`);
+          
+          // Log general API error
+          if (jobId) {
+            await logError({
+              jobId,
+              trackNumber: i + 1,
+              errorType: 'api_error',
+              errorMessage: errorMsg,
+              retryAttempt: retries,
+            });
+          }
           
           // Always retry with 2-minute delay (no max attempts)
           const retryDelayMs = 120000; // 2 minutes

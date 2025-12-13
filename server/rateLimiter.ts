@@ -131,8 +131,9 @@ export class RateLimiter {
   
   /**
    * Wait if needed to respect rate limits
+   * Returns the wait time in milliseconds (0 if no wait needed)
    */
-  async waitIfNeeded(apiName: string, maxWait: number = 5000): Promise<boolean> {
+  async waitIfNeeded(apiName: string): Promise<number> {
     const normalizedName = apiName.toLowerCase();
     
     // Check hard cap first
@@ -140,8 +141,10 @@ export class RateLimiter {
     const hardCap = this.HARD_CAPS[normalizedName] || 999999;
     
     if (currentCount >= hardCap) {
-      return false;
+      throw new Error(`Daily limit reached for ${apiName} (${hardCap} calls/day). Resets at midnight.`);
     }
+    
+    let totalWaitTime = 0;
     
     // For Spotify, check 30-second sliding window (180 requests/30s)
     if (normalizedName === 'spotify') {
@@ -154,12 +157,10 @@ export class RateLimiter {
         const oldestCall = recentCalls[0];
         const waitTimeNeeded = 30000 - (now - oldestCall) + 100; // Add 100ms buffer
         
-        if (waitTimeNeeded > 0 && waitTimeNeeded <= maxWait) {
-          console.log(`[RateLimiter] Spotify 30s window: ${recentCalls.length}/180 calls, waiting ${waitTimeNeeded}ms`);
+        if (waitTimeNeeded > 0) {
+          console.log(`[RateLimiter] Spotify 30s window: ${recentCalls.length}/180 calls, waiting ${(waitTimeNeeded/1000).toFixed(1)}s`);
+          totalWaitTime += waitTimeNeeded;
           await new Promise(resolve => setTimeout(resolve, waitTimeNeeded));
-        } else if (waitTimeNeeded > maxWait) {
-          console.warn(`[RateLimiter] Spotify: wait time ${waitTimeNeeded}ms exceeds maxWait ${maxWait}ms`);
-          return false;
         }
       }
     }
@@ -173,17 +174,11 @@ export class RateLimiter {
     
     if (timeSinceLastCall < minInterval) {
       const waitTimeNeeded = minInterval - timeSinceLastCall;
-      
-      // If we need to wait longer than maxWait, return false to stop
-      if (waitTimeNeeded > maxWait) {
-        console.warn(`[RateLimiter] ${apiName}: wait time ${waitTimeNeeded}ms exceeds maxWait ${maxWait}ms`);
-        return false;
-      }
-      
+      totalWaitTime += waitTimeNeeded;
       await new Promise(resolve => setTimeout(resolve, waitTimeNeeded));
     }
     
-    return true;
+    return totalWaitTime;
   }
   
   /**

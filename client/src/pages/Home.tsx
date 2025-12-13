@@ -323,12 +323,12 @@ export default function Home() {
                       <p className="text-sm text-muted-foreground mt-1">
                         Choose between fast batch mode or slow mode with delays to preserve chronological order in Spotify.
                       </p>
-                        {playlistUrl && preview.data && delaySeconds > 0 && (
+                        {!showPreview && playlistUrl && preview.data && delaySeconds > 0 && (
                           <span className="block mt-1 font-medium">
                             Estimated time: {Math.ceil(preview.data.totalTracks * delaySeconds / 60)} minutes
                           </span>
                         )}
-                        {playlistUrl && preview.data && delaySeconds === 0 && (
+                        {!showPreview && playlistUrl && preview.data && delaySeconds === 0 && (
                           <span className="block mt-1 font-medium">
                             Estimated time: ~{Math.ceil(preview.data.totalTracks / 100)} seconds (batch mode)
                           </span>

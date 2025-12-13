@@ -262,6 +262,23 @@ export default function JobStatus() {
                     <p className="text-2xl font-bold text-green-500">{job.finalCount}</p>
                   </div>
                   <div className="bg-muted/50 p-4 rounded-lg">
+                    <p className="text-sm text-muted-foreground">Time Taken</p>
+                    <p className="text-2xl font-bold">
+                      {(() => {
+                        if (!job.createdAt || !job.completedAt) return 'N/A';
+                        const start = new Date(job.createdAt).getTime();
+                        const end = new Date(job.completedAt).getTime();
+                        const diffMs = end - start;
+                        const minutes = Math.floor(diffMs / 60000);
+                        const seconds = Math.floor((diffMs % 60000) / 1000);
+                        if (minutes > 0) {
+                          return `${minutes}m ${seconds}s`;
+                        }
+                        return `${seconds}s`;
+                      })()}
+                    </p>
+                  </div>
+                  <div className="bg-muted/50 p-4 rounded-lg">
                     <p className="text-sm text-muted-foreground">Duplicates Removed</p>
                     <p className="text-2xl font-bold text-orange-500">{job.duplicatesRemoved}</p>
                   </div>

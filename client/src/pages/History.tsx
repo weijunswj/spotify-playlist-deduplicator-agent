@@ -110,10 +110,6 @@ export default function History() {
                       <p className="text-muted-foreground">Removed</p>
                       <p className="font-semibold text-orange-500">{job.duplicatesRemoved || '-'}</p>
                     </div>
-                    <div>
-                      <p className="text-muted-foreground">Concerts</p>
-                      <p className="font-semibold text-primary">{job.concertsFound || '-'}</p>
-                    </div>
                   </div>
                   
                   {job.cleanedPlaylistUrl && (
