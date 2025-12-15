@@ -157,3 +157,18 @@ export async function getJobConcerts(jobId: number) {
   
   return await db.select().from(concerts).where(eq(concerts.jobId, jobId));
 }
+
+
+/**
+ * Cancel a job (mark as failed with cancellation message)
+ */
+export async function cancelJob(jobId: number, reason: string = 'Cancelled by user') {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(jobs).set({
+    status: 'failed',
+    errorMessage: reason,
+  }).where(eq(jobs.id, jobId));
+}
+

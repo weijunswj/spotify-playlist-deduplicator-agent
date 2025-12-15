@@ -192,8 +192,9 @@ export const appRouter = router({
           status: 'pending',
         });
         
-        // Start async processing
-        processJob(jobId, input, ctx.user.id).catch(console.error);
+        // Enqueue job for sequential processing (prevents concurrent race conditions)
+        const { jobQueue } = await import('./jobQueue');
+        await jobQueue.enqueue(jobId, () => processJob(jobId, input, ctx.user.id));
         
         // Update initial progress
         await updateJob(jobId, { progress: 5 });
@@ -274,6 +275,26 @@ export const appRouter = router({
       .input(z.object({ jobId: z.number() }))
       .query(async ({ input }) => {
         return await getErrorLogsByJobId(input.jobId);
+      }),
+  }),
+
+  jobs: router({
+    cancel: protectedProcedure
+      .input(z.object({ jobId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const { getJobById, cancelJob } = await import('./jobsDb');
+        
+        const job = await getJobById(input.jobId);
+        if (!job || job.userId !== ctx.user.id) {
+          throw new Error('Job not found or unauthorized');
+        }
+        
+        if (job.status === 'completed' || job.status === 'failed') {
+          throw new Error('Cannot cancel completed or failed job');
+        }
+        
+        await cancelJob(input.jobId, 'Cancelled by user');
+        return { success: true };
       }),
   }),
 });

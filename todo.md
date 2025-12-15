@@ -618,3 +618,26 @@
 - [x] Remove "Estimated time" after clicking Preview Playlist button
 - [x] Keep: Original, Final, Removed counts
 - [x] Estimated time now hidden when showPreview is true
+
+
+## CRITICAL: Jobs Stuck at "Processing Playlist"
+
+### Issue
+- [x] New jobs stuck at "Processing playlist..." status
+- [x] Root cause: Multiple concurrent jobs running simultaneously
+- [x] Both jobs use shared rate limiter, causing race conditions
+- [x] Job 1 waits for rate limit, Job 2 proceeds, both interfere with each other
+
+### Solution Implemented
+- [x] Added job cancellation endpoint (jobs.cancel mutation)
+- [x] Integrated job queue to process one job at a time sequentially
+- [x] Modified startJob to enqueue jobs instead of running concurrently
+- [x] Job queue prevents race conditions with shared rate limiter
+- [x] Jobs process in order: Job 1 completes then Job 2 starts
+
+### Testing Needed
+- [ ] Test with new playlist to verify jobs process sequentially
+- [ ] Verify no more stuck jobs at same track count
+- [ ] Check server logs for job queue messages
+- [ ] Cancel old stuck jobs (1129 and 1058) using new endpoint
+- [ ] Verify countdown timer shows live updates during rate limit waits
