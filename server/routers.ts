@@ -194,6 +194,10 @@ export const appRouter = router({
         
         // Enqueue job for sequential processing (prevents concurrent race conditions)
         const { jobQueue } = await import('./jobQueue');
+        const queueStatus = jobQueue.getQueueStatus(jobId);
+        if (queueStatus.queuePosition > 1) {
+          await updateJob(jobId, { statusMessage: `Waiting in queue... (position ${queueStatus.queuePosition})` });
+        }
         await jobQueue.enqueue(jobId, () => processJob(jobId, input, ctx.user.id));
         
         // Update initial progress

@@ -641,3 +641,25 @@
 - [ ] Check server logs for job queue messages
 - [ ] Cancel old stuck jobs (1129 and 1058) using new endpoint
 - [ ] Verify countdown timer shows live updates during rate limit waits
+
+
+## Countdown Timer and Queue Status Display
+
+### Implement Countdown Timer
+- [x] Add countdown logic to status messages during rate limit waits
+- [x] Show rate limit countdown in status messages
+- [x] Display in JobStatus status message area
+- [x] Extract countdown time from status messages
+
+### Add Queue Status Indicator
+- [x] Show "Waiting in queue..." when job is pending processing
+- [x] Show queue position if multiple jobs queued
+- [x] Update UI to reflect job state transitions
+- [x] Enhanced JobQueue with getQueueStatus() method
+
+### UI Enhancements
+- [x] Add visual indicator (spinner/badge) for queue status
+- [x] Yellow badge shows "Waiting in queue..." with spinning loader
+- [x] Orange text shows rate limit countdown messages
+- [x] Status message displays in JobStatus component
+- [x] All tests passing (39 tests including 6 new queue tests)

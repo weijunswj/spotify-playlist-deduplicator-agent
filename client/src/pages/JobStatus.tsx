@@ -71,6 +71,8 @@ export default function JobStatus() {
   
   // Calculate elapsed time - must be before conditional returns (Rules of Hooks)
   const [elapsedTime, setElapsedTime] = useState('');
+  const [countdownTime, setCountdownTime] = useState('');
+  const [isWaitingInQueue, setIsWaitingInQueue] = useState(false);
   
   useEffect(() => {
     if (!data?.job?.createdAt) return;
@@ -95,6 +97,22 @@ export default function JobStatus() {
     
     return () => clearInterval(interval);
   }, [data?.job?.createdAt]);
+  
+  useEffect(() => {
+    if (!data?.job?.statusMessage) {
+      setCountdownTime('');
+      setIsWaitingInQueue(false);
+      return;
+    }
+    
+    const message = data.job.statusMessage;
+    if (message.toLowerCase().includes('waiting in queue')) {
+      setIsWaitingInQueue(true);
+      setCountdownTime('');
+      return;
+    }
+    setIsWaitingInQueue(false);
+  }, [data?.job?.statusMessage]);
   
   if (authLoading || isLoading) {
     return (
@@ -207,13 +225,25 @@ export default function JobStatus() {
                   />
                 </div>
                 <div className="space-y-2">
+                  {isWaitingInQueue && (
+                    <div className="flex items-center gap-2 p-2 bg-yellow-500/10 border border-yellow-500/20 rounded">
+                      <Loader2 className="h-4 w-4 text-yellow-600 animate-spin" />
+                      <span className="text-xs text-yellow-700 font-medium">Waiting in queue...</span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-muted-foreground">
-                      {job.status === 'analyzing' && 'Analyzing playlist and detecting duplicates...'}
-                      {job.status === 'creating_playlist' && 'Creating cleaned playlist...'}
-                      {job.status === 'pending' && 'Initializing...'}
+                      {isWaitingInQueue && 'Waiting for previous job to complete...'}
+                      {!isWaitingInQueue && job.status === 'analyzing' && 'Analyzing playlist and detecting duplicates...'}
+                      {!isWaitingInQueue && job.status === 'creating_playlist' && 'Creating cleaned playlist...'}
+                      {!isWaitingInQueue && job.status === 'pending' && 'Initializing...'}
                     </p>
                   </div>
+                  {job.statusMessage && !isWaitingInQueue && (
+                    <div className="text-xs text-orange-600 font-medium">
+                      {job.statusMessage}
+                    </div>
+                  )}
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-muted-foreground" />
                     <span className="text-xs text-muted-foreground font-mono">
