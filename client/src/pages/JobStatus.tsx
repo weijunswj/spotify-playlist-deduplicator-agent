@@ -17,8 +17,18 @@ export default function JobStatus() {
   
   const exportCSV = trpc.playlist.exportCSV.useQuery(
     { jobId },
-    { enabled: false } // Only fetch when user clicks export
+    { enabled: false }
   );
+  
+  const cancelJob = trpc.jobs.cancel.useMutation({
+    onSuccess: () => {
+      toast.success('Job cancelled');
+      refetch();
+    },
+    onError: (error: any) => {
+      toast.error(`Failed: ${error.message}`);
+    }
+  });
   
 
   
@@ -73,6 +83,8 @@ export default function JobStatus() {
   const [elapsedTime, setElapsedTime] = useState('');
   const [countdownTime, setCountdownTime] = useState('');
   const [isWaitingInQueue, setIsWaitingInQueue] = useState(false);
+  const [liveCountdown, setLiveCountdown] = useState<string | null>(null);
+  const [countdownEndTime, setCountdownEndTime] = useState<number | null>(null);
   
   useEffect(() => {
     if (!data?.job?.createdAt) return;
@@ -112,7 +124,58 @@ export default function JobStatus() {
       return;
     }
     setIsWaitingInQueue(false);
+    setLiveCountdown(null);
+    setCountdownEndTime(null);
   }, [data?.job?.statusMessage]);
+  
+  useEffect(() => {
+    if (!data?.job?.statusMessage || isWaitingInQueue) {
+      setCountdownEndTime(null);
+      return;
+    }
+    const message = data.job.statusMessage;
+    const countdownMatch = message.match(/(\d+)\s*m(?:\s*(\d+)\s*s)?|(\d+)\s*s/);
+    if (countdownMatch) {
+      let totalSeconds = 0;
+      if (countdownMatch[1]) {
+        const mins = parseInt(countdownMatch[1]);
+        const secs = countdownMatch[2] ? parseInt(countdownMatch[2]) : 0;
+        totalSeconds = mins * 60 + secs;
+      } else if (countdownMatch[3]) {
+        totalSeconds = parseInt(countdownMatch[3]);
+      }
+      if (totalSeconds > 0) {
+        setCountdownEndTime(Date.now() + totalSeconds * 1000);
+      }
+    }
+  }, [data?.job?.statusMessage, isWaitingInQueue]);
+  
+  useEffect(() => {
+    if (!countdownEndTime) {
+      setLiveCountdown(null);
+      return;
+    }
+    const updateCountdown = () => {
+      const now = Date.now();
+      const remaining = Math.max(0, countdownEndTime - now);
+      if (remaining <= 0) {
+        setLiveCountdown(null);
+        setCountdownEndTime(null);
+        return;
+      }
+      const totalSeconds = Math.floor(remaining / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      if (minutes > 0) {
+        setLiveCountdown(`${minutes}m ${seconds}s`);
+      } else {
+        setLiveCountdown(`${seconds}s`);
+      }
+    };
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 100);
+    return () => clearInterval(interval);
+  }, [countdownEndTime]);
   
   if (authLoading || isLoading) {
     return (
@@ -180,6 +243,11 @@ export default function JobStatus() {
           </div>
           
           <div className="flex items-center gap-4">
+            {!['completed', 'failed'].includes(job.status) && (
+              <Button variant="destructive" onClick={() => cancelJob.mutate({ jobId })} disabled={cancelJob.isPending}>
+                {cancelJob.isPending ? 'Cancelling...' : 'Cancel Job'}
+              </Button>
+            )}
             <Button variant="default" onClick={() => setLocation("/")}>
               Clean Another Playlist
             </Button>
@@ -239,11 +307,6 @@ export default function JobStatus() {
                       {!isWaitingInQueue && job.status === 'pending' && 'Initializing...'}
                     </p>
                   </div>
-                  {job.statusMessage && !isWaitingInQueue && (
-                    <div className="text-xs text-orange-600 font-medium">
-                      {job.statusMessage}
-                    </div>
-                  )}
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-muted-foreground" />
                     <span className="text-xs text-muted-foreground font-mono">
@@ -257,7 +320,7 @@ export default function JobStatus() {
                   <div className="mt-3 space-y-2 pt-3 border-t border-border">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">
-                        {job.statusMessage || 'Adding tracks to playlist...'}
+                        {liveCountdown ? `${job.statusMessage?.split('...')[0]}... (${liveCountdown})` : (job.statusMessage || 'Adding tracks to playlist...')}
                       </span>
                       <span className="font-medium text-primary">{job.currentTrackCount || 0} / {job.totalTrackCount}</span>
                     </div>

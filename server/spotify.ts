@@ -420,6 +420,12 @@ export async function createCleanedPlaylist(
           rateLimiter.recordCall('spotify');
           success = true;
           
+          // Report progress immediately after successful addition
+          if (onProgress) {
+            const statusMsg = `Added track ${i + 1}/${validTrackIds.length}`;
+            await onProgress(i + 1, validTrackIds.length, statusMsg);
+          }
+          
           if ((i + 1) % 10 === 0) {
             console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks`);
           }
@@ -434,10 +440,6 @@ export async function createCleanedPlaylist(
               }
               await new Promise(resolve => setTimeout(resolve, 1000));
             }
-          } else if (onProgress) {
-            // Report progress immediately if no delay
-            const statusMsg = `Adding track ${i + 1}/${validTrackIds.length}...`;
-            await onProgress(i + 1, validTrackIds.length, statusMsg);
           }
         } catch (error: any) {
           retries++;

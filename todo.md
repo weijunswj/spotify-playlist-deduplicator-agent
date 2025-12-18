@@ -663,3 +663,31 @@
 - [x] Orange text shows rate limit countdown messages
 - [x] Status message displays in JobStatus component
 - [x] All tests passing (39 tests including 6 new queue tests)
+
+
+## Live Countdown and UI Fixes
+
+### Remove Duplicate Tooltip
+- [x] Removed orange status message above elapsed time
+- [x] Keep only the bottom status message below elapsed time
+- [x] Verified no duplicate tooltips in JobStatus
+
+### Implement Live Countdown Refresh
+- [x] Added countdown timer that decrements every second
+- [x] Extract minutes/seconds from status message
+- [x] Update countdown display in real-time
+- [x] Show format: "retrying in 2m 14s..." → "2m 13s..." → etc.
+- [x] Live countdown updates every 100ms
+- [x] Displays in status message area during rate limit waits
+
+### Add Cancel Job Button
+- [x] Created cancel button in JobStatus component
+- [x] Call jobs.cancel mutation when clicked
+- [x] Button only shows for active jobs (not completed/failed)
+- [x] Shows loading state while cancelling
+
+### Fix 1.3k Song Stuck Issue
+- [x] Root cause: Progress updated during countdown, not after track addition
+- [x] Fixed by reporting progress immediately after successful track add
+- [x] Removed duplicate progress reporting in countdown loop
+- [x] Now shows accurate track count throughout slow mode
