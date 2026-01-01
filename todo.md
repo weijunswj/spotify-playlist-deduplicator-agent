@@ -668,26 +668,49 @@
 ## Live Countdown and UI Fixes
 
 ### Remove Duplicate Tooltip
-- [x] Removed orange status message above elapsed time
-- [x] Keep only the bottom status message below elapsed time
-- [x] Verified no duplicate tooltips in JobStatus
+- [ ] Find and remove red tooltip above "Elapsed time"
+- [ ] Keep only the bottom tooltip below elapsed time
+- [ ] Verify no duplicate tooltips in JobStatus
 
 ### Implement Live Countdown Refresh
-- [x] Added countdown timer that decrements every second
-- [x] Extract minutes/seconds from status message
-- [x] Update countdown display in real-time
-- [x] Show format: "retrying in 2m 14s..." → "2m 13s..." → etc.
-- [x] Live countdown updates every 100ms
-- [x] Displays in status message area during rate limit waits
+- [ ] Add countdown timer that decrements every second
+- [ ] Extract minutes/seconds from status message
+- [ ] Update countdown display in real-time
+- [ ] Show format: "retrying in 2m 14s..." → "2m 13s..." → etc.
 
 ### Add Cancel Job Button
-- [x] Created cancel button in JobStatus component
-- [x] Call jobs.cancel mutation when clicked
-- [x] Button only shows for active jobs (not completed/failed)
-- [x] Shows loading state while cancelling
+- [ ] Create cancel button in JobStatus component
+- [ ] Call jobs.cancel mutation when clicked
+- [ ] Show confirmation dialog before canceling
+- [ ] Update UI after successful cancellation
 
 ### Fix 1.3k Song Stuck Issue
-- [x] Root cause: Progress updated during countdown, not after track addition
-- [x] Fixed by reporting progress immediately after successful track add
-- [x] Removed duplicate progress reporting in countdown loop
-- [x] Now shows accurate track count throughout slow mode
+- [ ] Job stuck at 1317 songs (same as previous issue)
+- [ ] Simultaneous jobs now paused but still getting stuck
+- [ ] Need to investigate rate limiter or API timeout
+- [ ] Check if issue is specific to large playlists
+
+
+## New Issues Found
+
+### UI Improvements
+- [x] Show playlist URL in pending job status (not just "Pending")
+- [x] Improve countdown display: show "Next track in 1s" while keeping "X/Y completed" static
+- [x] Format: "Next track in 1s (1317/4983 completed)" instead of just "1s 0s"
+- [x] Added playlist URL to History page with clickable link
+
+### Queue Auto-Continue
+- [x] Verified job queue auto-continues (already implemented)
+- [x] Jobs are properly enqueued in startJob endpoint
+- [x] Queue processes sequentially after each job completion
+
+### Analysis Phase Rate Limit Issue
+- [x] Removed rate limiter from analysis phase
+- [x] Rate limiter now only applies to playlist creation phase
+- [x] Analysis should be much faster now
+
+### Stuck Job Timeout Issue
+- [x] Added 30-minute timeout protection to processJob
+- [x] Job will fail with clear error message if it exceeds 30 minutes
+- [x] Timeout is cleared on successful completion or error
+- [x] Better error logging for debugging stuck jobs

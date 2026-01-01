@@ -100,20 +100,14 @@ export async function fetchPlaylistTracks(
   spotify: SpotifyApi,
   playlistId: string
 ): Promise<{ tracks: SpotifyTrack[]; playlistName: string }> {
-  await rateLimiter.waitIfNeeded('spotify');
-  
   const playlist = await spotify.playlists.getPlaylist(playlistId);
-  rateLimiter.recordCall('spotify');
   
   const tracks: SpotifyTrack[] = [];
   let offset = 0;
   const limit = 50; // Max allowed by SDK
   
   while (true) {
-    await rateLimiter.waitIfNeeded('spotify');
-    
     const response = await spotify.playlists.getPlaylistItems(playlistId, undefined, undefined, limit, offset);
-    rateLimiter.recordCall('spotify');
     
     for (const item of response.items) {
       if (!item.track || item.track.type !== 'track') continue;
@@ -420,12 +414,6 @@ export async function createCleanedPlaylist(
           rateLimiter.recordCall('spotify');
           success = true;
           
-          // Report progress immediately after successful addition
-          if (onProgress) {
-            const statusMsg = `Added track ${i + 1}/${validTrackIds.length}`;
-            await onProgress(i + 1, validTrackIds.length, statusMsg);
-          }
-          
           if ((i + 1) % 10 === 0) {
             console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks`);
           }
@@ -440,6 +428,10 @@ export async function createCleanedPlaylist(
               }
               await new Promise(resolve => setTimeout(resolve, 1000));
             }
+          } else if (onProgress) {
+            // Report progress immediately if no delay
+            const statusMsg = `Adding track ${i + 1}/${validTrackIds.length}...`;
+            await onProgress(i + 1, validTrackIds.length, statusMsg);
           }
         } catch (error: any) {
           retries++;

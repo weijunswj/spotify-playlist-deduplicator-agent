@@ -303,10 +303,21 @@ export const appRouter = router({
   }),
 });
 
-// Async job processor
+// Async job processor with timeout protection
 async function processJob(jobId: number, input: any, userId: number) {
   const { updateJob, saveTracks, getJobById } = await import('./jobsDb');
   const { analyzePlaylist, createCleanedPlaylist, getCurrentUserId, createSpotifyClient } = await import('./spotify');
+  
+  // Set a 30-minute timeout for the entire job
+  const JOB_TIMEOUT = 30 * 60 * 1000; // 30 minutes
+  const timeoutId = setTimeout(() => {
+    console.error(`[Job ${jobId}] Job timeout after 30 minutes`);
+    updateJob(jobId, {
+      status: 'failed',
+      errorMessage: 'Job timeout: Processing took too long (30+ minutes)',
+      completedAt: new Date(),
+    }).catch(err => console.error(`[Job ${jobId}] Failed to update timeout error:`, err));
+  }, JOB_TIMEOUT);
   
   try {
     // Get Spotify access token from database
@@ -440,6 +451,7 @@ async function processJob(jobId: number, input: any, userId: number) {
     }
     
     // Complete (100%)
+    clearTimeout(timeoutId);
     await updateJob(jobId, {
       status: 'completed',
       playlistName: analysis.playlistName,
@@ -453,6 +465,7 @@ async function processJob(jobId: number, input: any, userId: number) {
       progress: 100,
       completedAt: new Date(),
     });  } catch (error: any) {
+    clearTimeout(timeoutId);
     console.error(`[Job ${jobId}] Error:`, error);
     await updateJob(jobId, {
       status: 'failed',

@@ -97,6 +97,16 @@ export default function History() {
                   </div>
                 </CardHeader>
                 <CardContent>
+                  <div className="mb-4">
+                    <p className="text-muted-foreground text-xs">Playlist URL</p>
+                    <p className="text-sm font-mono truncate text-blue-500 hover:text-blue-600">
+                      {job.playlistUrl ? (
+                        <a href={job.playlistUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                          {job.playlistUrl}
+                        </a>
+                      ) : '-'}
+                    </p>
+                  </div>
                   <div className="grid md:grid-cols-4 gap-4 text-sm">
                     <div>
                       <p className="text-muted-foreground">Original</p>
