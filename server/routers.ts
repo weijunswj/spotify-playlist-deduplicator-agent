@@ -332,7 +332,14 @@ async function processJob(jobId: number, input: any, userId: number) {
     
     // Step 1: Analyze playlist (10-50%)
     await updateJob(jobId, { status: 'analyzing', progress: 10 });
+    const analysisStartTime = Date.now();
+    console.log(`[Job ${jobId}] Starting analysis...`);
     const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable);
+    const analysisDuration = Date.now() - analysisStartTime;
+    console.log(`[Job ${jobId}] Analysis completed in ${analysisDuration}ms (${(analysisDuration/1000).toFixed(1)}s)`);
+    
+    // Save playlist name immediately after analysis
+    await updateJob(jobId, { playlistName: analysis.playlistName });
     
     // Update total track count
     await updateJob(jobId, { totalTrackCount: analysis.tracks.length });

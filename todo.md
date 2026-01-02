@@ -714,3 +714,12 @@
 - [x] Job will fail with clear error message if it exceeds 30 minutes
 - [x] Timeout is cleared on successful completion or error
 - [x] Better error logging for debugging stuck jobs
+
+
+## Playlist Name and Analysis Timing Fixes
+
+- [x] Fixed unnamed playlist in History page
+- [x] Save playlist name immediately after analysis phase
+- [x] Added timing logs to measure analysis performance
+- [x] Verified rate limiter removed from analysis phase
+- [x] All tests passing (39/39)

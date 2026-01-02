@@ -100,7 +100,9 @@ export async function fetchPlaylistTracks(
   spotify: SpotifyApi,
   playlistId: string
 ): Promise<{ tracks: SpotifyTrack[]; playlistName: string }> {
+  const fetchStartTime = Date.now();
   const playlist = await spotify.playlists.getPlaylist(playlistId);
+  console.log(`[fetchPlaylistTracks] Got playlist info in ${Date.now() - fetchStartTime}ms`);
   
   const tracks: SpotifyTrack[] = [];
   let offset = 0;
@@ -138,6 +140,9 @@ export async function fetchPlaylistTracks(
     if (!response.next) break;
     offset += limit;
   }
+  
+  const totalDuration = Date.now() - fetchStartTime;
+  console.log(`[fetchPlaylistTracks] Fetched ${tracks.length} tracks in ${totalDuration}ms (${(totalDuration/1000).toFixed(1)}s)`);
   
   return { tracks, playlistName: playlist.name };
 }
