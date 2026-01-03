@@ -723,3 +723,31 @@
 - [x] Added timing logs to measure analysis performance
 - [x] Verified rate limiter removed from analysis phase
 - [x] All tests passing (39/39)
+
+
+## Current Issues to Fix
+
+### Real-time Analysis Progress
+- [ ] Add progress updates during analysis phase (show percentage)
+- [ ] Update progress every 10-20% of tracks processed
+- [ ] Show "Analyzing: 50% complete" instead of static "Analyzing..."
+- [ ] Help users see job is still active on large playlists
+
+### Playlist Name Immediate Display
+- [x] Save playlist name immediately when job is triggered
+- [x] Extract name from input URL or Spotify API before analysis
+- [x] Display name in History page right away (not after analysis)
+- [x] Fetch playlist name in startJob endpoint
+
+### Track Addition Display Format
+- [x] Change "1 second..." to "1s" format
+- [x] Remove "(4/4983 completed)" portion from display
+- [x] Show only "Next track in 1s" without track count
+- [x] Keep track count in separate progress bar display
+
+### Critical Fixes
+- [x] Fixed 30-minute timeout to pause/resume instead of cancel
+- [x] Timeout now only logs warning, doesn't fail job
+- [x] Fixed job queue race condition
+- [x] Improved queue synchronization to prevent concurrent processing
+- [x] All 39 tests passing

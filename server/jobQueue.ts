@@ -12,6 +12,7 @@ class JobQueue {
   private queue: JobTask[] = [];
   private isProcessing = false;
   private processingJobId: number | null = null;
+  private processPromise: Promise<void> | null = null;
 
   async enqueue(jobId: number, fn: () => Promise<void>) {
     this.queue.push({ jobId, fn });
@@ -23,7 +24,11 @@ class JobQueue {
       console.log(`[JobQueue] Job ${jobId} is waiting in queue (position ${queueSize})`);
     }
     
-    this.process();
+    // Start processing if not already running
+    // Wait for any existing process to complete before starting a new one
+    if (!this.isProcessing) {
+      this.processPromise = this.process();
+    }
   }
 
   /**
@@ -39,30 +44,39 @@ class JobQueue {
   }
 
   private async process() {
-    if (this.isProcessing || this.queue.length === 0) {
+    // Prevent concurrent processing
+    if (this.isProcessing) {
+      console.log('[JobQueue] Process already running, skipping');
       return;
     }
 
     this.isProcessing = true;
+    console.log('[JobQueue] Starting process loop');
 
-    while (this.queue.length > 0) {
-      const task = this.queue.shift();
-      if (!task) break;
+    try {
+      while (this.queue.length > 0) {
+        const task = this.queue.shift();
+        if (!task) {
+          console.log('[JobQueue] Task is null, breaking');
+          break;
+        }
 
-      this.processingJobId = task.jobId;
-      try {
+        this.processingJobId = task.jobId;
         console.log(`[JobQueue] Processing job ${task.jobId}, remaining in queue: ${this.queue.length}`);
-        await task.fn();
-        console.log(`[JobQueue] Completed job ${task.jobId}`);
-      } catch (error) {
-        console.error(`[JobQueue] Error processing job ${task.jobId}:`, error);
-      } finally {
-        this.processingJobId = null;
+        
+        try {
+          await task.fn();
+          console.log(`[JobQueue] Completed job ${task.jobId}`);
+        } catch (error) {
+          console.error(`[JobQueue] Error processing job ${task.jobId}:`, error);
+        } finally {
+          this.processingJobId = null;
+        }
       }
+    } finally {
+      this.isProcessing = false;
+      console.log('[JobQueue] Process loop finished, isProcessing = false');
     }
-
-    this.isProcessing = false;
-    console.log('[JobQueue] All jobs processed');
   }
 }
 

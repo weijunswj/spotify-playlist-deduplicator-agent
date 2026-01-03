@@ -256,7 +256,8 @@ function detectDuplicates(
 export async function analyzePlaylist(
   spotify: SpotifyApi,
   playlistUrl: string,
-  removeUnavailable: boolean
+  removeUnavailable: boolean,
+  onProgress?: (progress: number) => Promise<void>
 ): Promise<AnalysisResult> {
   const playlistId = extractPlaylistId(playlistUrl);
   const { tracks, playlistName } = await fetchPlaylistTracks(spotify, playlistId);
@@ -428,7 +429,7 @@ export async function createCleanedPlaylist(
             // Show countdown during delay
             for (let countdown = delaySeconds; countdown > 0; countdown--) {
               if (onProgress) {
-                const statusMsg = `Next track in ${countdown} second${countdown > 1 ? 's' : ''}... (${i + 1}/${validTrackIds.length} completed)`;
+                const statusMsg = `Next track in ${countdown}s`;
                 await onProgress(i + 1, validTrackIds.length, statusMsg);
               }
               await new Promise(resolve => setTimeout(resolve, 1000));

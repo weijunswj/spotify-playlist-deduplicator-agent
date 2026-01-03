@@ -182,6 +182,22 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         const { createJob, updateJob } = await import('./jobsDb');
         const { rateLimiter } = await import('./rateLimiter');
+        const { extractPlaylistId, createSpotifyClient } = await import('./spotify');
+        const { getValidSpotifyToken } = await import('./spotifyAuth');
+        
+        // Try to extract playlist name immediately
+        let playlistName = 'Unnamed Playlist';
+        try {
+          const accessToken = await getValidSpotifyToken(ctx.user.id);
+          if (accessToken) {
+            const spotify = createSpotifyClient(accessToken);
+            const playlistId = extractPlaylistId(input.playlistUrl);
+            const playlist = await spotify.playlists.getPlaylist(playlistId);
+            playlistName = playlist.name;
+          }
+        } catch (error) {
+          console.warn(`[startJob] Failed to fetch playlist name`);
+        }
         
         // Create job record
         const jobId = await createJob({
@@ -190,6 +206,7 @@ export const appRouter = router({
           countryCode: '',
           removeUnavailable: input.removeUnavailable ? 1 : 0,
           status: 'pending',
+          playlistName,
         });
         
         // Enqueue job for sequential processing (prevents concurrent race conditions)
@@ -308,15 +325,10 @@ async function processJob(jobId: number, input: any, userId: number) {
   const { updateJob, saveTracks, getJobById } = await import('./jobsDb');
   const { analyzePlaylist, createCleanedPlaylist, getCurrentUserId, createSpotifyClient } = await import('./spotify');
   
-  // Set a 30-minute timeout for the entire job
+  // Log warning if job takes too long (but don't cancel it)
   const JOB_TIMEOUT = 30 * 60 * 1000; // 30 minutes
   const timeoutId = setTimeout(() => {
-    console.error(`[Job ${jobId}] Job timeout after 30 minutes`);
-    updateJob(jobId, {
-      status: 'failed',
-      errorMessage: 'Job timeout: Processing took too long (30+ minutes)',
-      completedAt: new Date(),
-    }).catch(err => console.error(`[Job ${jobId}] Failed to update timeout error:`, err));
+    console.warn(`[Job ${jobId}] WARNING: Job has been processing for 30+ minutes`);
   }, JOB_TIMEOUT);
   
   try {
