@@ -268,8 +268,18 @@ export async function analyzePlaylist(
   const unavailableTracks = tracks.filter(t => !t.isAvailable);
   const availableTracks = removeUnavailable ? tracks.filter(t => t.isAvailable) : tracks;
   
+  // Report progress: 50% for fetching tracks
+  if (onProgress) {
+    await onProgress(50);
+  }
+  
   // Detect duplicates
   const { kept, removed } = detectDuplicates(availableTracks);
+  
+  // Report progress: 75% for duplicate detection
+  if (onProgress) {
+    await onProgress(75);
+  }
   
   // Build result with reasons
   const trackInfo: DuplicateInfo[] = [];
@@ -510,15 +520,17 @@ export async function createCleanedPlaylist(
           
           // Always retry with 2-minute delay (no max attempts)
           const retryDelayMs = 120000; // 2 minutes
-          const retryDelayMinutes = retryDelayMs / 60000;
           
-          // Show countdown during 2-minute retry delay
-          for (let countdown = 120; countdown > 0; countdown -= 10) {
+          // Show countdown during 2-minute retry delay (update every second)
+          for (let countdown = 120; countdown > 0; countdown--) {
             if (onProgress) {
-              const statusMsg = `Retrying track ${i + 1} in ${countdown} seconds (attempt ${retries + 1})...`;
+              const minutes = Math.floor(countdown / 60);
+              const seconds = countdown % 60;
+              const timeStr = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+              const statusMsg = `Retrying in ${timeStr}...`;
               await onProgress(i, validTrackIds.length, statusMsg);
             }
-            await new Promise(resolve => setTimeout(resolve, 10000)); // Update every 10 seconds
+            await new Promise(resolve => setTimeout(resolve, 1000)); // Update every second
           }
         }
       }

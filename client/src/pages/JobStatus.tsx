@@ -145,7 +145,13 @@ export default function JobStatus() {
         totalSeconds = parseInt(countdownMatch[3]);
       }
       if (totalSeconds > 0) {
-        setCountdownEndTime(Date.now() + totalSeconds * 1000);
+        setCountdownEndTime(prev => {
+          const newEndTime = Date.now() + totalSeconds * 1000;
+          if (!prev || Math.abs(newEndTime - prev) > 2000) {
+            return newEndTime;
+          }
+          return prev;
+        });
       }
     }
   }, [data?.job?.statusMessage, isWaitingInQueue]);

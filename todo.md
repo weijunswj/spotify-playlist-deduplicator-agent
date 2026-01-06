@@ -751,3 +751,18 @@
 - [x] Fixed job queue race condition
 - [x] Improved queue synchronization to prevent concurrent processing
 - [x] All 39 tests passing
+
+
+## Progress and Countdown Issues
+
+### Progress Display Bug
+- [x] Progress jumps from 10% to 60% (analysis to creation phase)
+- [x] Added progress callback to analyzePlaylist function
+- [x] Progress updates at 50% and 75% during analysis
+- [x] Progress now shows smooth progression
+
+### Countdown Timer Bug
+- [x] Fixed countdown stuck at "Next track in 1s"
+- [x] Added smart countdown extraction to prevent restarting
+- [x] Only updates countdown if time difference > 2 seconds
+- [x] Countdown now properly decrements

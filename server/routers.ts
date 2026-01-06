@@ -346,7 +346,13 @@ async function processJob(jobId: number, input: any, userId: number) {
     await updateJob(jobId, { status: 'analyzing', progress: 10 });
     const analysisStartTime = Date.now();
     console.log(`[Job ${jobId}] Starting analysis...`);
-    const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable);
+    // Progress callback for analysis phase
+    const onAnalysisProgress = async (progress: number) => {
+      const analysisProgress = 10 + Math.floor((progress / 100) * 40);
+      await updateJob(jobId, { progress: analysisProgress });
+    };
+    
+    const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable, onAnalysisProgress);
     const analysisDuration = Date.now() - analysisStartTime;
     console.log(`[Job ${jobId}] Analysis completed in ${analysisDuration}ms (${(analysisDuration/1000).toFixed(1)}s)`);
     
