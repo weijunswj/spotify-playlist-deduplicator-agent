@@ -766,3 +766,13 @@
 - [x] Added smart countdown extraction to prevent restarting
 - [x] Only updates countdown if time difference > 2 seconds
 - [x] Countdown now properly decrements
+
+
+## Job Queue Not Starting - FIXED
+
+- [x] Identified root cause: processPromise not being properly tracked
+- [x] Jobs stuck in "pending" status never transitioning to "analyzing"
+- [x] Fixed: Added check for !this.processPromise to prevent multiple loops
+- [x] Fixed: Added .finally() handler to clear promise when complete
+- [x] Added detailed logging to track queue state and job transitions
+- [x] Server restarted with fixes applied

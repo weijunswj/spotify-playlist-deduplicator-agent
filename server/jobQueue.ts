@@ -18,6 +18,7 @@ class JobQueue {
     this.queue.push({ jobId, fn });
     const queueSize = this.queue.length;
     console.log(`[JobQueue] Enqueued job ${jobId}, queue size: ${queueSize}`);
+    console.log(`[JobQueue] isProcessing: ${this.isProcessing}, processingJobId: ${this.processingJobId}`);
     
     // If job is not first in queue, it will wait
     if (queueSize > 1) {
@@ -25,9 +26,16 @@ class JobQueue {
     }
     
     // Start processing if not already running
-    // Wait for any existing process to complete before starting a new one
-    if (!this.isProcessing) {
+    if (!this.isProcessing && !this.processPromise) {
+      console.log(`[JobQueue] Starting process loop for job ${jobId}`);
       this.processPromise = this.process();
+      // Don't await here - let it run in background
+      this.processPromise.finally(() => {
+        this.processPromise = null;
+        console.log('[JobQueue] Process promise cleared');
+      });
+    } else {
+      console.log(`[JobQueue] Process already running, job ${jobId} will wait`);
     }
   }
 
