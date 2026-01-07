@@ -200,6 +200,7 @@ export const appRouter = router({
         }
         
         // Create job record
+        console.log(`[startJob] Creating job for user ${ctx.user.id}, playlist: ${playlistName}`);
         const jobId = await createJob({
           userId: ctx.user.id,
           playlistUrl: input.playlistUrl,
@@ -208,17 +209,24 @@ export const appRouter = router({
           status: 'pending',
           playlistName,
         });
+        console.log(`[startJob] Created job ${jobId}`);
         
         // Enqueue job for sequential processing (prevents concurrent race conditions)
+        console.log(`[startJob] Importing jobQueue...`);
         const { jobQueue } = await import('./jobQueue');
+        console.log(`[startJob] Getting queue status for job ${jobId}...`);
         const queueStatus = jobQueue.getQueueStatus(jobId);
+        console.log(`[startJob] Queue status: isProcessing=${queueStatus.isProcessing}, position=${queueStatus.queuePosition}`);
         if (queueStatus.queuePosition > 1) {
           await updateJob(jobId, { statusMessage: `Waiting in queue... (position ${queueStatus.queuePosition})` });
         }
+        console.log(`[startJob] Enqueueing job ${jobId}...`);
         await jobQueue.enqueue(jobId, () => processJob(jobId, input, ctx.user.id));
+        console.log(`[startJob] Job ${jobId} enqueued successfully`);
         
         // Update initial progress
         await updateJob(jobId, { progress: 5 });
+        console.log(`[startJob] Returning jobId ${jobId}`);
         
         return { jobId };
       }),

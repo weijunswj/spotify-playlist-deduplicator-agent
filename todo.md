@@ -776,3 +776,23 @@
 - [x] Fixed: Added .finally() handler to clear promise when complete
 - [x] Added detailed logging to track queue state and job transitions
 - [x] Server restarted with fixes applied
+
+
+## Job Queue Blocked by Old Jobs
+
+- [x] Old stopped/failed jobs are resuming and blocking the queue
+- [x] When server restarts, jobs in "analyzing" or "creating_playlist" status try to resume
+- [x] These zombie jobs block new pending jobs from starting
+- [x] Need to mark incomplete jobs as failed on server startup
+- [x] Only truly new "pending" jobs should be processed
+- [x] Created startupCleanup.ts to mark incomplete jobs as failed
+- [x] Integrated startup cleanup into server initialization
+
+
+## Token Refresh Not Working - FIXED
+
+- [x] Jobs getting stuck at ~3000 tracks (1 hour mark when tokens expire)
+- [x] Token refresh callback was implemented but retry counter wasn't reset
+- [x] After successful token refresh, retries counter kept incrementing
+- [x] Fixed: Reset retries = 0 after successful token refresh
+- [x] Now token refresh properly resets retry state and continues processing

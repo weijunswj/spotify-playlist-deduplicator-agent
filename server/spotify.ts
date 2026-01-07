@@ -475,6 +475,8 @@ export async function createCleanedPlaylist(
                 }
                 spotify = await onTokenRefresh();
                 console.log(`[createCleanedPlaylist] Token refreshed successfully, retrying track ${i + 1} immediately`);
+                // Reset retry counter after successful token refresh
+                retries = 0;
                 // Retry immediately without delay
                 continue;
               } catch (refreshError) {
