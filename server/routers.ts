@@ -334,6 +334,15 @@ async function processJob(jobId: number, input: any, userId: number) {
   const { updateJob, saveTracks, getJobById } = await import('./jobsDb');
   const { analyzePlaylist, createCleanedPlaylist, getCurrentUserId, createSpotifyClient } = await import('./spotify');
   
+  // Helper to check if job was cancelled
+  const checkCancelled = async () => {
+    const job = await getJobById(jobId);
+    if (job?.status === 'failed' && job?.errorMessage?.includes('Cancelled')) {
+      console.log(`[Job ${jobId}] Detected cancellation, stopping processing`);
+      throw new Error('Job was cancelled by user');
+    }
+  };
+  
   // Log warning if job takes too long (but don't cancel it)
   const JOB_TIMEOUT = 30 * 60 * 1000; // 30 minutes
   const timeoutId = setTimeout(() => {
@@ -357,6 +366,8 @@ async function processJob(jobId: number, input: any, userId: number) {
     console.log(`[Job ${jobId}] Starting analysis...`);
     // Progress callback for analysis phase
     const onAnalysisProgress = async (progress: number) => {
+      // Check for cancellation during analysis
+      await checkCancelled();
       const analysisProgress = 10 + Math.floor((progress / 100) * 40);
       await updateJob(jobId, { progress: analysisProgress });
     };
@@ -364,6 +375,9 @@ async function processJob(jobId: number, input: any, userId: number) {
     const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable, onAnalysisProgress);
     const analysisDuration = Date.now() - analysisStartTime;
     console.log(`[Job ${jobId}] Analysis completed in ${analysisDuration}ms (${(analysisDuration/1000).toFixed(1)}s)`);
+    
+    // Check if cancelled after analysis
+    await checkCancelled();
     
     // Save playlist name immediately after analysis
     await updateJob(jobId, { playlistName: analysis.playlistName });
@@ -394,6 +408,9 @@ async function processJob(jobId: number, input: any, userId: number) {
     let cleanedPlaylist: { id: string; url: string } | null = null;
     
     if (removedCount > 0) {
+      // Check if cancelled before creating playlist
+      await checkCancelled();
+      
       // Step 2: Create cleaned playlist (50-70%)
       await updateJob(jobId, { status: 'creating_playlist', progress: 60 });
       
@@ -456,6 +473,8 @@ async function processJob(jobId: number, input: any, userId: number) {
         input.slowMode || false,
         input.delaySeconds || 3,
         async (current: number, total: number, statusMessage: string) => {
+          // Check for cancellation during playlist creation
+          await checkCancelled();
           // Update progress and status message in real-time
           console.log(`[Job ${jobId}] ${statusMessage}`);
           await updateJob(jobId, {

@@ -796,3 +796,18 @@
 - [x] After successful token refresh, retries counter kept incrementing
 - [x] Fixed: Reset retries = 0 after successful token refresh
 - [x] Now token refresh properly resets retry state and continues processing
+
+
+## Job Cancellation Blocks Queue
+
+- [x] First job works fine
+- [x] Cancelling a running job marks it as failed in DB
+- [x] But queue state (isProcessing, processingJobId) is not cleared
+- [x] Pending jobs never start after cancellation
+- [x] New jobs also get stuck in pending
+- [x] Need to implement proper queue cleanup on cancellation
+- [x] Added checkCancelled() helper function
+- [x] Added cancellation checks in analysis progress callback
+- [x] Added cancellation checks before playlist creation
+- [x] Added cancellation checks in playlist creation progress callback
+- [x] Job now exits gracefully when cancelled, allowing queue to continue
