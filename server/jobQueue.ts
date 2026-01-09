@@ -63,6 +63,7 @@ class JobQueue {
 
     try {
       while (this.queue.length > 0) {
+        console.log(`[JobQueue] Loop iteration start, queue length: ${this.queue.length}`);
         const task = this.queue.shift();
         if (!task) {
           console.log('[JobQueue] Task is null, breaking');
@@ -79,8 +80,10 @@ class JobQueue {
           console.error(`[JobQueue] Error processing job ${task.jobId}:`, error);
         } finally {
           this.processingJobId = null;
+          console.log(`[JobQueue] Finished job ${task.jobId}, checking for more jobs...`);
         }
       }
+      console.log('[JobQueue] While loop exited, queue length:', this.queue.length);
     } finally {
       this.isProcessing = false;
       console.log('[JobQueue] Process loop finished, isProcessing = false');

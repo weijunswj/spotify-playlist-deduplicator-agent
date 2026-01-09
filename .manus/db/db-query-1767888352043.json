@@ -1,0 +1,26 @@
+{
+  "query": "SELECT status, COUNT(*) as count FROM jobs GROUP BY status;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT status, COUNT(*) as count FROM jobs GROUP BY status;",
+  "rows": [
+    {
+      "status": "searching_concerts",
+      "count": "4"
+    },
+    {
+      "status": "completed",
+      "count": "64"
+    },
+    {
+      "status": "pending",
+      "count": "1"
+    },
+    {
+      "status": "failed",
+      "count": "66"
+    }
+  ],
+  "messages": [],
+  "stdout": "status\tcount\nsearching_concerts\t4\ncompleted\t64\npending\t1\nfailed\t66\n",
+  "stderr": "",
+  "execution_time_ms": 1532
+}

@@ -1,0 +1,22 @@
+{
+  "query": "SELECT id, status, playlistName, createdAt FROM jobs ORDER BY id DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, playlistName, createdAt FROM jobs ORDER BY id DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "1590002",
+      "status": "analyzing",
+      "playlistName": "WJ Playlist - preclean",
+      "createdAt": "2026-01-08 16:08:40"
+    },
+    {
+      "id": "1590001",
+      "status": "failed",
+      "playlistName": "WJ Playlist - preclean",
+      "createdAt": "2026-01-08 16:08:25"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tplaylistName\tcreatedAt\n1590002\tanalyzing\tWJ Playlist - preclean\t2026-01-08 16:08:40\n1590001\tfailed\tWJ Playlist - preclean\t2026-01-08 16:08:25\n",
+  "stderr": "",
+  "execution_time_ms": 1536
+}

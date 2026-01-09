@@ -337,8 +337,9 @@ async function processJob(jobId: number, input: any, userId: number) {
   // Helper to check if job was cancelled
   const checkCancelled = async () => {
     const job = await getJobById(jobId);
-    if (job?.status === 'failed' && job?.errorMessage?.includes('Cancelled')) {
-      console.log(`[Job ${jobId}] Detected cancellation, stopping processing`);
+    // Check if job was cancelled - status is 'failed' and error message contains 'cancel' (case insensitive)
+    if (job?.status === 'failed' && job?.errorMessage?.toLowerCase().includes('cancel')) {
+      console.log(`[Job ${jobId}] Detected cancellation (errorMessage: ${job.errorMessage}), stopping processing`);
       throw new Error('Job was cancelled by user');
     }
   };

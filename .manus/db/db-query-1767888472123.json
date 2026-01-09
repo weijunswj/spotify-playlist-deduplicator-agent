@@ -1,0 +1,16 @@
+{
+  "query": "SELECT \n  (SELECT COUNT(*) FROM jobs) as jobs_count,\n  (SELECT COUNT(*) FROM tracks) as tracks_count,\n  (SELECT COUNT(*) FROM concerts) as concerts_count,\n  (SELECT COUNT(*) FROM error_logs) as error_logs_count;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT \n  (SELECT COUNT(*) FROM jobs) as jobs_count,\n  (SELECT COUNT(*) FROM tracks) as tracks_count,\n  (SELECT COUNT(*) FROM concerts) as concerts_count,\n  (SELECT COUNT(*) FROM error_logs) as error_logs_count;",
+  "rows": [
+    {
+      "jobs_count": "0",
+      "tracks_count": "0",
+      "concerts_count": "0",
+      "error_logs_count": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "jobs_count\ttracks_count\tconcerts_count\terror_logs_count\n0\t0\t0\t0\n",
+  "stderr": "",
+  "execution_time_ms": 1627
+}

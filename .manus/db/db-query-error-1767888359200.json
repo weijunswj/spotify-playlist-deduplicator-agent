@@ -1,0 +1,8 @@
+{
+  "query": "DELETE FROM jobs WHERE status IN ('failed', 'pending');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute DELETE FROM jobs WHERE status IN ('failed', 'pending');",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`j95r9rucv95g2tsg3wzadn`.`error_logs`, CONSTRAINT `error_logs_jobId_jobs_id_fk` FOREIGN KEY (`jobId`) REFERENCES `jobs` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION)"
+  ]
+}
