@@ -329,7 +329,7 @@ export const appRouter = router({
 });
 
 // Async job processor with timeout protection
-async function processJob(jobId: number, input: any, userId: number) {
+export async function processJob(jobId: number, input: any, userId: number) {
   console.log(`[processJob] Starting job ${jobId} for user ${userId}`);
   const { updateJob, saveTracks, getJobById } = await import('./jobsDb');
   const { analyzePlaylist, createCleanedPlaylist, getCurrentUserId, createSpotifyClient } = await import('./spotify');

@@ -1,6 +1,6 @@
 /**
  * Startup cleanup - marks incomplete jobs as failed when server restarts
- * This prevents zombie jobs from blocking the queue
+ * and re-enqueues pending jobs so they resume processing
  */
 
 export async function cleanupIncompleteJobs() {
@@ -28,23 +28,52 @@ export async function cleanupIncompleteJobs() {
     
     if (incompleteJobs.length === 0) {
       console.log('[Startup] No incomplete jobs to cleanup');
-      return;
+    } else {
+      console.log(`[Startup] Found ${incompleteJobs.length} incomplete jobs, marking as failed`);
+      
+      // Mark them as failed
+      for (const job of incompleteJobs) {
+        await db
+          .update(jobs)
+          .set({
+            status: 'failed',
+            errorMessage: 'Job interrupted by server restart',
+            statusMessage: 'Job was interrupted when server restarted'
+          })
+          .where(eq(jobs.id, job.id));
+        
+        console.log(`[Startup] Marked job ${job.id} (${job.playlistName}) as failed`);
+      }
     }
     
-    console.log(`[Startup] Found ${incompleteJobs.length} incomplete jobs, marking as failed`);
+    // Find pending jobs and re-enqueue them
+    const pendingJobs = await db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.status, 'pending'));
     
-    // Mark them as failed
-    for (const job of incompleteJobs) {
-      await db
-        .update(jobs)
-        .set({
-          status: 'failed',
-          errorMessage: 'Job interrupted by server restart',
-          statusMessage: 'Job was interrupted when server restarted'
-        })
-        .where(eq(jobs.id, job.id));
+    if (pendingJobs.length > 0) {
+      console.log(`[Startup] Found ${pendingJobs.length} pending jobs, re-enqueueing...`);
       
-      console.log(`[Startup] Marked job ${job.id} (${job.playlistName}) as failed`);
+      // Import jobQueue and processJob
+      const { jobQueue } = await import('./jobQueue');
+      const { processJob } = await import('./routers');
+      
+      for (const job of pendingJobs) {
+        console.log(`[Startup] Re-enqueueing pending job ${job.id} (${job.playlistName})`);
+        
+        // Re-enqueue the job with its original parameters
+        try {
+          await jobQueue.enqueue(job.id, () => processJob(job.id, {
+            playlistUrl: job.playlistUrl,
+            removeUnavailable: job.removeUnavailable === 1
+          }, job.userId));
+        } catch (error) {
+          console.error(`[Startup] Error re-enqueueing job ${job.id}:`, error);
+        }
+      }
+    } else {
+      console.log('[Startup] No pending jobs to re-enqueue');
     }
     
     console.log('[Startup] Cleanup complete');

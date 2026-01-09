@@ -57,7 +57,15 @@
 - [ ] Pending jobs remain stuck even after first job is cancelled
 - [ ] Need to ensure queue continues processing after catching cancellation error
 - [x] Added enhanced logging to debug queue behavior
-- [ ] Testing with published site to see actual queue flow
+- [x] Testing with published site to see actual queue flow
+
+## Pending Jobs Not Resuming on Server Restart - FIXED
+
+- [x] Pending jobs (like 159005) stayed stuck after server restart
+- [x] Startup cleanup only handled 'analyzing' and 'creating_playlist' jobs
+- [x] Added logic to re-enqueue pending jobs on startup
+- [x] Exported processJob function for startup cleanup to use
+- [x] Pending jobs now automatically resume when server restarts
 
 
 ## Wrong Job Resumed After Cancellation
