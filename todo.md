@@ -34,3 +34,11 @@
 - [ ] Export cleaning report as PDF
 - [ ] Email notifications when jobs complete
 - [ ] Undo specific track removals before finalizing
+
+
+## Critical Bug - FIXED
+
+- [x] Jobs getting cancelled with "Job interrupted by server restart" when server hasn't restarted
+- [x] Startup cleanup was marking 'analyzing'/'creating_playlist' jobs as failed on every dev server reload
+- [x] Removed aggressive cleanup - now only resumes pending jobs
+- [x] Running jobs continue naturally (not interrupted by startup)
