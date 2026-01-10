@@ -49,3 +49,4 @@
 
 - [x] Queue starting all jobs simultaneously instead of sequentially (was caused by schema migration interruption)
 - [x] Delay settings being ignored - all jobs using batch mode (fixed by adding slowMode/delaySeconds to schema)
+- [x] Fix UI to show queue tooltip for "Next in queue..." message (position 1)

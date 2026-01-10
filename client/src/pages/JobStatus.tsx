@@ -118,7 +118,7 @@ export default function JobStatus() {
     }
     
     const message = data.job.statusMessage;
-    if (message.toLowerCase().includes('waiting in queue')) {
+    if (message.toLowerCase().includes('waiting in queue') || message.toLowerCase().includes('next in queue')) {
       setIsWaitingInQueue(true);
       setCountdownTime('');
       return;
