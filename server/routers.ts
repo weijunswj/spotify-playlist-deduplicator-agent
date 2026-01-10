@@ -217,8 +217,11 @@ export const appRouter = router({
         console.log(`[startJob] Getting queue status for job ${jobId}...`);
         const queueStatus = await jobQueue.getQueueStatus(jobId);
         console.log(`[startJob] Queue status: isProcessing=${queueStatus.isProcessing}, position=${queueStatus.queuePosition}`);
-        if (queueStatus.queuePosition > 1) {
-          await updateJob(jobId, { statusMessage: `Waiting in queue... (position ${queueStatus.queuePosition})` });
+        if (queueStatus.queuePosition >= 1) {
+          const message = queueStatus.queuePosition === 1 
+            ? 'Next in queue...'
+            : `Waiting in queue... (position ${queueStatus.queuePosition})`;
+          await updateJob(jobId, { statusMessage: message });
         }
         console.log(`[startJob] Starting queue processing...`);
         await jobQueue.startProcessing();

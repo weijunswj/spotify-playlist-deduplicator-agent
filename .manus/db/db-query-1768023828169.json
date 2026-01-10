@@ -1,0 +1,16 @@
+{
+  "query": "SELECT id, status, statusMessage, playlistName FROM jobs WHERE status = 'pending' ORDER BY createdAt ASC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, statusMessage, playlistName FROM jobs WHERE status = 'pending' ORDER BY createdAt ASC;",
+  "rows": [
+    {
+      "id": "1650013",
+      "status": "pending",
+      "statusMessage": "Waiting in queue... (position 2)",
+      "playlistName": "WJ Playlist - preclean"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tstatusMessage\tplaylistName\n1650013\tpending\tWaiting in queue... (position 2)\tWJ Playlist - preclean\n",
+  "stderr": "",
+  "execution_time_ms": 1504
+}

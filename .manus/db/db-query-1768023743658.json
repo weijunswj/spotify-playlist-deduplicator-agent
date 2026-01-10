@@ -1,0 +1,66 @@
+{
+  "query": "SELECT id, status, statusMessage, playlistName, createdAt FROM jobs ORDER BY createdAt ASC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, statusMessage, playlistName, createdAt FROM jobs ORDER BY createdAt ASC;",
+  "rows": [
+    {
+      "id": "1650006",
+      "status": "failed",
+      "statusMessage": "NULL",
+      "playlistName": "WJ Playlist - preclean",
+      "createdAt": "2026-01-10 05:30:05"
+    },
+    {
+      "id": "1650007",
+      "status": "completed",
+      "statusMessage": "Adding tracks in batch mode: 4983/4983...",
+      "playlistName": "WJ Playlist - preclean",
+      "createdAt": "2026-01-10 05:30:15"
+    },
+    {
+      "id": "1650008",
+      "status": "failed",
+      "statusMessage": "Waiting in queue... (position 2)",
+      "playlistName": "WJ Playlist - preclean",
+      "createdAt": "2026-01-10 05:30:24"
+    },
+    {
+      "id": "1650009",
+      "status": "failed",
+      "statusMessage": "Waiting in queue... (position 2)",
+      "playlistName": "WJ Playlist - preclean",
+      "createdAt": "2026-01-10 05:34:22"
+    },
+    {
+      "id": "1650010",
+      "status": "analyzing",
+      "statusMessage": "Next in queue...",
+      "playlistName": "WJ Playlist - preclean",
+      "createdAt": "2026-01-10 05:40:07"
+    },
+    {
+      "id": "1650011",
+      "status": "pending",
+      "statusMessage": "NULL",
+      "playlistName": "WJ Playlist - preclean",
+      "createdAt": "2026-01-10 05:40:16"
+    },
+    {
+      "id": "1650012",
+      "status": "pending",
+      "statusMessage": "Waiting in queue... (position 2)",
+      "playlistName": "WJ Playlist - preclean",
+      "createdAt": "2026-01-10 05:40:28"
+    },
+    {
+      "id": "1650013",
+      "status": "pending",
+      "statusMessage": "Waiting in queue... (position 3)",
+      "playlistName": "WJ Playlist - preclean",
+      "createdAt": "2026-01-10 05:41:27"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tstatusMessage\tplaylistName\tcreatedAt\n1650006\tfailed\tNULL\tWJ Playlist - preclean\t2026-01-10 05:30:05\n1650007\tcompleted\tAdding tracks in batch mode: 4983/4983...\tWJ Playlist - preclean\t2026-01-10 05:30:15\n1650008\tfailed\tWaiting in queue... (position 2)\tWJ Playlist - preclean\t2026-01-10 05:30:24\n1650009\tfailed\tWaiting in queue... (position 2)\tWJ Playlist - preclean\t2026-01-10 05:34:22\n1650010\tanalyzing\tNext in queue...\tWJ Playlist - preclean\t2026-01-10 05:40:07\n1650011\tpending\tNULL\tWJ Playlist - preclean\t2026-01-10 05:40:16\n1650012\tpending\tWaiting in queue... (position 2)\tWJ Playlist - preclean\t2026-01-10 05:40:28\n1650013\tpending\tWaiting in queue... (position 3)\tWJ Playlist - preclean\t2026-01-10 05:41:27\n",
+  "stderr": "",
+  "execution_time_ms": 1508
+}

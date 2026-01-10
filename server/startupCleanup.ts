@@ -26,6 +26,29 @@ export async function cleanupIncompleteJobs() {
     if (pendingJobs.length > 0) {
       console.log(`[Startup] Found ${pendingJobs.length} pending jobs, starting queue processing...`);
       
+      // Initialize queue positions for all pending jobs
+      const { asc } = await import('drizzle-orm');
+      const sortedPendingJobs = await db
+        .select()
+        .from(jobs)
+        .where(eq(jobs.status, 'pending'))
+        .orderBy(asc(jobs.createdAt));
+      
+      for (let i = 0; i < sortedPendingJobs.length; i++) {
+        const job = sortedPendingJobs[i];
+        const position = i + 1;
+        const message = position === 1 
+          ? 'Next in queue...'
+          : `Waiting in queue... (position ${position})`;
+        
+        await db
+          .update(jobs)
+          .set({ statusMessage: message })
+          .where(eq(jobs.id, job.id));
+      }
+      
+      console.log(`[Startup] Initialized queue positions for ${sortedPendingJobs.length} pending jobs`);
+      
       // Import jobQueue and start processing
       const { jobQueue } = await import('./jobQueue');
       

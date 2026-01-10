@@ -19,6 +19,7 @@
 ## Known Issues
 
 ### Queue System
+- [x] Debug why updateQueuePositions is not updating statusMessage in database
 - [x] Fix queue status display - update statusMessage for all pending jobs when queue position changes
 - [ ] Jobs sometimes take a few seconds to transition from pending to analyzing
 - [ ] Need to verify cancelled jobs don't resume after server restart
