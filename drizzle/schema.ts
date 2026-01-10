@@ -42,6 +42,8 @@ export const jobs = mysqlTable("jobs", {
   keepLive: int("keepLive").default(0).notNull(),
   keepFeatured: int("keepFeatured").default(0).notNull(),
   keepRemix: int("keepRemix").default(0).notNull(),
+  slowMode: int("slowMode").default(0).notNull(), // 0 = batch mode, 1 = slow mode
+  delaySeconds: int("delaySeconds").default(1).notNull(), // Delay between tracks in slow mode
   
   // Progress tracking
   currentTrackCount: int("currentTrackCount").default(0),

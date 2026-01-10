@@ -1,0 +1,42 @@
+{
+  "query": "SELECT id, status, playlistName, slowMode, delaySeconds, createdAt FROM jobs WHERE status IN ('pending', 'analyzing', 'creating_playlist') ORDER BY createdAt ASC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, playlistName, slowMode, delaySeconds, createdAt FROM jobs WHERE status IN ('pending', 'analyzing', 'creating_playlist') ORDER BY createdAt ASC;",
+  "rows": [
+    {
+      "id": "1650014",
+      "status": "analyzing",
+      "playlistName": "WJ Playlist - preclean",
+      "slowMode": "0",
+      "delaySeconds": "1",
+      "createdAt": "2026-01-10 05:46:59"
+    },
+    {
+      "id": "1650015",
+      "status": "analyzing",
+      "playlistName": "WJ Playlist - preclean",
+      "slowMode": "0",
+      "delaySeconds": "1",
+      "createdAt": "2026-01-10 05:47:05"
+    },
+    {
+      "id": "1650016",
+      "status": "creating_playlist",
+      "playlistName": "WJ Playlist - preclean",
+      "slowMode": "0",
+      "delaySeconds": "1",
+      "createdAt": "2026-01-10 05:47:19"
+    },
+    {
+      "id": "1650017",
+      "status": "analyzing",
+      "playlistName": "WJ Playlist - preclean",
+      "slowMode": "0",
+      "delaySeconds": "1",
+      "createdAt": "2026-01-10 05:47:26"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tplaylistName\tslowMode\tdelaySeconds\tcreatedAt\n1650014\tanalyzing\tWJ Playlist - preclean\t0\t1\t2026-01-10 05:46:59\n1650015\tanalyzing\tWJ Playlist - preclean\t0\t1\t2026-01-10 05:47:05\n1650016\tcreating_playlist\tWJ Playlist - preclean\t0\t1\t2026-01-10 05:47:19\n1650017\tanalyzing\tWJ Playlist - preclean\t0\t1\t2026-01-10 05:47:26\n",
+  "stderr": "",
+  "execution_time_ms": 1539
+}

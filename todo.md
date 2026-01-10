@@ -44,3 +44,8 @@
 - [x] Startup cleanup was marking 'analyzing'/'creating_playlist' jobs as failed on every dev server reload
 - [x] Removed aggressive cleanup - now only resumes pending jobs
 - [x] Running jobs continue naturally (not interrupted by startup)
+
+## Critical Bugs
+
+- [x] Queue starting all jobs simultaneously instead of sequentially (was caused by schema migration interruption)
+- [x] Delay settings being ignored - all jobs using batch mode (fixed by adding slowMode/delaySeconds to schema)

@@ -65,7 +65,9 @@ class JobQueue {
           // Process the job
           await processJob(nextJob.id, {
             playlistUrl: nextJob.playlistUrl,
-            removeUnavailable: nextJob.removeUnavailable === 1
+            removeUnavailable: nextJob.removeUnavailable === 1,
+            slowMode: nextJob.slowMode === 1,
+            delaySeconds: nextJob.delaySeconds || 1
           }, nextJob.userId);
           
           console.log(`[JobQueue] Completed job ${nextJob.id}`);

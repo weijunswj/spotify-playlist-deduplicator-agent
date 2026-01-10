@@ -206,6 +206,8 @@ export const appRouter = router({
           playlistUrl: input.playlistUrl,
           countryCode: '',
           removeUnavailable: input.removeUnavailable ? 1 : 0,
+          slowMode: input.slowMode ? 1 : 0,
+          delaySeconds: input.delaySeconds,
           status: 'pending',
           playlistName,
         });
