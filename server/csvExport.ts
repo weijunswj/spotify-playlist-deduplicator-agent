@@ -12,22 +12,12 @@ export interface TrackData {
   reason: string;
 }
 
-export interface ConcertData {
-  artist: string;
-  date: Date;
-  venue: string;
-  city: string;
-  ticketLink: string | null;
-  source: string;
-}
-
 export interface SummaryData {
   playlistName: string;
   originalCount: number;
   finalCount: number;
   duplicatesRemoved: number;
   unavailableRemoved: number;
-  concertsFound: number;
   cleanedPlaylistUrl: string | null;
 }
 
@@ -60,7 +50,6 @@ export function generateSummaryCSV(summary: SummaryData): string {
     ['Final Track Count', summary.finalCount],
     ['Duplicates Removed', summary.duplicatesRemoved],
     ['Unavailable Tracks Removed', summary.unavailableRemoved],
-    ['Concerts Found', summary.concertsFound],
     ['Cleaned Playlist URL', escapeCSV(summary.cleanedPlaylistUrl || 'N/A')],
   ];
   
@@ -87,47 +76,4 @@ export function generateTracksCSV(tracks: TrackData[]): string {
   return '\uFEFF' + [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
 }
 
-/**
- * Generate Concerts CSV with UTF-8 BOM
- */
-export function generateConcertsCSV(concerts: ConcertData[]): string {
-  const headers = ['Artist', 'Date', 'Venue', 'City', 'Ticket Link', 'Source'];
-  
-  const rows = concerts.map(concert => [
-    escapeCSV(concert.artist),
-    concert.date.toISOString().split('T')[0], // Date only
-    escapeCSV(concert.venue),
-    escapeCSV(concert.city),
-    escapeCSV(concert.ticketLink || 'N/A'),
-    escapeCSV(concert.source)
-  ]);
-  
-  // Add UTF-8 BOM for proper encoding in Excel
-  return '\uFEFF' + [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
-}
 
-/**
- * Generate all CSVs as a ZIP file (returns base64)
- */
-export async function generateCSVZip(
-  summary: SummaryData,
-  tracks: TrackData[],
-  concerts: ConcertData[]
-): Promise<{ filename: string; data: string }> {
-  // For now, return individual CSVs
-  // In production, you'd use a ZIP library like 'archiver' or 'jszip'
-  
-  const summaryCSV = generateSummaryCSV(summary);
-  const tracksCSV = generateTracksCSV(tracks);
-  const concertsCSV = generateConcertsCSV(concerts);
-  
-  // Return as JSON for now (frontend will download separately)
-  return {
-    filename: `${summary.playlistName.replace(/[^a-z0-9]/gi, '_')}_export.zip`,
-    data: JSON.stringify({
-      summary: summaryCSV,
-      tracks: tracksCSV,
-      concerts: concertsCSV
-    })
-  };
-}

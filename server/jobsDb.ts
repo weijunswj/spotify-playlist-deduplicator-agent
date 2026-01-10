@@ -4,7 +4,7 @@
 
 import { eq, desc, and, inArray, lt } from "drizzle-orm";
 import { getDb } from "./db";
-import { jobs, tracks, concerts, InsertJob, InsertTrack, InsertConcert } from "../drizzle/schema";
+import { jobs, tracks, InsertJob, InsertTrack } from "../drizzle/schema";
 
 /**
  * Create a new job
@@ -134,28 +134,6 @@ export async function getJobTracks(jobId: number) {
   if (!db) return [];
   
   return await db.select().from(tracks).where(eq(tracks.jobId, jobId)).orderBy(desc(tracks.addedAt));
-}
-
-/**
- * Save concerts for a job
- */
-export async function saveConcerts(jobId: number, concertData: InsertConcert[]) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  
-  if (concertData.length === 0) return;
-  
-  await db.insert(concerts).values(concertData);
-}
-
-/**
- * Get concerts for a job
- */
-export async function getJobConcerts(jobId: number) {
-  const db = await getDb();
-  if (!db) return [];
-  
-  return await db.select().from(concerts).where(eq(concerts.jobId, jobId));
 }
 
 

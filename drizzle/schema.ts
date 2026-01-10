@@ -33,15 +33,9 @@ export const jobs = mysqlTable("jobs", {
   userId: int("userId").notNull().references(() => users.id),
   playlistUrl: text("playlistUrl").notNull(),
   playlistName: text("playlistName"),
-  status: mysqlEnum("status", ["pending", "analyzing", "searching_concerts", "creating_playlist", "completed", "failed"]).default("pending").notNull(),
+  status: mysqlEnum("status", ["pending", "analyzing", "creating_playlist", "completed", "failed"]).default("pending").notNull(),
   progress: int("progress").default(0), // 0-100 percentage
   removeUnavailable: int("removeUnavailable").default(0).notNull(),
-  countryCode: varchar("countryCode", { length: 2 }).notNull(),
-  useTicketmaster: int("useTicketmaster").default(0).notNull(),
-  exportToSheets: int("exportToSheets").default(1).notNull(),
-  keepLive: int("keepLive").default(0).notNull(),
-  keepFeatured: int("keepFeatured").default(0).notNull(),
-  keepRemix: int("keepRemix").default(0).notNull(),
   slowMode: int("slowMode").default(0).notNull(), // 0 = batch mode, 1 = slow mode
   delaySeconds: int("delaySeconds").default(1).notNull(), // Delay between tracks in slow mode
   
@@ -55,7 +49,6 @@ export const jobs = mysqlTable("jobs", {
   finalCount: int("finalCount"),
   duplicatesRemoved: int("duplicatesRemoved"),
   unavailableCount: int("unavailableCount"),
-  concertsFound: int("concertsFound"),
   cleanedPlaylistUrl: text("cleanedPlaylistUrl"),
   cleanedPlaylistId: text("cleanedPlaylistId"),
   
@@ -88,23 +81,6 @@ export const tracks = mysqlTable("tracks", {
 
 export type Track = typeof tracks.$inferSelect;
 export type InsertTrack = typeof tracks.$inferInsert;
-
-/**
- * Concerts table - stores concert search results
- */
-export const concerts = mysqlTable("concerts", {
-  id: int("id").autoincrement().primaryKey(),
-  jobId: int("jobId").notNull().references(() => jobs.id),
-  artist: text("artist").notNull(),
-  date: varchar("date", { length: 32 }).notNull(),
-  venue: text("venue").notNull(),
-  city: text("city").notNull(),
-  ticketLink: text("ticketLink"),
-  source: varchar("source", { length: 32 }).notNull(),
-});
-
-export type Concert = typeof concerts.$inferSelect;
-export type InsertConcert = typeof concerts.$inferInsert;
 
 /**
  * Spotify tokens table - stores Spotify access tokens

@@ -44,6 +44,25 @@ class JobQueue {
 
     try {
       while (true) {
+        // Check if there are any active jobs (analyzing, creating_playlist)
+        const { getDb } = await import('./db');
+        const { jobs } = await import('../drizzle/schema');
+        const { inArray } = await import('drizzle-orm');
+        
+        const db = await getDb();
+        if (db) {
+          const activeJobs = await db
+            .select()
+            .from(jobs)
+            .where(inArray(jobs.status, ['analyzing', 'creating_playlist']))
+            .limit(1);
+          
+          if (activeJobs.length > 0) {
+            console.log(`[JobQueue] Active job ${activeJobs[0].id} still running (status: ${activeJobs[0].status}), waiting...`);
+            break; // Exit loop, will be restarted when job completes
+          }
+        }
+        
         // Get next pending job from database (ordered by createdAt ASC)
         const nextJob = await this.getNextPendingJob();
         
@@ -121,7 +140,7 @@ class JobQueue {
 
     const { getDb } = await import('./db');
     const { jobs } = await import('../drizzle/schema');
-    const { eq, and, lt } = await import('drizzle-orm');
+    const { eq, and, lt, or, inArray } = await import('drizzle-orm');
 
     const db = await getDb();
     if (!db) {
@@ -138,6 +157,16 @@ class JobQueue {
     if (job.length === 0 || job[0].status !== 'pending') {
       return { isProcessing: false, queuePosition: -1 };
     }
+    
+    // Check if there are any active jobs (analyzing, creating_playlist)
+    const activeJobs = await db
+      .select()
+      .from(jobs)
+      .where(inArray(jobs.status, ['analyzing', 'creating_playlist']))
+      .limit(1);
+    
+    // If there's an active job, this job is waiting
+    const hasActiveJob = activeJobs.length > 0;
 
     // Count how many pending jobs are ahead of this one (by createdAt)
     const jobCreatedAt = job[0].createdAt;
@@ -151,7 +180,9 @@ class JobQueue {
         )
       );
 
-    return { isProcessing: false, queuePosition: jobsAhead.length + 1 };
+    // If there's an active job, add 1 to position (active job is ahead)
+    const position = jobsAhead.length + 1 + (hasActiveJob ? 1 : 0);
+    return { isProcessing: false, queuePosition: position };
   }
 
   /**

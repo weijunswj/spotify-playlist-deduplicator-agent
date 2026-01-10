@@ -117,8 +117,8 @@ export const appRouter = router({
     exportCSV: protectedProcedure
       .input(z.object({ jobId: z.number() }))
       .query(async ({ ctx, input }) => {
-        const { getJobById, getJobTracks, getJobConcerts } = await import('./jobsDb');
-        const { generateSummaryCSV, generateTracksCSV, generateConcertsCSV } = await import('./csvExport');
+        const { getJobById, getJobTracks } = await import('./jobsDb');
+        const { generateSummaryCSV, generateTracksCSV } = await import('./csvExport');
         
         const job = await getJobById(input.jobId);
         if (!job || job.userId !== ctx.user.id) {
@@ -126,7 +126,6 @@ export const appRouter = router({
         }
         
         const tracks = await getJobTracks(input.jobId);
-        const concerts = await getJobConcerts(input.jobId);
         
         // Generate CSVs
         const summaryCSV = generateSummaryCSV({
@@ -135,7 +134,6 @@ export const appRouter = router({
           finalCount: job.finalCount || 0,
           duplicatesRemoved: job.duplicatesRemoved || 0,
           unavailableRemoved: (job.originalCount || 0) - (job.finalCount || 0) - (job.duplicatesRemoved || 0),
-          concertsFound: job.concertsFound || 0,
           cleanedPlaylistUrl: job.cleanedPlaylistUrl
         });
         
@@ -148,19 +146,9 @@ export const appRouter = router({
           reason: t.removalDetails || t.reason || 'kept'
         })));
         
-        const concertsCSV = generateConcertsCSV(concerts.map(c => ({
-          artist: c.artist,
-          date: new Date(c.date),
-          venue: c.venue || '',
-          city: c.city || '',
-          ticketLink: c.ticketLink,
-          source: c.source
-        })));
-        
         return {
           summary: summaryCSV,
           tracks: tracksCSV,
-          concerts: concertsCSV,
           playlistName: job.playlistName || 'Playlist'
         };
       }),
@@ -200,11 +188,10 @@ export const appRouter = router({
         }
         
         // Create job record
-        console.log(`[startJob] Creating job for user ${ctx.user.id}, playlist: ${playlistName}`);
+        console.log(`[startJob] Creating job for user ${ctx.user.id}, playlist: ${input.playlistUrl}`);
         const jobId = await createJob({
           userId: ctx.user.id,
           playlistUrl: input.playlistUrl,
-          countryCode: '',
           removeUnavailable: input.removeUnavailable ? 1 : 0,
           slowMode: input.slowMode ? 1 : 0,
           delaySeconds: input.delaySeconds,
@@ -240,7 +227,7 @@ export const appRouter = router({
     getJob: protectedProcedure
       .input(z.object({ jobId: z.number() }))
       .query(async ({ ctx, input }) => {
-        const { getJobById, getJobTracks, getJobConcerts } = await import('./jobsDb');
+        const { getJobById, getJobTracks } = await import('./jobsDb');
         
         const job = await getJobById(input.jobId);
         if (!job || job.userId !== ctx.user.id) {
@@ -248,9 +235,8 @@ export const appRouter = router({
         }
         
         const tracks = await getJobTracks(input.jobId);
-        const concerts = await getJobConcerts(input.jobId);
         
-        return { job, tracks, concerts };
+        return { job, tracks };
       }),
     
     // Get user's job history
@@ -518,7 +504,6 @@ export async function processJob(jobId: number, input: any, userId: number) {
       finalCount: analysis.finalCount,
       duplicatesRemoved: analysis.duplicatesRemoved,
       unavailableCount: analysis.unavailableCount,
-      concertsFound: 0,
       cleanedPlaylistUrl: cleanedPlaylist?.url || null,
       cleanedPlaylistId: cleanedPlaylist?.id || null,
       progress: 100,

@@ -50,3 +50,5 @@
 - [x] Queue starting all jobs simultaneously instead of sequentially (was caused by schema migration interruption)
 - [x] Delay settings being ignored - all jobs using batch mode (fixed by adding slowMode/delaySeconds to schema)
 - [x] Fix UI to show queue tooltip for "Next in queue..." message (position 1)
+- [x] Fix queue not waiting for creating_playlist status (next job starts too early)
+- [x] Clean up unused database columns and tables (concert features removed)
