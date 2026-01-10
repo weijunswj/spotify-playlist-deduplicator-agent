@@ -438,13 +438,15 @@ export async function createCleanedPlaylist(
           if (i < validTrackIds.length - 1 && delaySeconds > 0) {
             // Show simple waiting message during delay
             if (onProgress) {
-              const statusMsg = `Waiting for rate limit... (${i + 1}/${validTrackIds.length} added)`;
+              const statusMsg = `Waiting for rate limit...`;
               await onProgress(i + 1, validTrackIds.length, statusMsg);
             }
             await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
-          } else if (onProgress) {
-            // Report progress immediately if no delay
-            const statusMsg = `Adding track ${i + 1}/${validTrackIds.length}...`;
+          }
+          
+          // Report progress after adding track
+          if (onProgress) {
+            const statusMsg = `Adding track ${i + 2}/${validTrackIds.length}...`;
             await onProgress(i + 1, validTrackIds.length, statusMsg);
           }
         } catch (error: any) {

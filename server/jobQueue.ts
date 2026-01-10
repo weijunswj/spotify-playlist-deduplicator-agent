@@ -1,93 +1,152 @@
 /**
- * Job Queue - Ensures jobs are processed one at a time to prevent race conditions
- * and rate limit conflicts
+ * Database-backed Job Queue
+ * Uses database status and createdAt as source of truth
+ * Ensures jobs are processed in order: pending jobs by createdAt ASC
  */
 
-type JobTask = {
-  jobId: number;
-  fn: () => Promise<void>;
-};
-
 class JobQueue {
-  private queue: JobTask[] = [];
   private isProcessing = false;
   private processingJobId: number | null = null;
   private processPromise: Promise<void> | null = null;
 
-  async enqueue(jobId: number, fn: () => Promise<void>) {
-    this.queue.push({ jobId, fn });
-    const queueSize = this.queue.length;
-    console.log(`[JobQueue] Enqueued job ${jobId}, queue size: ${queueSize}`);
-    console.log(`[JobQueue] isProcessing: ${this.isProcessing}, processingJobId: ${this.processingJobId}`);
+  /**
+   * Start processing jobs from the database
+   * Called when a new job is created or when queue needs to resume
+   */
+  async startProcessing() {
+    console.log('[JobQueue] startProcessing called');
     
-    // If job is not first in queue, it will wait
-    if (queueSize > 1) {
-      console.log(`[JobQueue] Job ${jobId} is waiting in queue (position ${queueSize})`);
+    // If already processing, skip
+    if (this.isProcessing || this.processPromise) {
+      console.log('[JobQueue] Already processing, skipping');
+      return;
     }
-    
-    // Start processing if not already running
-    if (!this.isProcessing && !this.processPromise) {
-      console.log(`[JobQueue] Starting process loop for job ${jobId}`);
-      this.processPromise = this.process();
-      // Don't await here - let it run in background
-      this.processPromise.finally(() => {
-        this.processPromise = null;
-        console.log('[JobQueue] Process promise cleared');
-      });
-    } else {
-      console.log(`[JobQueue] Process already running, job ${jobId} will wait`);
-    }
+
+    console.log('[JobQueue] Starting new process loop');
+    this.processPromise = this.processLoop();
+    this.processPromise.finally(() => {
+      this.processPromise = null;
+      console.log('[JobQueue] Process promise cleared');
+    });
   }
 
   /**
-   * Get the current queue status for a job
+   * Main processing loop - pulls jobs from database
    */
-  getQueueStatus(jobId: number): { isProcessing: boolean; queuePosition: number } {
-    if (this.processingJobId === jobId) {
-      return { isProcessing: true, queuePosition: 0 };
-    }
-    
-    const position = this.queue.findIndex(task => task.jobId === jobId);
-    return { isProcessing: false, queuePosition: position >= 0 ? position + 1 : -1 };
-  }
-
-  private async process() {
-    // Prevent concurrent processing
+  private async processLoop() {
     if (this.isProcessing) {
       console.log('[JobQueue] Process already running, skipping');
       return;
     }
 
     this.isProcessing = true;
-    console.log('[JobQueue] Starting process loop');
+    console.log('[JobQueue] Process loop started');
 
     try {
-      while (this.queue.length > 0) {
-        console.log(`[JobQueue] Loop iteration start, queue length: ${this.queue.length}`);
-        const task = this.queue.shift();
-        if (!task) {
-          console.log('[JobQueue] Task is null, breaking');
+      while (true) {
+        // Get next pending job from database (ordered by createdAt ASC)
+        const nextJob = await this.getNextPendingJob();
+        
+        if (!nextJob) {
+          console.log('[JobQueue] No more pending jobs, exiting loop');
           break;
         }
 
-        this.processingJobId = task.jobId;
-        console.log(`[JobQueue] Processing job ${task.jobId}, remaining in queue: ${this.queue.length}`);
-        
+        this.processingJobId = nextJob.id;
+        console.log(`[JobQueue] Processing job ${nextJob.id} (${nextJob.playlistName})`);
+
         try {
-          await task.fn();
-          console.log(`[JobQueue] Completed job ${task.jobId}`);
+          // Import processJob dynamically to avoid circular dependency
+          const { processJob } = await import('./routers');
+          
+          // Process the job
+          await processJob(nextJob.id, {
+            playlistUrl: nextJob.playlistUrl,
+            removeUnavailable: nextJob.removeUnavailable === 1
+          }, nextJob.userId);
+          
+          console.log(`[JobQueue] Completed job ${nextJob.id}`);
         } catch (error) {
-          console.error(`[JobQueue] Error processing job ${task.jobId}:`, error);
+          const errorMsg = error instanceof Error ? error.message : String(error);
+          console.error(`[JobQueue] Error processing job ${nextJob.id}: ${errorMsg}`);
         } finally {
           this.processingJobId = null;
-          console.log(`[JobQueue] Finished job ${task.jobId}, checking for more jobs...`);
         }
       }
-      console.log('[JobQueue] While loop exited, queue length:', this.queue.length);
+    } catch (outerError) {
+      console.error('[JobQueue] OUTER ERROR in process loop:', outerError);
     } finally {
       this.isProcessing = false;
-      console.log('[JobQueue] Process loop finished, isProcessing = false');
+      console.log('[JobQueue] Process loop finished');
     }
+  }
+
+  /**
+   * Get the next pending job from database (ordered by createdAt)
+   */
+  private async getNextPendingJob() {
+    const { getDb } = await import('./db');
+    const { jobs } = await import('../drizzle/schema');
+    const { eq, asc } = await import('drizzle-orm');
+
+    const db = await getDb();
+    if (!db) {
+      console.warn('[JobQueue] Database not available');
+      return null;
+    }
+
+    // Get oldest pending job
+    const pendingJobs = await db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.status, 'pending'))
+      .orderBy(asc(jobs.createdAt))
+      .limit(1);
+
+    return pendingJobs.length > 0 ? pendingJobs[0] : null;
+  }
+
+  /**
+   * Get queue status for a specific job
+   */
+  async getQueueStatus(jobId: number): Promise<{ isProcessing: boolean; queuePosition: number }> {
+    if (this.processingJobId === jobId) {
+      return { isProcessing: true, queuePosition: 0 };
+    }
+
+    const { getDb } = await import('./db');
+    const { jobs } = await import('../drizzle/schema');
+    const { eq, and, lt } = await import('drizzle-orm');
+
+    const db = await getDb();
+    if (!db) {
+      return { isProcessing: false, queuePosition: -1 };
+    }
+
+    // Check if job is pending
+    const job = await db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.id, jobId))
+      .limit(1);
+
+    if (job.length === 0 || job[0].status !== 'pending') {
+      return { isProcessing: false, queuePosition: -1 };
+    }
+
+    // Count how many pending jobs are ahead of this one (by createdAt)
+    const jobCreatedAt = job[0].createdAt;
+    const jobsAhead = await db
+      .select()
+      .from(jobs)
+      .where(
+        and(
+          eq(jobs.status, 'pending'),
+          lt(jobs.createdAt, jobCreatedAt)
+        )
+      );
+
+    return { isProcessing: false, queuePosition: jobsAhead.length + 1 };
   }
 }
 

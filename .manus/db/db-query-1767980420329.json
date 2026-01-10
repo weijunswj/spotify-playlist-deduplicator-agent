@@ -1,0 +1,28 @@
+{
+  "query": "SELECT id, status, playlistName, errorMessage FROM jobs WHERE id >= 1620002 ORDER BY id DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, playlistName, errorMessage FROM jobs WHERE id >= 1620002 ORDER BY id DESC;",
+  "rows": [
+    {
+      "id": "1620004",
+      "status": "pending",
+      "playlistName": "WJ Playlist - preclean",
+      "errorMessage": "NULL"
+    },
+    {
+      "id": "1620003",
+      "status": "analyzing",
+      "playlistName": "WJ Playlist - preclean",
+      "errorMessage": "Cancelled by user"
+    },
+    {
+      "id": "1620002",
+      "status": "failed",
+      "playlistName": "WJ Playlist - preclean",
+      "errorMessage": "Job was cancelled by user"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tplaylistName\terrorMessage\n1620004\tpending\tWJ Playlist - preclean\tNULL\n1620003\tanalyzing\tWJ Playlist - preclean\tCancelled by user\n1620002\tfailed\tWJ Playlist - preclean\tJob was cancelled by user\n",
+  "stderr": "",
+  "execution_time_ms": 1519
+}

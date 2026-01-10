@@ -53,27 +53,19 @@ export async function cleanupIncompleteJobs() {
       .where(eq(jobs.status, 'pending'));
     
     if (pendingJobs.length > 0) {
-      console.log(`[Startup] Found ${pendingJobs.length} pending jobs, re-enqueueing...`);
+      console.log(`[Startup] Found ${pendingJobs.length} pending jobs, starting queue processing...`);
       
-      // Import jobQueue and processJob
+      // Import jobQueue and start processing
       const { jobQueue } = await import('./jobQueue');
-      const { processJob } = await import('./routers');
       
-      for (const job of pendingJobs) {
-        console.log(`[Startup] Re-enqueueing pending job ${job.id} (${job.playlistName})`);
-        
-        // Re-enqueue the job with its original parameters
-        try {
-          await jobQueue.enqueue(job.id, () => processJob(job.id, {
-            playlistUrl: job.playlistUrl,
-            removeUnavailable: job.removeUnavailable === 1
-          }, job.userId));
-        } catch (error) {
-          console.error(`[Startup] Error re-enqueueing job ${job.id}:`, error);
-        }
+      try {
+        await jobQueue.startProcessing();
+        console.log('[Startup] Queue processing started for pending jobs');
+      } catch (error) {
+        console.error('[Startup] Error starting queue processing:', error);
       }
     } else {
-      console.log('[Startup] No pending jobs to re-enqueue');
+      console.log('[Startup] No pending jobs to process');
     }
     
     console.log('[Startup] Cleanup complete');
