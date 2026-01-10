@@ -1,0 +1,28 @@
+{
+  "query": "SELECT id, status, statusMessage, createdAt FROM jobs ORDER BY createdAt ASC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, statusMessage, createdAt FROM jobs ORDER BY createdAt ASC;",
+  "rows": [
+    {
+      "id": "1650006",
+      "status": "analyzing",
+      "statusMessage": "NULL",
+      "createdAt": "2026-01-10 05:30:05"
+    },
+    {
+      "id": "1650007",
+      "status": "pending",
+      "statusMessage": "NULL",
+      "createdAt": "2026-01-10 05:30:15"
+    },
+    {
+      "id": "1650008",
+      "status": "pending",
+      "statusMessage": "Waiting in queue... (position 2)",
+      "createdAt": "2026-01-10 05:30:24"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tstatusMessage\tcreatedAt\n1650006\tanalyzing\tNULL\t2026-01-10 05:30:05\n1650007\tpending\tNULL\t2026-01-10 05:30:15\n1650008\tpending\tWaiting in queue... (position 2)\t2026-01-10 05:30:24\n",
+  "stderr": "",
+  "execution_time_ms": 1495
+}

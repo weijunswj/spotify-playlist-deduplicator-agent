@@ -1,0 +1,19 @@
+{
+  "query": "SELECT COUNT(*) as count FROM tracks; SELECT COUNT(*) as count FROM jobs;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT COUNT(*) as count FROM tracks; SELECT COUNT(*) as count FROM jobs;",
+  "rows": [
+    {
+      "count": "800"
+    },
+    {
+      "count": "count"
+    },
+    {
+      "count": "15"
+    }
+  ],
+  "messages": [],
+  "stdout": "count\n800\ncount\n15\n",
+  "stderr": "",
+  "execution_time_ms": 1742
+}

@@ -54,6 +54,9 @@ class JobQueue {
 
         this.processingJobId = nextJob.id;
         console.log(`[JobQueue] Processing job ${nextJob.id} (${nextJob.playlistName})`);
+        
+        // Update queue positions for all remaining pending jobs
+        await this.updateQueuePositions();
 
         try {
           // Import processJob dynamically to avoid circular dependency
@@ -147,6 +150,44 @@ class JobQueue {
       );
 
     return { isProcessing: false, queuePosition: jobsAhead.length + 1 };
+  }
+
+  /**
+   * Update statusMessage for all pending jobs to show their current queue position
+   */
+  private async updateQueuePositions() {
+    const { getDb } = await import('./db');
+    const { jobs } = await import('../drizzle/schema');
+    const { eq, asc } = await import('drizzle-orm');
+
+    const db = await getDb();
+    if (!db) {
+      console.warn('[JobQueue] Database not available for updating queue positions');
+      return;
+    }
+
+    // Get all pending jobs ordered by createdAt
+    const pendingJobs = await db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.status, 'pending'))
+      .orderBy(asc(jobs.createdAt));
+
+    // Update each job's statusMessage with its current position
+    for (let i = 0; i < pendingJobs.length; i++) {
+      const job = pendingJobs[i];
+      const position = i + 1;
+      const message = position === 1 
+        ? 'Next in queue...'
+        : `Waiting in queue... (position ${position})`;
+      
+      await db
+        .update(jobs)
+        .set({ statusMessage: message })
+        .where(eq(jobs.id, job.id));
+    }
+
+    console.log(`[JobQueue] Updated queue positions for ${pendingJobs.length} pending jobs`);
   }
 }
 
