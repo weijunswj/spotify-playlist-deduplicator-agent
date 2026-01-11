@@ -111,7 +111,7 @@ export default function JobStatus() {
   }, [data?.job?.createdAt]);
   
   useEffect(() => {
-    if (!data?.job?.statusMessage) {
+    if (!data?.job?.statusMessage || data?.job?.status !== 'pending') {
       setCountdownTime('');
       setIsWaitingInQueue(false);
       return;
@@ -126,7 +126,7 @@ export default function JobStatus() {
     setIsWaitingInQueue(false);
     setLiveCountdown(null);
     setCountdownEndTime(null);
-  }, [data?.job?.statusMessage]);
+  }, [data?.job?.statusMessage, data?.job?.status]);
   
   useEffect(() => {
     if (!data?.job?.statusMessage || isWaitingInQueue) {

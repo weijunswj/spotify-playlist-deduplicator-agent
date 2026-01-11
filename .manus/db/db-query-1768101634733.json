@@ -1,0 +1,37 @@
+{
+  "query": "SELECT id, status, progress, statusMessage, originalCount, finalCount, createdAt FROM jobs ORDER BY id DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, progress, statusMessage, originalCount, finalCount, createdAt FROM jobs ORDER BY id DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "1650031",
+      "status": "pending",
+      "progress": "5",
+      "statusMessage": "Waiting in queue... (position 2)",
+      "originalCount": "NULL",
+      "finalCount": "NULL",
+      "createdAt": "2026-01-10 06:16:24"
+    },
+    {
+      "id": "1650030",
+      "status": "pending",
+      "progress": "5",
+      "statusMessage": "Next in queue...",
+      "originalCount": "NULL",
+      "finalCount": "NULL",
+      "createdAt": "2026-01-10 06:16:19"
+    },
+    {
+      "id": "1650029",
+      "status": "creating_playlist",
+      "progress": "60",
+      "statusMessage": "Waiting for rate limit...",
+      "originalCount": "NULL",
+      "finalCount": "NULL",
+      "createdAt": "2026-01-10 06:16:12"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tprogress\tstatusMessage\toriginalCount\tfinalCount\tcreatedAt\n1650031\tpending\t5\tWaiting in queue... (position 2)\tNULL\tNULL\t2026-01-10 06:16:24\n1650030\tpending\t5\tNext in queue...\tNULL\tNULL\t2026-01-10 06:16:19\n1650029\tcreating_playlist\t60\tWaiting for rate limit...\tNULL\tNULL\t2026-01-10 06:16:12\n",
+  "stderr": "",
+  "execution_time_ms": 1569
+}

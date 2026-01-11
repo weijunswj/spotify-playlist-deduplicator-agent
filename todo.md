@@ -52,3 +52,9 @@
 - [x] Fix UI to show queue tooltip for "Next in queue..." message (position 1)
 - [x] Fix queue not waiting for creating_playlist status (next job starts too early)
 - [x] Clean up unused database columns and tables (concert features removed)
+
+## New Issues
+
+- [x] Fix queue banner showing for non-pending jobs (should only show when status is pending)
+- [x] Add countdown display for rate limit waits (already implemented, verified working)
+- [x] Investigate and fix job stuck at 1128 songs (fixed with proactive token refresh)

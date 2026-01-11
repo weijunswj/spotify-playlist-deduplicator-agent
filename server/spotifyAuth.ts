@@ -203,8 +203,11 @@ export async function getValidSpotifyToken(userId: number): Promise<string | nul
   const token = result[0]!;
   const now = new Date();
   
-  // Check if token is expired
-  if (now >= token.expiresAt) {
+  // Refresh token proactively 5 minutes before expiration to avoid mid-operation failures
+  const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60 * 1000);
+  
+  // Check if token is expired or will expire soon
+  if (fiveMinutesFromNow >= token.expiresAt) {
     // Try to refresh
     if (!token.refreshToken) {
       await db.delete(spotifyTokens).where(eq(spotifyTokens.id, token.id));
