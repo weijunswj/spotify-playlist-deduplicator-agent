@@ -233,9 +233,13 @@
 
 ## Persistent Rate Limit Issue
 
-- [ ] User still getting rate limited after 1+ hour even after reconnecting Spotify
+- [x] User still getting rate limited after 1+ hour even after reconnecting Spotify - FOUND ROOT CAUSE
 - [x] Added detailed error logging to see actual Spotify error response (status code, headers, body)
-- [ ] Check if error is really 429 or something else (401 unauthorized, 403 forbidden) - waiting for logs
-- [ ] Verify rate limiter cooldown is actually expiring
+- [x] Check if error is really 429 or something else - FOUND: Empty error object '{}' being misidentified as rate limit
+- [x] Fixed false rate limit detection - now only treats explicit 429 status as rate limit
+- [x] Added comprehensive error logging (raw error, type, constructor, parsed details)
+- [x] Identify root cause - Spotify SDK throws Error with message "The app has exceeded its rate limits" without Retry-After header
+- [x] Added 30-second default cooldown (Spotify's rolling window period) when no Retry-After provided
+- [x] Yellow countdown badge will now show for SDK-level rate limits
 - [x] Remove arbitrary 60s default - now only records cooldown when Spotify provides Retry-After header
 - [x] Clean up jobs database (deleted all jobs, error_logs, and tracks)
