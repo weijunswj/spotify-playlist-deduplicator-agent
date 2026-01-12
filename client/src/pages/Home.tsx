@@ -269,13 +269,8 @@ export default function Home() {
                 
                 <div className="space-y-2">
                   <Label htmlFor="playlist">Select Playlist</Label>
-                  {spotifyConnection.data?.connected && playlists.isLoading ? (
-                    <Input
-                      id="playlist"
-                      placeholder="Loading playlists..."
-                      disabled
-                    />
-                  ) : spotifyConnection.data?.connected && playlists.data ? (
+                  {/* Priority: Show dropdown if we have data (even if cached), then check loading/error states */}
+                  {spotifyConnection.data?.connected && playlists.data ? (
                     <Select value={playlistUrl} onValueChange={setPlaylistUrl}>
                       <SelectTrigger id="playlist">
                         <SelectValue placeholder="Choose a playlist..." />
@@ -291,6 +286,12 @@ export default function Home() {
                         ))}
                       </SelectContent>
                     </Select>
+                  ) : spotifyConnection.data?.connected && playlists.isLoading ? (
+                    <Input
+                      id="playlist"
+                      placeholder="Loading playlists..."
+                      disabled
+                    />
                   ) : spotifyConnection.data?.connected && playlists.isError ? (
                     <div className="space-y-2">
                       <Input

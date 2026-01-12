@@ -270,3 +270,10 @@
 - [x] Only keep `waitIfNeeded` in `createCleanedPlaylist` where we add tracks in bulk
 - [x] Let getUserPlaylists call Spotify API directly and handle errors naturally
 - [x] Add 5-minute cache to playlists query to prevent repeated API calls
+
+
+## UI Bug - Dropdown Not Showing After Refresh
+
+- [x] Fix playlist selector to show dropdown when playlists data exists (from cache)
+- [x] Change logic from checking `playlists.isError` to checking `playlists.data` existence
+- [x] Show dropdown whenever we have playlist data, regardless of whether last fetch had error
