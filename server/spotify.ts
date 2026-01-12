@@ -469,7 +469,7 @@ export async function createCleanedPlaylist(
             if (onTokenRefresh) {
               try {
                 if (onProgress) {
-                  await onProgress(i, validTrackIds.length, 'Token expired, refreshing...');
+                  await onProgress(i + 1, validTrackIds.length, 'Token expired, refreshing...');
                 }
                 spotify = await onTokenRefresh();
                 console.log(`[createCleanedPlaylist] Token refreshed successfully, retrying track ${i + 1} immediately`);
@@ -535,7 +535,7 @@ export async function createCleanedPlaylist(
           // Show retry message once (client will handle countdown)
           if (onProgress) {
             const statusMsg = `Retrying in ${timeStr}...`;
-            await onProgress(i, validTrackIds.length, statusMsg);
+            await onProgress(i + 1, validTrackIds.length, statusMsg);
           }
           
           console.log(`[createCleanedPlaylist] Waiting ${timeStr} before retry...`);

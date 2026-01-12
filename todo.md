@@ -154,3 +154,9 @@
 - [x] Track counter jumping between different ranges (100s → 500s → back to 100s) instead of counting sequentially
 - [x] Fixed mismatch: status message showed i+2 but progress callback received i+1
 - [x] Now both status message and progress use i+1 for consistency
+
+## Track Counter Still Jumping (New Pattern)
+
+- [x] Track counter showing pattern: 1,2,3,504,505,506,7,8,9 (jumping to 500s intermittently)
+- [x] Found retry/error handling paths using onProgress(i, ...) instead of onProgress(i+1, ...)
+- [x] Fixed all onProgress calls to consistently use i+1 for current track number
