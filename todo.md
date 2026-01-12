@@ -314,3 +314,13 @@
 - [x] Add timestamp tracking when playlists are loaded (using dataUpdatedAt)
 - [x] Display "X minutes ago" next to Refresh button
 - [x] Show timestamp updates in real-time (updates every minute)
+
+
+## 24-Hour Rate Limit Auto-Resume
+
+- [x] Detect 24-hour rate limit timeout (vs 30-second rate limit)
+- [x] Schedule automatic retry for 24 hours from detection
+- [x] Update status message to show exact resume time (e.g., "Will auto-resume at 5:09 PM tomorrow")
+- [x] Prevent wasted retry attempts during 24-hour timeout
+- [x] Update UI to display 24-hour retry schedule prominently
+- [ ] Test with real 24-hour rate limit scenario (user testing required)

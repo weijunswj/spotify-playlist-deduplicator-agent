@@ -381,8 +381,28 @@ export default function JobStatus() {
                   )}
                 </div>
                 
+                {/* 24-hour rate limit warning */}
+                {job.statusMessage && job.statusMessage.includes('24-hour rate limit') && (
+                  <div className="mt-3 p-4 bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <AlertCircle className="h-5 w-5 text-orange-600" />
+                      <div>
+                        <p className="font-medium text-orange-700 dark:text-orange-300">
+                          24-Hour Rate Limit Detected
+                        </p>
+                        <p className="text-sm text-orange-600 dark:text-orange-400 mt-1">
+                          {job.statusMessage}
+                        </p>
+                        <p className="text-sm text-orange-600 dark:text-orange-400 mt-1">
+                          Your job will automatically resume when the rate limit clears. No action needed.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
                 {/* Real-time playlist creation progress */}
-                {job.status === 'creating_playlist' && job.totalTrackCount && job.totalTrackCount > 0 && (
+                {job.status === 'creating_playlist' && job.totalTrackCount && job.totalTrackCount > 0 && !job.statusMessage?.includes('24-hour rate limit') && (
                   <div className="mt-3 space-y-2 pt-3 border-t border-border">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">

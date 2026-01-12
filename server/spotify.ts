@@ -617,20 +617,53 @@ export async function createCleanedPlaylist(
                 rateLimiter.recordRateLimit('spotify', retryAfterSeconds);
               }
             } else {
-              // Fallback to exponential backoff if no Retry-After header
-              retryDelaySeconds = Math.min(Math.pow(2, retries), 60);
-              console.log(`[createCleanedPlaylist] No Retry-After header, using exponential backoff: ${retryDelaySeconds}s`);
+              // Detect 24-hour rate limit timeout
+              // If we've retried multiple times and still hitting rate limits, assume 24-hour timeout
+              if (retries >= 5) {
+                // Schedule retry for 24 hours from now
+                retryDelaySeconds = 24 * 60 * 60; // 24 hours
+                console.log(`[createCleanedPlaylist] Detected 24-hour rate limit timeout after ${retries} retries. Scheduling retry for 24 hours from now.`);
+                
+                // Record 24-hour cooldown
+                const { rateLimiter } = await import('./rateLimiter');
+                rateLimiter.recordRateLimit('spotify', retryDelaySeconds);
+              } else {
+                // Fallback to exponential backoff if no Retry-After header
+                retryDelaySeconds = Math.min(Math.pow(2, retries), 60);
+                console.log(`[createCleanedPlaylist] No Retry-After header, using exponential backoff: ${retryDelaySeconds}s`);
+              }
             }
           }
           
           const retryDelayMs = retryDelaySeconds * 1000;
-          const minutes = Math.floor(retryDelaySeconds / 60);
-          const seconds = retryDelaySeconds % 60;
-          const timeStr = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
           
-          // Show retry message once (client will handle countdown)
+          // Format time string and status message
+          let timeStr: string;
+          let statusMsg: string;
+          
+          if (retryDelaySeconds >= 24 * 60 * 60) {
+            // 24-hour timeout - show exact resume time
+            const resumeTime = new Date(Date.now() + retryDelayMs);
+            const resumeTimeStr = resumeTime.toLocaleString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              hour: 'numeric',
+              minute: '2-digit',
+              hour12: true
+            });
+            timeStr = '24 hours';
+            statusMsg = `24-hour rate limit detected. Will auto-resume at ${resumeTimeStr}`;
+            console.log(`[createCleanedPlaylist] Job will auto-resume at ${resumeTimeStr}`);
+          } else {
+            // Short retry - show countdown
+            const minutes = Math.floor(retryDelaySeconds / 60);
+            const seconds = retryDelaySeconds % 60;
+            timeStr = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+            statusMsg = `Retrying in ${timeStr}...`;
+          }
+          
+          // Show retry message once (client will handle countdown for short retries)
           if (onProgress) {
-            const statusMsg = `Retrying in ${timeStr}...`;
             await onProgress(i + 1, validTrackIds.length, statusMsg);
           }
           
