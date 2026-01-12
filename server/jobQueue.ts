@@ -73,13 +73,15 @@ class JobQueue {
 
         this.processingJobId = nextJob.id;
         console.log(`[JobQueue] Processing job ${nextJob.id} (${nextJob.playlistName})`);
-        
-        // Update queue positions for all remaining pending jobs
-        await this.updateQueuePositions();
 
         try {
           // Import processJob dynamically to avoid circular dependency
           const { processJob } = await import('./routers');
+          
+          // Update queue positions for remaining pending jobs (async, don't wait)
+          this.updateQueuePositions().catch(err => 
+            console.error('[JobQueue] Failed to update queue positions:', err)
+          );
           
           // Process the job
           await processJob(nextJob.id, {

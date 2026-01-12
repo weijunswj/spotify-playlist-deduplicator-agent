@@ -68,3 +68,5 @@
 - [x] Elapsed timer still showing during pending phase (should only show after job starts)
 
 - [x] Job stuck at 111 tracks - countdown loop causing too many DB updates and blocking track addition (reverted to single update, client handles countdown)
+
+- [x] Pending to analyzing transition taking too long (moved updateQueuePositions to async after job starts)
