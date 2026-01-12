@@ -112,3 +112,9 @@
 ## Bug - Old Rate Limit Message Still Appearing
 
 - [x] Find and remove remaining "Waiting for rate limit (Xs)" messages appearing after countdown (removed from rate limiter)
+
+## Issue - Job Stuck in Analyzing
+
+- [x] Job 1770003 stuck in analyzing status for 9+ minutes
+- [x] Root cause: Startup cleanup only resets 'pending' jobs, not 'analyzing' or 'creating_playlist'
+- [x] Fix startup cleanup to reset all interrupted jobs (analyzing, creating_playlist)

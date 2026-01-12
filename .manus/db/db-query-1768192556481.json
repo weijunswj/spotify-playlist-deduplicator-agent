@@ -1,0 +1,38 @@
+{
+  "query": "SELECT * FROM jobs WHERE id = 1770003;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT * FROM jobs WHERE id = 1770003;",
+  "rows": [
+    {
+      "id": "1770003",
+      "userId": "1",
+      "playlistUrl": "https://open.spotify.com/playlist/5FP1CoKVlyHTsv9c2BOJDI",
+      "playlistName": "WJ Playlist - preclean",
+      "status": "analyzing",
+      "removeUnavailable": "0",
+      "originalCount": "NULL",
+      "finalCount": "NULL",
+      "duplicatesRemoved": "NULL",
+      "unavailableCount": "NULL",
+      "cleanedPlaylistUrl": "NULL",
+      "cleanedPlaylistId": "NULL",
+      "errorMessage": "Cancelled by user",
+      "createdAt": "2026-01-12 04:21:08",
+      "completedAt": "NULL",
+      "progress": "10",
+      "currentTrackCount": "0",
+      "totalTrackCount": "0",
+      "statusMessage": "Next in queue...",
+      "slowMode": "1",
+      "delaySeconds": "1",
+      "startedAt": "2026-01-12 04:26:26",
+      "retryCount": "0",
+      "maxRetries": "3",
+      "nextRetryAt": "NULL",
+      "lastError": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tplaylistUrl\tplaylistName\tstatus\tremoveUnavailable\toriginalCount\tfinalCount\tduplicatesRemoved\tunavailableCount\tcleanedPlaylistUrl\tcleanedPlaylistId\terrorMessage\tcreatedAt\tcompletedAt\tprogress\tcurrentTrackCount\ttotalTrackCount\tstatusMessage\tslowMode\tdelaySeconds\tstartedAt\tretryCount\tmaxRetries\tnextRetryAt\tlastError\n1770003\t1\thttps://open.spotify.com/playlist/5FP1CoKVlyHTsv9c2BOJDI\tWJ Playlist - preclean\tanalyzing\t0\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tCancelled by user\t2026-01-12 04:21:08\tNULL\t10\t0\t0\tNext in queue...\t1\t1\t2026-01-12 04:26:26\t0\t3\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1546
+}

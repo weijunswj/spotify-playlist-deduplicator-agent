@@ -1,0 +1,24 @@
+{
+  "query": "SELECT id, userId, playlistName, status, progress, statusMessage, currentTrackCount, totalTrackCount, createdAt, startedAt, errorMessage, retryCount FROM jobs WHERE id = 1770003;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, userId, playlistName, status, progress, statusMessage, currentTrackCount, totalTrackCount, createdAt, startedAt, errorMessage, retryCount FROM jobs WHERE id = 1770003;",
+  "rows": [
+    {
+      "id": "1770003",
+      "userId": "1",
+      "playlistName": "WJ Playlist - preclean",
+      "status": "analyzing",
+      "progress": "10",
+      "statusMessage": "Next in queue...",
+      "currentTrackCount": "0",
+      "totalTrackCount": "0",
+      "createdAt": "2026-01-12 04:21:08",
+      "startedAt": "2026-01-12 04:26:26",
+      "errorMessage": "Cancelled by user",
+      "retryCount": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tplaylistName\tstatus\tprogress\tstatusMessage\tcurrentTrackCount\ttotalTrackCount\tcreatedAt\tstartedAt\terrorMessage\tretryCount\n1770003\t1\tWJ Playlist - preclean\tanalyzing\t10\tNext in queue...\t0\t0\t2026-01-12 04:21:08\t2026-01-12 04:26:26\tCancelled by user\t0\n",
+  "stderr": "",
+  "execution_time_ms": 1671
+}

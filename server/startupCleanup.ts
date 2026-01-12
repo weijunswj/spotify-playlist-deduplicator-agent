@@ -1,23 +1,44 @@
 /**
- * Startup cleanup - resumes pending jobs when server starts
- * Does NOT mark running jobs as failed (they will continue or timeout naturally)
+ * Startup cleanup - resumes pending jobs and resets stuck jobs when server starts
  */
 
 export async function cleanupIncompleteJobs() {
   const { getDb } = await import('./db');
   const { jobs } = await import('../drizzle/schema');
-  const { eq } = await import('drizzle-orm');
+  const { eq, inArray } = await import('drizzle-orm');
   
   const db = await getDb();
   if (!db) {
-    console.warn('[Startup] Cannot check for pending jobs: database not available');
+    console.warn('[Startup] Cannot check for incomplete jobs: database not available');
     return;
   }
   
   try {
-    console.log('[Startup] Checking for pending jobs...');
+    console.log('[Startup] Checking for incomplete jobs...');
     
-    // Find pending jobs and start queue processing
+    // Reset stuck jobs (analyzing/creating_playlist) to pending
+    // These jobs were interrupted by server restart and need to be reprocessed
+    const stuckJobs = await db
+      .select()
+      .from(jobs)
+      .where(inArray(jobs.status, ['analyzing', 'creating_playlist']));
+    
+    if (stuckJobs.length > 0) {
+      console.log(`[Startup] Found ${stuckJobs.length} stuck jobs (analyzing/creating_playlist), resetting to pending...`);
+      
+      await db
+        .update(jobs)
+        .set({ 
+          status: 'pending',
+          statusMessage: 'Waiting in queue...',
+          progress: 5
+        })
+        .where(inArray(jobs.status, ['analyzing', 'creating_playlist']));
+      
+      console.log(`[Startup] Reset ${stuckJobs.length} stuck jobs to pending`);
+    }
+    
+    // Find all pending jobs (including newly reset ones)
     const pendingJobs = await db
       .select()
       .from(jobs)
