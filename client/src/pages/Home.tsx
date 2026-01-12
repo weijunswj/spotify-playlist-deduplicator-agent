@@ -256,10 +256,7 @@ export default function Home() {
                     <div className="flex items-center gap-2 text-sm">
                       <div className="h-2 w-2 rounded-full bg-yellow-600 animate-pulse" />
                       <span className="font-medium text-yellow-600 dark:text-yellow-500">
-                        Spotify Rate Limit Active
-                      </span>
-                      <span className="text-muted-foreground">
-                        - Cooling down for {rateLimits.data.spotify.remainingSeconds}s
+                        Spotify Rate Limit Active - Cooling down for {rateLimits.data.spotify.remainingSeconds}s
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1 ml-4">
@@ -270,7 +267,13 @@ export default function Home() {
                 
                 <div className="space-y-2">
                   <Label htmlFor="playlist">Select Playlist</Label>
-                  {spotifyConnection.data?.connected && playlists.data ? (
+                  {spotifyConnection.data?.connected && playlists.isLoading ? (
+                    <Input
+                      id="playlist"
+                      placeholder="Loading playlists..."
+                      disabled
+                    />
+                  ) : spotifyConnection.data?.connected && playlists.data ? (
                     <Select value={playlistUrl} onValueChange={setPlaylistUrl}>
                       <SelectTrigger id="playlist">
                         <SelectValue placeholder="Choose a playlist..." />

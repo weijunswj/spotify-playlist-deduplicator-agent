@@ -205,3 +205,11 @@
 - [x] Added rate limit handling with waitIfNeeded and recordCall
 - [x] Added error handling to detect 429 and record cooldown
 - [x] Now shows user-friendly error message when rate limited
+
+## Rate Limit Job Pause/Resume
+
+- [x] Update job processing to pause instead of fail when rate limits are hit (already implemented with infinite retry)
+- [x] Jobs should automatically resume after rate limit cooldown expires (already implemented)
+- [x] Show countdown timer in rate limit badge on Home page
+
+- [x] Add "Loading playlists..." text when clicking playlist dropdown
