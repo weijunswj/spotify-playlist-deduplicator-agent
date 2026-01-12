@@ -103,3 +103,8 @@
 - [x] Add manual retry button in UI for failed jobs
 - [x] Show retry status and countdown in job details
 - [x] Test retry mechanism with simulated failures (13 tests passing)
+
+## UX Improvement - Status Messages
+
+- [x] Remove redundant "Waiting for rate limit Xs" status message from spotify.ts
+- [x] Change live countdown from "Next track in Xm Ys" to "Waiting for rate limit: Xm Ys"

@@ -383,7 +383,7 @@ export default function JobStatus() {
                   <div className="mt-3 space-y-2 pt-3 border-t border-border">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">
-                        {liveCountdown ? `Next track in ${liveCountdown}` : (job.statusMessage || 'Adding tracks to playlist...')}
+                        {liveCountdown ? `Waiting for rate limit: ${liveCountdown}` : (job.statusMessage || 'Adding tracks to playlist...')}
                       </span>
                       <span className="font-medium text-primary">{job.currentTrackCount || 0} / {job.totalTrackCount}</span>
                     </div>
