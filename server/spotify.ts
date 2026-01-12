@@ -350,37 +350,49 @@ export async function createCleanedPlaylist(
   onProgress?: (current: number, total: number, statusMessage: string) => Promise<void>,
   onTokenRefresh?: () => Promise<SpotifyApi>,
   jobCreatedAt?: Date,
-  jobId?: number
+  jobId?: number,
+  resumeFromTrack?: number,
+  existingPlaylistId?: string
 ): Promise<{ id: string; url: string }> {
   let cleanedName = `[CLEAN] ${originalPlaylistName}`;
+  let playlist: any;
   
-  // Check if playlist with this name already exists
-  await rateLimiter.waitIfNeeded('spotify');
-  const existingPlaylists = await spotify.currentUser.playlists.playlists(50);
-  rateLimiter.recordCall('spotify');
-  
-  const existingNames = new Set(existingPlaylists.items.map(p => p.name));
-  
-  // If name exists, append a number
-  if (existingNames.has(cleanedName)) {
-    let counter = 2;
-    while (existingNames.has(`${cleanedName} (${counter})`)) {
-      counter++;
+  // Resume case: use existing playlist
+  if (existingPlaylistId && resumeFromTrack && resumeFromTrack > 0) {
+    console.log(`[createCleanedPlaylist] Resuming job from track ${resumeFromTrack}, using existing playlist ${existingPlaylistId}`);
+    await rateLimiter.waitIfNeeded('spotify');
+    playlist = await spotify.playlists.getPlaylist(existingPlaylistId);
+    rateLimiter.recordCall('spotify');
+  } else {
+    // New job: create new playlist
+    // Check if playlist with this name already exists
+    await rateLimiter.waitIfNeeded('spotify');
+    const existingPlaylists = await spotify.currentUser.playlists.playlists(50);
+    rateLimiter.recordCall('spotify');
+    
+    const existingNames = new Set(existingPlaylists.items.map(p => p.name));
+    
+    // If name exists, append a number
+    if (existingNames.has(cleanedName)) {
+      let counter = 2;
+      while (existingNames.has(`${cleanedName} (${counter})`)) {
+        counter++;
+      }
+      cleanedName = `${cleanedName} (${counter})`;
     }
-    cleanedName = `${cleanedName} (${counter})`;
+    
+    await rateLimiter.waitIfNeeded('spotify');
+    
+    playlist = await spotify.playlists.createPlaylist(userId, {
+      name: cleanedName,
+      description: `Cleaned version of "${originalPlaylistName}" - duplicates removed`,
+      public: false
+    });
+    
+    rateLimiter.recordCall('spotify');
+    
+    console.log(`[createCleanedPlaylist] Created new playlist with ID: ${playlist.id}`);
   }
-  
-  await rateLimiter.waitIfNeeded('spotify');
-  
-  const playlist = await spotify.playlists.createPlaylist(userId, {
-    name: cleanedName,
-    description: `Cleaned version of "${originalPlaylistName}" - duplicates removed`,
-    public: false
-  });
-  
-  rateLimiter.recordCall('spotify');
-  
-  console.log(`[createCleanedPlaylist] Created playlist with ID: ${playlist.id}`);
   
   // Validate track IDs one more time before creating URIs
   const isValidSpotifyId = (id: string): boolean => {
@@ -408,10 +420,17 @@ export async function createCleanedPlaylist(
     throw new Error('No valid track IDs to add to playlist');
   }
   
-  console.log(`[createCleanedPlaylist] Adding ${validTrackIds.length} tracks to playlist "${cleanedName}"`);
+  // Determine starting point for resume
+  const startIndex = (resumeFromTrack && resumeFromTrack > 0) ? resumeFromTrack : 0;
+  
+  if (startIndex > 0) {
+    console.log(`[createCleanedPlaylist] Resuming from track ${startIndex}/${validTrackIds.length}`);
+  } else {
+    console.log(`[createCleanedPlaylist] Adding ${validTrackIds.length} tracks to playlist "${cleanedName}"`);
+  }
   
   // Add tracks one-by-one as fast as possible, only pause on actual rate limit errors
-    for (let i = 0; i < validTrackIds.length; i++) {
+    for (let i = startIndex; i < validTrackIds.length; i++) {
       const trackId = validTrackIds[i];
       const uri = `spotify:track:${trackId}`;
       
@@ -440,6 +459,15 @@ export async function createCleanedPlaylist(
           // Add delay after successful track addition (if slowMode enabled)
           if (slowMode && delaySeconds > 0 && i < validTrackIds.length - 1) {
             await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
+          }
+          
+          // Save checkpoint every 100 tracks for resume capability
+          if (jobId && ((i + 1) % 100 === 0 || (i + 1) === validTrackIds.length)) {
+            const { updateJobProgress } = await import('./db');
+            await updateJobProgress(jobId, {
+              resumeFromTrack: i + 1, // Next track to add if we need to resume
+              cleanedPlaylistId: playlist.id // Save playlist ID for resume
+            });
           }
           
           // Report progress after adding track
@@ -533,6 +561,10 @@ export async function createCleanedPlaylist(
               if (!isNaN(retryAfterSeconds)) {
                 retryDelaySeconds = retryAfterSeconds;
                 console.log(`[createCleanedPlaylist] Spotify Retry-After header: ${retryAfterSeconds}s`);
+                
+                // Record rate limit in rate limiter for status tracking
+                const { rateLimiter } = await import('./rateLimiter');
+                rateLimiter.recordRateLimit('spotify', retryAfterSeconds);
               }
             } else {
               // Fallback to exponential backoff if no Retry-After header

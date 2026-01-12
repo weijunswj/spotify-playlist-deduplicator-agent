@@ -27,7 +27,9 @@ export default function Home() {
   
 
   
-  const rateLimits = trpc.playlist.getRateLimits.useQuery();
+  const rateLimits = trpc.playlist.getRateLimits.useQuery(undefined, {
+    refetchInterval: 5000 // Poll every 5 seconds to show live cooldown countdown
+  });
   const spotifyConnection = trpc.spotify.checkConnection.useQuery(undefined, {
     enabled: isAuthenticated
   });
@@ -247,6 +249,24 @@ export default function Home() {
                     </div>
                   </CardContent>
                 </Card>
+                
+                {/* Rate Limit Status Indicator */}
+                {spotifyConnection.data?.connected && rateLimits.data?.spotify.cooling && (
+                  <div className="rounded-lg border border-yellow-600/20 bg-yellow-600/10 p-3">
+                    <div className="flex items-center gap-2 text-sm">
+                      <div className="h-2 w-2 rounded-full bg-yellow-600 animate-pulse" />
+                      <span className="font-medium text-yellow-600 dark:text-yellow-500">
+                        Spotify Rate Limit Active
+                      </span>
+                      <span className="text-muted-foreground">
+                        - Cooling down for {rateLimits.data.spotify.remainingSeconds}s
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1 ml-4">
+                      Jobs will automatically resume when rate limit clears
+                    </p>
+                  </div>
+                )}
                 
                 <div className="space-y-2">
                   <Label htmlFor="playlist">Select Playlist</Label>

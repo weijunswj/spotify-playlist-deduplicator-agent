@@ -44,6 +44,10 @@ export const jobs = mysqlTable("jobs", {
   totalTrackCount: int("totalTrackCount").default(0),
   statusMessage: text("statusMessage"), // Real-time status message for user visibility
   
+  // Resume functionality
+  resumeFromTrack: int("resumeFromTrack").default(0), // Index of track to resume from (0 = start from beginning)
+  tracksAddedSoFar: text("tracksAddedSoFar"), // JSON array of track IDs already added to cleaned playlist
+  
   // Results
   originalCount: int("originalCount"),
   finalCount: int("finalCount"),

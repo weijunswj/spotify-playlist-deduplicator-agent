@@ -113,6 +113,13 @@
       "when": 1768188914381,
       "tag": "0015_heavy_vivisector",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "5",
+      "when": 1768199121044,
+      "tag": "0016_shocking_white_tiger",
+      "breakpoints": true
     }
   ]
 }

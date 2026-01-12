@@ -50,6 +50,9 @@ export class RateLimiter {
   // Sliding window for Spotify's 30-second rate limit (180 requests/30s)
   private spotifyCallTimestamps: number[] = [];
   
+  // Track when we're in cooldown due to 429 errors
+  private cooldownUntil: Record<string, number> = {}; // apiName -> timestamp when cooldown ends
+  
   private cacheFile: string;
   private callCounts: CallCounts = {};
   private lastCallTime: Record<string, number> = {};
@@ -214,6 +217,35 @@ export class RateLimiter {
     const currentCount = this.callCounts[normalizedName] || 0;
     const hardCap = this.HARD_CAPS[normalizedName] || 999999;
     return Math.max(0, hardCap - currentCount);
+  }
+  
+  /**
+   * Record that we hit a rate limit (429 error) and need to cool down
+   */
+  recordRateLimit(apiName: string, retryAfterSeconds: number): void {
+    const normalizedName = apiName.toLowerCase();
+    const cooldownEnds = Date.now() + (retryAfterSeconds * 1000);
+    this.cooldownUntil[normalizedName] = cooldownEnds;
+    console.log(`[RateLimiter] ${apiName} rate limited, cooling down for ${retryAfterSeconds}s until ${new Date(cooldownEnds).toISOString()}`);
+  }
+  
+  /**
+   * Check if we're currently in cooldown
+   */
+  isInCooldown(apiName: string): { cooling: boolean; remainingSeconds: number } {
+    const normalizedName = apiName.toLowerCase();
+    const cooldownEnd = this.cooldownUntil[normalizedName] || 0;
+    const now = Date.now();
+    
+    if (cooldownEnd > now) {
+      const remainingMs = cooldownEnd - now;
+      return {
+        cooling: true,
+        remainingSeconds: Math.ceil(remainingMs / 1000)
+      };
+    }
+    
+    return { cooling: false, remainingSeconds: 0 };
   }
   
   /**

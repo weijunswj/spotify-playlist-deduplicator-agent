@@ -177,3 +177,23 @@
 - [x] If Spotify says wait 60s but we retry after 8s, we hit rate limit again infinitely
 - [x] Now reading Retry-After header from 429 responses and respecting it
 - [x] Falls back to exponential backoff only if Retry-After header not present
+
+## Rate Limit Status Indicator
+
+- [x] Track rate limit status (remaining quota, cooling down, retry-after time)
+- [x] Store rate limit info in backend (in-memory cooldown tracking)
+- [x] Create tRPC endpoint to expose rate limit status
+- [x] Add UI indicator showing rate limit status
+- [x] Show "cooling down" badge when rate limited
+- [x] Display time until rate limit resets (countdown in seconds)
+- [x] Poll rate limit status every 5 seconds for live updates
+
+## Job Resume Functionality
+
+- [x] Save progress checkpoints during job execution (every 100 tracks)
+- [x] Store last successful track index in job record (resumeFromTrack field)
+- [x] Store playlist ID for resume (cleanedPlaylistId field)
+- [x] Resume from last checkpoint instead of restarting (skip already-added tracks)
+- [x] Resume happens automatically when job is retried (backend detects resumeFromTrack > 0)
+- [x] Show resume status in logs ("Resuming from track 523/4983...")
+- [x] Status message shows current track being added (visible in UI)

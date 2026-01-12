@@ -157,7 +157,16 @@ export const appRouter = router({
     // Get rate limit status
     getRateLimits: publicProcedure.query(async () => {
       const { rateLimiter } = await import('./rateLimiter');
-      return rateLimiter.getUsageStats();
+      const stats = rateLimiter.getUsageStats();
+      const spotifyCooldown = rateLimiter.isInCooldown('spotify');
+      
+      return {
+        stats,
+        spotify: {
+          cooling: spotifyCooldown.cooling,
+          remainingSeconds: spotifyCooldown.remainingSeconds
+        }
+      };
     }),
     
     // Get database connection pool statistics
@@ -535,7 +544,9 @@ export async function processJob(jobId: number, input: any, userId: number) {
           return createSpotifyClient(newToken);
         },
         jobCreatedAt,
-        jobId
+        jobId,
+        job?.resumeFromTrack || 0,
+        job?.cleanedPlaylistId || undefined
       );
       await updateJob(jobId, { progress: 95 });
     } else {

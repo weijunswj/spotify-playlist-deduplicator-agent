@@ -237,4 +237,24 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+/**
+ * Update job progress for resume functionality
+ */
+export async function updateJobProgress(
+  jobId: number,
+  updates: {
+    resumeFromTrack?: number;
+    cleanedPlaylistId?: string;
+  }
+) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update job progress: database not available");
+    return;
+  }
+
+  const { jobs } = await import('../drizzle/schema');
+  await db.update(jobs).set(updates).where(eq(jobs.id, jobId));
+}
+
 // TODO: add feature queries here as your schema grows.
