@@ -229,3 +229,13 @@
 - [x] Rate limit badge not appearing even when rate limited - Fixed by always recording cooldown even without Retry-After header
 - [x] getUserPlaylists now defaults to 60s cooldown when Spotify doesn't provide Retry-After header
 - [x] Clean up excessive console logs (removed 50+ verbose logs from auth, database, job queue)
+
+
+## Persistent Rate Limit Issue
+
+- [ ] User still getting rate limited after 1+ hour even after reconnecting Spotify
+- [x] Added detailed error logging to see actual Spotify error response (status code, headers, body)
+- [ ] Check if error is really 429 or something else (401 unauthorized, 403 forbidden) - waiting for logs
+- [ ] Verify rate limiter cooldown is actually expiring
+- [x] Remove arbitrary 60s default - now only records cooldown when Spotify provides Retry-After header
+- [x] Clean up jobs database (deleted all jobs, error_logs, and tracks)

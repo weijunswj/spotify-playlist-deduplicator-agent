@@ -84,23 +84,30 @@ export async function getUserPlaylists(accessToken: string) {
       imageUrl: playlist.images[0]?.url || null
     }));
   } catch (error: any) {
+    // Log key error details for debugging
+    console.error('[getUserPlaylists] ERROR:', {
+      status: error?.status,
+      message: error?.message,
+      retryAfter: error?.headers?.['retry-after'] || error?.response?.headers?.['retry-after'],
+      fullError: JSON.stringify(error, null, 2).substring(0, 500)
+    });
+    
     const errorMsg = error?.message || String(error);
     
     // If rate limited, record it and throw a user-friendly error
     if (errorMsg.includes('rate limit') || errorMsg.includes('Too Many Requests') || error?.status === 429) {
       const retryAfter = error?.headers?.['retry-after'] || error?.response?.headers?.['retry-after'];
-      let retryAfterSeconds = 60; // Default to 60 seconds if no header
       
       if (retryAfter) {
-        const parsed = parseInt(retryAfter, 10);
-        if (!isNaN(parsed)) {
-          retryAfterSeconds = parsed;
+        const retryAfterSeconds = parseInt(retryAfter, 10);
+        if (!isNaN(retryAfterSeconds)) {
+          rateLimiter.recordRateLimit('spotify', retryAfterSeconds);
+          throw new Error(`Spotify rate limit active. Please wait ${retryAfterSeconds} seconds and try again.`);
         }
       }
       
-      // Always record rate limit for status tracking
-      rateLimiter.recordRateLimit('spotify', retryAfterSeconds);
-      throw new Error(`Spotify rate limit active. Please wait ${retryAfterSeconds} seconds and try again.`);
+      // No Retry-After header - don't record cooldown, just throw error
+      throw new Error('Spotify rate limit active. Please wait a moment and try again.');
     }
     
     throw error;

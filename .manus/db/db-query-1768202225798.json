@@ -1,0 +1,9 @@
+{
+  "query": "DELETE FROM error_logs; DELETE FROM tracks; DELETE FROM jobs;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute DELETE FROM error_logs; DELETE FROM tracks; DELETE FROM jobs;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2842
+}
