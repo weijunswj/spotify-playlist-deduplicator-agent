@@ -393,11 +393,15 @@ export async function processJob(jobId: number, input: any, userId: number) {
     const analysisStartTime = Date.now();
     console.log(`[Job ${jobId}] Starting analysis...`);
     // Progress callback for analysis phase
-    const onAnalysisProgress = async (progress: number) => {
+    const onAnalysisProgress = async (progress: number, statusMessage?: string) => {
       // Check for cancellation during analysis
       await checkCancelled();
-      const analysisProgress = 10 + Math.floor((progress / 100) * 40);
-      await updateJob(jobId, { progress: analysisProgress });
+      // Map analysis progress (0-100) to job progress (10-60)
+      const jobProgress = Math.floor(10 + (progress / 100) * 50);
+      await updateJob(jobId, { 
+        progress: jobProgress,
+        statusMessage: statusMessage || 'Analyzing playlist...'
+      });
     };
     
     const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable, onAnalysisProgress);

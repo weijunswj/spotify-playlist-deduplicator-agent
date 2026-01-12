@@ -257,28 +257,39 @@ export async function analyzePlaylist(
   spotify: SpotifyApi,
   playlistUrl: string,
   removeUnavailable: boolean,
-  onProgress?: (progress: number) => Promise<void>
+  onProgress?: (progress: number, statusMessage?: string) => Promise<void>
 ): Promise<AnalysisResult> {
   const playlistId = extractPlaylistId(playlistUrl);
+  
+  // Report: Starting analysis
+  if (onProgress) {
+    await onProgress(10, 'Fetching playlist tracks...');
+  }
+  
   const { tracks, playlistName } = await fetchPlaylistTracks(spotify, playlistId);
   
   const originalCount = tracks.length;
+  
+  // Report: Tracks fetched
+  if (onProgress) {
+    await onProgress(30, `Analyzing ${originalCount} tracks...`);
+  }
   
   // Detect unavailable tracks
   const unavailableTracks = tracks.filter(t => !t.isAvailable);
   const availableTracks = removeUnavailable ? tracks.filter(t => t.isAvailable) : tracks;
   
-  // Report progress: 50% for fetching tracks
+  // Report: Detecting duplicates
   if (onProgress) {
-    await onProgress(50);
+    await onProgress(45, 'Detecting duplicates...');
   }
   
   // Detect duplicates
   const { kept, removed } = detectDuplicates(availableTracks);
   
-  // Report progress: 75% for duplicate detection
+  // Report: Analysis complete
   if (onProgress) {
-    await onProgress(75);
+    await onProgress(60, `Found ${removed.length} duplicates and ${unavailableTracks.length} unavailable tracks`);
   }
   
   // Build result with reasons

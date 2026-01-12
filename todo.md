@@ -118,3 +118,10 @@
 - [x] Job 1770003 stuck in analyzing status for 9+ minutes
 - [x] Root cause: Startup cleanup only resets 'pending' jobs, not 'analyzing' or 'creating_playlist'
 - [x] Fix startup cleanup to reset all interrupted jobs (analyzing, creating_playlist)
+
+## Dynamic Progress Bar Enhancement
+
+- [x] Update analysis phase to report progress dynamically (10% → 30% → 45% → 60%)
+- [x] Add status messages: "Fetching playlist tracks..." → "Analyzing X tracks..." → "Detecting duplicates..." → "Found X duplicates"
+- [x] Map analysis progress (0-100) to job progress (10-60) correctly
+- [x] Verify progress bar moves smoothly in UI during analysis (UI already reads job.progress and job.statusMessage)
