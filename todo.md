@@ -143,3 +143,8 @@
 - [x] Keep reactive rate limiting (no proactive waits, only on 429 errors)
 - [x] Add delays AFTER successful track addition (not before)
 - [ ] Test both batch mode (0s) and 1s delay work correctly
+
+## Fix Batch Mode Validation Error
+
+- [x] Update backend validation to allow delaySeconds = 0 (for batch mode)
+- [ ] Test batch mode works without validation error

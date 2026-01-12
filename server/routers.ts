@@ -172,7 +172,7 @@ export const appRouter = router({
         playlistUrl: z.string(),
         removeUnavailable: z.boolean().default(false),
         slowMode: z.boolean().default(false),
-        delaySeconds: z.number().min(1).max(5).default(2),
+        delaySeconds: z.number().min(0).max(5).default(1), // 0 = batch mode, 1-5 = delay in seconds
       }))
       .mutation(async ({ ctx, input }) => {
         const { createJob, updateJob } = await import('./jobsDb');
