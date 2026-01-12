@@ -1,0 +1,40 @@
+{
+  "query": "SELECT id, status, currentTrackCount, totalTrackCount, statusMessage, errorMessage, createdAt, startedAt FROM jobs ORDER BY id DESC LIMIT 3;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, currentTrackCount, totalTrackCount, statusMessage, errorMessage, createdAt, startedAt FROM jobs ORDER BY id DESC LIMIT 3;",
+  "rows": [
+    {
+      "id": "1680005",
+      "status": "pending",
+      "currentTrackCount": "0",
+      "totalTrackCount": "0",
+      "statusMessage": "Waiting in queue... (position 2)",
+      "errorMessage": "NULL",
+      "createdAt": "2026-01-12 00:21:05",
+      "startedAt": "NULL"
+    },
+    {
+      "id": "1680004",
+      "status": "pending",
+      "currentTrackCount": "0",
+      "totalTrackCount": "0",
+      "statusMessage": "Next in queue...",
+      "errorMessage": "NULL",
+      "createdAt": "2026-01-12 00:20:39",
+      "startedAt": "NULL"
+    },
+    {
+      "id": "1680003",
+      "status": "creating_playlist",
+      "currentTrackCount": "111",
+      "totalTrackCount": "4983",
+      "statusMessage": "Waiting for rate limit (1s)...",
+      "errorMessage": "NULL",
+      "createdAt": "2026-01-12 00:20:25",
+      "startedAt": "2026-01-12 00:23:38"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tcurrentTrackCount\ttotalTrackCount\tstatusMessage\terrorMessage\tcreatedAt\tstartedAt\n1680005\tpending\t0\t0\tWaiting in queue... (position 2)\tNULL\t2026-01-12 00:21:05\tNULL\n1680004\tpending\t0\t0\tNext in queue...\tNULL\t2026-01-12 00:20:39\tNULL\n1680003\tcreating_playlist\t111\t4983\tWaiting for rate limit (1s)...\tNULL\t2026-01-12 00:20:25\t2026-01-12 00:23:38\n",
+  "stderr": "",
+  "execution_time_ms": 1654
+}

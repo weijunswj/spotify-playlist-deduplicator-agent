@@ -436,14 +436,12 @@ export async function createCleanedPlaylist(
           
           // Custom delay between tracks (except for last track)
           if (i < validTrackIds.length - 1 && delaySeconds > 0) {
-            // Show countdown during delay
-            for (let countdown = delaySeconds; countdown > 0; countdown--) {
-              if (onProgress) {
-                const statusMsg = `Waiting for rate limit (${countdown}s)...`;
-                await onProgress(i + 1, validTrackIds.length, statusMsg);
-              }
-              await new Promise(resolve => setTimeout(resolve, 1000));
+            // Show delay message once (client will handle countdown)
+            if (onProgress) {
+              const statusMsg = `Waiting for rate limit (${delaySeconds}s)...`;
+              await onProgress(i + 1, validTrackIds.length, statusMsg);
             }
+            await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
           }
           
           // Report progress after adding track

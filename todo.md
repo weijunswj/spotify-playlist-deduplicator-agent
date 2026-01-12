@@ -66,3 +66,5 @@
 - [x] Rate limit countdown not showing time remaining (only shows "Waiting for rate limit...")
 
 - [x] Elapsed timer still showing during pending phase (should only show after job starts)
+
+- [x] Job stuck at 111 tracks - countdown loop causing too many DB updates and blocking track addition (reverted to single update, client handles countdown)
