@@ -197,3 +197,11 @@
 - [x] Resume happens automatically when job is retried (backend detects resumeFromTrack > 0)
 - [x] Show resume status in logs ("Resuming from track 523/4983...")
 - [x] Status message shows current track being added (visible in UI)
+
+## Playlist Dropdown Not Loading (Critical Bug)
+
+- [x] Playlists dropdown remains disabled even after disconnecting and reconnecting Spotify
+- [x] Root cause: getUserPlaylists had no rate limit handling, threw errors on 429
+- [x] Added rate limit handling with waitIfNeeded and recordCall
+- [x] Added error handling to detect 429 and record cooldown
+- [x] Now shows user-friendly error message when rate limited

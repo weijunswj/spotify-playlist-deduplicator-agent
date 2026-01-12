@@ -68,15 +68,41 @@ export async function getUserProfile(accessToken: string) {
  */
 export async function getUserPlaylists(accessToken: string) {
   const spotify = createSpotifyClient(accessToken);
-  const playlists = await spotify.currentUser.playlists.playlists(50);
   
-  return playlists.items.map(playlist => ({
-    id: playlist.id,
-    name: playlist.name,
-    trackCount: playlist.tracks?.total || 0,
-    owner: playlist.owner.display_name,
-    imageUrl: playlist.images[0]?.url || null
-  }));
+  // Respect rate limits before making API call
+  await rateLimiter.waitIfNeeded('spotify');
+  
+  try {
+    const playlists = await spotify.currentUser.playlists.playlists(50);
+    rateLimiter.recordCall('spotify');
+    
+    return playlists.items.map(playlist => ({
+      id: playlist.id,
+      name: playlist.name,
+      trackCount: playlist.tracks?.total || 0,
+      owner: playlist.owner.display_name,
+      imageUrl: playlist.images[0]?.url || null
+    }));
+  } catch (error: any) {
+    const errorMsg = error?.message || String(error);
+    
+    // If rate limited, record it and throw a user-friendly error
+    if (errorMsg.includes('rate limit') || errorMsg.includes('Too Many Requests') || error?.status === 429) {
+      const retryAfter = error?.headers?.['retry-after'] || error?.response?.headers?.['retry-after'];
+      
+      if (retryAfter) {
+        const retryAfterSeconds = parseInt(retryAfter, 10);
+        if (!isNaN(retryAfterSeconds)) {
+          rateLimiter.recordRateLimit('spotify', retryAfterSeconds);
+          throw new Error(`Spotify rate limit active. Please wait ${retryAfterSeconds} seconds and try again.`);
+        }
+      }
+      
+      throw new Error('Spotify rate limit active. Please wait a moment and try again.');
+    }
+    
+    throw error;
+  }
 }
 
 /**
