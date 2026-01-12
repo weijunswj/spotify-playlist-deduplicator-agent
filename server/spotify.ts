@@ -437,6 +437,11 @@ export async function createCleanedPlaylist(
             console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks`);
           }
           
+          // Add delay after successful track addition (if slowMode enabled)
+          if (slowMode && delaySeconds > 0 && i < validTrackIds.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
+          }
+          
           // Report progress after adding track
           if (onProgress) {
             const statusMsg = `Adding track ${i + 2}/${validTrackIds.length}...`;

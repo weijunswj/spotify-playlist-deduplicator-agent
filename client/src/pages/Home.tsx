@@ -17,6 +17,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   
   const [playlistUrl, setPlaylistUrl] = useState("");
+  const [delaySeconds, setDelaySeconds] = useState(1); // 0 = batch mode, 1 = 1s delay (default)
   const [showPreview, setShowPreview] = useState(false);
   
   const preview = trpc.playlist.previewPlaylist.useQuery(
@@ -92,8 +93,8 @@ export default function Home() {
     startJob.mutate({
       playlistUrl,
       removeUnavailable: false,
-      slowMode: false, // No longer used - always fast mode
-      delaySeconds: 0 // No longer used - no artificial delays
+      slowMode: delaySeconds > 0, // Fast mode when 0, slow mode when 1-5
+      delaySeconds: delaySeconds > 0 ? delaySeconds : 0
     });
   };
   
@@ -320,15 +321,42 @@ export default function Home() {
                         Track Addition Mode
                       </Label>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Tracks are added as fast as possible. The system automatically handles rate limits.
+                        Choose between batch mode (fast) or 1-second delays between tracks.
                       </p>
-                        {!showPreview && playlistUrl && preview.data && (
+                        {!showPreview && playlistUrl && preview.data && delaySeconds === 1 && (
                           <span className="block mt-1 font-medium">
-                            Estimated time: ~{Math.ceil(preview.data.totalTracks / 30)} seconds for {preview.data.totalTracks} tracks
+                            Estimated time: ~{Math.ceil(preview.data.totalTracks / 60)} minutes
+                          </span>
+                        )}
+                        {!showPreview && playlistUrl && preview.data && delaySeconds === 0 && (
+                          <span className="block mt-1 font-medium">
+                            Estimated time: ~{Math.ceil(preview.data.totalTracks / 30)} seconds
                           </span>
                         )}
                     </div>
                     
+                    <div className="space-y-2">
+                      <Label htmlFor="delaySeconds" className="text-sm">
+                        Speed Mode
+                      </Label>
+                      <Select
+                        value={delaySeconds.toString()}
+                        onValueChange={(value) => setDelaySeconds(parseInt(value))}
+                      >
+                        <SelectTrigger id="delaySeconds" className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">1 second delay (default)</SelectItem>
+                          <SelectItem value="0">Batch mode (fast)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-muted-foreground">
+                        {delaySeconds === 1
+                          ? "1s delay: Adds one track per second with pauses between."
+                          : "Batch mode: Tracks added as quickly as possible."}
+                      </p>
+                    </div>
 
                   </div>
                 </div>

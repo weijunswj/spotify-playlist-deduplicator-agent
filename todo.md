@@ -134,3 +134,12 @@
 - [x] Remove delay selector from UI (no longer needed)
 - [ ] Add speed metrics display (tracks/minute) - will show in real-time during job execution
 - [ ] Test with real playlist to verify speed improvement
+
+## Restore Delay Selector (User Request)
+
+- [x] Restore delay selector dropdown in UI (simplified to batch/1s only)
+- [x] Set 1s as default option
+- [x] Restore slowMode/delaySeconds logic in backend
+- [x] Keep reactive rate limiting (no proactive waits, only on 429 errors)
+- [x] Add delays AFTER successful track addition (not before)
+- [ ] Test both batch mode (0s) and 1s delay work correctly
