@@ -64,3 +64,5 @@
 - [x] Token expiration calculation is WRONG - storing ~23 hour expiry instead of Spotify's actual 1 hour expiry
 - [x] Elapsed timer starts from job creation (queue time) instead of when job starts analyzing
 - [x] Rate limit countdown not showing time remaining (only shows "Waiting for rate limit...")
+
+- [x] Elapsed timer still showing during pending phase (should only show after job starts)
