@@ -266,6 +266,18 @@ export default function Home() {
                         ))}
                       </SelectContent>
                     </Select>
+                  ) : spotifyConnection.data?.connected && playlists.isError ? (
+                    <div className="space-y-2">
+                      <Input
+                        id="playlist"
+                        placeholder="Paste Spotify playlist URL (e.g., https://open.spotify.com/playlist/...)"
+                        value={playlistUrl}
+                        onChange={(e) => setPlaylistUrl(e.target.value)}
+                      />
+                      <p className="text-sm text-yellow-600 dark:text-yellow-500">
+                        ⚠️ Couldn't load playlists (rate limit). Paste URL instead.
+                      </p>
+                    </div>
                   ) : (
                     <Input
                       id="playlist"

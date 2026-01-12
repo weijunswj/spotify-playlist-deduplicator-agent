@@ -160,3 +160,20 @@
 - [x] Track counter showing pattern: 1,2,3,504,505,506,7,8,9 (jumping to 500s intermittently)
 - [x] Found retry/error handling paths using onProgress(i, ...) instead of onProgress(i+1, ...)
 - [x] Fixed all onProgress calls to consistently use i+1 for current track number
+
+## Playlist Dropdown Greyed Out
+
+- [x] Playlist dropdown is disabled/greyed out - caused by Spotify rate limit
+- [x] Spotify connection shows connected but playlists query fails
+- [x] Root cause: Spotify API rate limit preventing playlist fetch
+- [x] Add fallback text input for manual URL entry when dropdown unavailable
+- [x] Show error message when playlists fail to load (rate limit warning)
+
+## Jobs Getting Stuck - Rate Limit Root Cause
+
+- [x] Jobs hit Spotify rate limit (429) and never recover - ROOT CAUSE FOUND
+- [x] Current code uses exponential backoff (1s, 2s, 4s, 8s, 16s, 32s, 60s max)
+- [x] Was NOT reading Spotify's Retry-After header which tells us exact wait time
+- [x] If Spotify says wait 60s but we retry after 8s, we hit rate limit again infinitely
+- [x] Now reading Retry-After header from 429 responses and respecting it
+- [x] Falls back to exponential backoff only if Retry-After header not present

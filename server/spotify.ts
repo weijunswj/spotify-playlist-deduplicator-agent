@@ -522,9 +522,23 @@ export async function createCleanedPlaylist(
           // Calculate retry delay based on error type
           let retryDelaySeconds = 120; // Default 2 minutes for general errors
           
-          // Use exponential backoff for rate limits
+          // Use exponential backoff for rate limits, but respect Retry-After header if present
           if (errorMsg.includes('rate limit') || errorMsg.includes('Too Many Requests') || error?.status === 429) {
-            retryDelaySeconds = Math.min(Math.pow(2, retries), 60);
+            // Check if Spotify provided a Retry-After header
+            const retryAfter = error?.headers?.['retry-after'] || error?.response?.headers?.['retry-after'];
+            
+            if (retryAfter) {
+              // Retry-After can be either seconds (number) or HTTP date (string)
+              const retryAfterSeconds = parseInt(retryAfter, 10);
+              if (!isNaN(retryAfterSeconds)) {
+                retryDelaySeconds = retryAfterSeconds;
+                console.log(`[createCleanedPlaylist] Spotify Retry-After header: ${retryAfterSeconds}s`);
+              }
+            } else {
+              // Fallback to exponential backoff if no Retry-After header
+              retryDelaySeconds = Math.min(Math.pow(2, retries), 60);
+              console.log(`[createCleanedPlaylist] No Retry-After header, using exponential backoff: ${retryDelaySeconds}s`);
+            }
           }
           
           const retryDelayMs = retryDelaySeconds * 1000;
