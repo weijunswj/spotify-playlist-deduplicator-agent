@@ -149,24 +149,9 @@ export class RateLimiter {
     
     let totalWaitTime = 0;
     
-    // For Spotify, check 30-second sliding window (180 requests/30s)
-    if (normalizedName === 'spotify') {
-      const now = Date.now();
-      const thirtySecondsAgo = now - 30000;
-      const recentCalls = this.spotifyCallTimestamps.filter(t => t > thirtySecondsAgo);
-      
-      // If we're at or near the 30-second limit, wait
-      if (recentCalls.length >= 175) { // Use 175 instead of 180 for safety
-        const oldestCall = recentCalls[0];
-        const waitTimeNeeded = 30000 - (now - oldestCall) + 100; // Add 100ms buffer
-        
-        if (waitTimeNeeded > 0) {
-          console.log(`[RateLimiter] Spotify 30s window: ${recentCalls.length}/180 calls, waiting ${(waitTimeNeeded/1000).toFixed(1)}s`);
-          totalWaitTime += waitTimeNeeded;
-          await new Promise(resolve => setTimeout(resolve, waitTimeNeeded));
-        }
-      }
-    }
+    // Removed 30-second sliding window check - trust Spotify SDK to handle rate limiting
+    // The SDK throws "exceeded its rate limits" errors when limits are hit
+    // We handle those gracefully with cooldown periods
     
     // Wait for per-second rate limit
     const rateLimit = this.RATE_LIMITS[normalizedName] || 1;

@@ -243,3 +243,23 @@
 - [x] Yellow countdown badge will now show for SDK-level rate limits
 - [x] Remove arbitrary 60s default - now only records cooldown when Spotify provides Retry-After header
 - [x] Clean up jobs database (deleted all jobs, error_logs, and tracks)
+
+
+## Rate Limit Frequency Investigation
+
+- [ ] User was able to process 1000+ song playlists before, now can't even load playlist dropdown
+- [ ] Audit how many API calls are made per operation (playlist load, job processing)
+- [ ] Check if rate limiter `waitIfNeeded` is blocking too aggressively
+- [ ] Check if token refresh failures are causing retries that eat quota
+- [ ] Compare current API call patterns vs when 1000-song playlists worked
+- [ ] Identify what changed that's causing excessive rate limit hits
+
+
+## Remove Pre-emptive Rate Limiting (Option 4)
+
+- [x] Remove 30-second sliding window check from rateLimiter.waitIfNeeded()
+- [x] Trust Spotify SDK to handle rate limiting (it already throws "exceeded its rate limits" errors)
+- [x] Keep 30s cooldown handling when we hit actual rate limits
+- [x] Update UI tooltips to show accurate status ("All operations will automatically resume after cooldown")
+- [x] Verify jobs auto-resume gracefully after cooldown expires - Confirmed: waitIfNeeded called before every API call, respects cooldown
+- [ ] Test that 1000+ song playlists work again - Ready for user testing

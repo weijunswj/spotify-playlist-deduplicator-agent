@@ -168,7 +168,7 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <p className="text-gray-400 text-sm">
-                  Tracks are added one-by-one as fast as possible. Reactive rate limiting ensures no API errors.
+                  Tracks are added one-by-one as fast as possible. Automatically pauses and resumes if Spotify rate limits are hit.
                 </p>
               </CardContent>
             </Card>
@@ -260,7 +260,7 @@ export default function Home() {
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1 ml-4">
-                      Jobs will automatically resume when rate limit clears
+                      All operations will automatically resume after cooldown. No action needed.
                     </p>
                   </div>
                 )}
@@ -298,7 +298,7 @@ export default function Home() {
                         onChange={(e) => setPlaylistUrl(e.target.value)}
                       />
                       <p className="text-sm text-yellow-600 dark:text-yellow-500">
-                        ⚠️ Couldn't load playlists (rate limit). Paste URL instead.
+                        ⚠️ Spotify rate limited. Paste playlist URL instead or wait {rateLimits.data?.spotify.remainingSeconds || 30}s.
                       </p>
                     </div>
                   ) : (
