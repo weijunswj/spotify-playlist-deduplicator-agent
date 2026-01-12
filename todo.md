@@ -148,3 +148,9 @@
 
 - [x] Update backend validation to allow delaySeconds = 0 (for batch mode)
 - [ ] Test batch mode works without validation error
+
+## Fix Progress Bar Jumping Issue
+
+- [x] Track counter jumping between different ranges (100s → 500s → back to 100s) instead of counting sequentially
+- [x] Fixed mismatch: status message showed i+2 but progress callback received i+1
+- [x] Now both status message and progress use i+1 for consistency

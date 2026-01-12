@@ -444,7 +444,7 @@ export async function createCleanedPlaylist(
           
           // Report progress after adding track
           if (onProgress) {
-            const statusMsg = `Adding track ${i + 2}/${validTrackIds.length}...`;
+            const statusMsg = `Adding track ${i + 1}/${validTrackIds.length}...`;
             await onProgress(i + 1, validTrackIds.length, statusMsg);
           }
         } catch (error: any) {
