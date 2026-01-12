@@ -39,8 +39,8 @@ export default function Home() {
   });
   
   const playlists = trpc.spotify.getUserPlaylists.useQuery(undefined, {
-    enabled: isAuthenticated && (spotifyConnection.data?.connected || false),
-    staleTime: 5 * 60 * 1000, // Cache for 5 minutes to avoid excessive API calls
+    enabled: false, // Manual fetch only - prevents automatic rate limit hits
+    staleTime: Infinity, // Cache forever until user manually refreshes
     retry: false // Don't retry on rate limit errors
   });
   const getAuthUrl = trpc.spotify.getAuthUrl.useQuery(undefined, {
@@ -271,38 +271,63 @@ export default function Home() {
                   <Label htmlFor="playlist">Select Playlist</Label>
                   {/* Priority: Show dropdown if we have data (even if cached), then check loading/error states */}
                   {spotifyConnection.data?.connected && playlists.data ? (
-                    <Select value={playlistUrl} onValueChange={setPlaylistUrl}>
-                      <SelectTrigger id="playlist">
-                        <SelectValue placeholder="Choose a playlist..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {playlists.data.map((playlist) => (
-                          <SelectItem key={playlist.id} value={`https://open.spotify.com/playlist/${playlist.id}`}>
-                            <div className="flex items-center gap-2">
-                              <span>{playlist.name}</span>
-                              <span className="text-xs text-muted-foreground">({playlist.trackCount} tracks)</span>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <div className="space-y-2">
+                      <Select value={playlistUrl} onValueChange={setPlaylistUrl}>
+                        <SelectTrigger id="playlist">
+                          <SelectValue placeholder="Choose a playlist..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {playlists.data.map((playlist) => (
+                            <SelectItem key={playlist.id} value={`https://open.spotify.com/playlist/${playlist.id}`}>
+                              <div className="flex items-center gap-2">
+                                <span>{playlist.name}</span>
+                                <span className="text-xs text-muted-foreground">({playlist.trackCount} tracks)</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => playlists.refetch()}
+                        disabled={playlists.isFetching}
+                        className="w-full"
+                      >
+                        {playlists.isFetching ? "Refreshing..." : "Refresh Playlists"}
+                      </Button>
+                    </div>
                   ) : spotifyConnection.data?.connected && playlists.isLoading ? (
                     <Input
                       id="playlist"
                       placeholder="Loading playlists..."
                       disabled
                     />
-                  ) : spotifyConnection.data?.connected && playlists.isError ? (
+                  ) : spotifyConnection.data?.connected ? (
                     <div className="space-y-2">
-                      <Input
-                        id="playlist"
-                        placeholder="Paste Spotify playlist URL (e.g., https://open.spotify.com/playlist/...)"
-                        value={playlistUrl}
-                        onChange={(e) => setPlaylistUrl(e.target.value)}
-                      />
-                      <p className="text-sm text-yellow-600 dark:text-yellow-500">
-                        ⚠️ Spotify rate limited. Paste playlist URL instead or wait {rateLimits.data?.spotify.remainingSeconds || 30}s.
-                      </p>
+                      <div className="flex gap-2">
+                        <Input
+                          id="playlist"
+                          placeholder="Paste Spotify playlist URL or click button to load dropdown"
+                          value={playlistUrl}
+                          onChange={(e) => setPlaylistUrl(e.target.value)}
+                          className="flex-1"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => playlists.refetch()}
+                          disabled={playlists.isFetching}
+                        >
+                          {playlists.isFetching ? "Loading..." : "Load Playlists"}
+                        </Button>
+                      </div>
+                      {playlists.isError && (
+                        <p className="text-sm text-yellow-600 dark:text-yellow-500">
+                          ⚠️ Couldn't load playlists. Use URL input or try again in {rateLimits.data?.spotify.remainingSeconds || 30}s.
+                        </p>
+                      )}
                     </div>
                   ) : (
                     <Input

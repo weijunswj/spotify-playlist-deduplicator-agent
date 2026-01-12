@@ -277,3 +277,31 @@
 - [x] Fix playlist selector to show dropdown when playlists data exists (from cache)
 - [x] Change logic from checking `playlists.isError` to checking `playlists.data` existence
 - [x] Show dropdown whenever we have playlist data, regardless of whether last fetch had error
+
+
+## Dropdown Still Not Showing After Refresh - ROOT CAUSE FOUND
+
+- [x] Investigate: User has NEVER successfully loaded playlists (always rate limited)
+- [x] React Query cache requires at least ONE successful fetch to have data
+- [x] User is stuck in rate limit loop - every page load triggers new fetch which hits rate limit
+- [ ] Solution: User needs to disconnect and reconnect Spotify to reset rate limit state
+- [ ] Or wait 5+ minutes without touching the page to let rate limit fully expire
+
+
+## Solution: Make Playlist Fetch Manual
+
+- [x] Change playlists query to `enabled: false` (manual fetch only)
+- [x] Add "Load Playlists" button that user clicks when ready
+- [x] This prevents automatic fetching on every page load
+- [x] User can control when to fetch and avoid rate limits
+- [x] URL input remains as fallback option
+- [x] Show "Refresh Playlists" button when dropdown is visible
+- [x] Update placeholder text to guide users to click button
+
+
+## Infinite Cache for Playlists
+
+- [x] Change staleTime from 5 minutes to Infinity
+- [x] Playlists will stay cached forever until user clicks refresh button
+- [x] Eliminates all automatic refetching that could trigger rate limits
+- [x] User has full control over when to fetch fresh data
