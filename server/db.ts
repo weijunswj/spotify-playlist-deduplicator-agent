@@ -17,7 +17,7 @@ function createPool(): mysql.Pool {
     throw new Error("DATABASE_URL not configured");
   }
 
-  console.log("[Database] Creating connection pool...");
+  // Creating connection pool...
   
   const pool = mysql.createPool({
     uri: process.env.DATABASE_URL,
@@ -40,7 +40,7 @@ function createPool(): mysql.Pool {
   // Note: mysql2/promise Pool doesn't emit 'error' events
   // Errors are handled per-connection when acquired from pool
 
-  console.log("[Database] Connection pool created successfully");
+  // Connection pool created
   return pool;
 }
 
@@ -64,7 +64,7 @@ async function healthCheck(): Promise<boolean> {
     await connection.ping();
     connection.release();
     _lastHealthCheck = now;
-    console.log('[Database] Health check passed');
+    // Health check passed
     return true;
   } catch (error) {
     console.error('[Database] Health check failed:', error);
@@ -94,7 +94,7 @@ export async function getDb() {
   if (!_db) {
     try {
       _db = drizzle(_pool);
-      console.log("[Database] Drizzle ORM initialized with connection pool");
+      // Drizzle ORM initialized
     } catch (error) {
       console.error("[Database] Failed to initialize Drizzle:", error);
       return null;
@@ -123,7 +123,7 @@ export async function getDb() {
       _pool = createPool();
       _db = drizzle(_pool);
       _lastHealthCheck = Date.now();
-      console.log('[Database] Pool recreated successfully');
+      // Pool recreated
     } catch (error) {
       console.error('[Database] Failed to recreate pool:', error);
       return null;

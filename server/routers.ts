@@ -29,10 +29,7 @@ export const appRouter = router({
       // Force HTTPS for Manus proxy (it terminates SSL)
       const host = ctx.req.headers.host;
       const origin = `https://${host}`;
-      console.log('[getAuthUrl] Request host:', host);
-      console.log('[getAuthUrl] Origin:', origin);
       const result = { url: getSpotifyAuthUrl(state, origin), state };
-      console.log('[getAuthUrl] Generated auth URL:', result.url);
       return result;
     }),
     
@@ -200,11 +197,8 @@ export const appRouter = router({
             playlistName = playlist.name;
           }
         } catch (error) {
-          console.warn(`[startJob] Failed to fetch playlist name`);
+          // Failed to fetch playlist name
         }
-        
-        // Create job record
-        console.log(`[startJob] Creating job for user ${ctx.user.id}, playlist: ${input.playlistUrl}`);
         const jobId = await createJob({
           userId: ctx.user.id,
           playlistUrl: input.playlistUrl,
@@ -214,27 +208,22 @@ export const appRouter = router({
           status: 'pending',
           playlistName,
         });
-        console.log(`[startJob] Created job ${jobId}`);
+        // Job created
         
         // Enqueue job for sequential processing (prevents concurrent race conditions)
-        console.log(`[startJob] Importing jobQueue...`);
         const { jobQueue } = await import('./jobQueue');
-        console.log(`[startJob] Getting queue status for job ${jobId}...`);
         const queueStatus = await jobQueue.getQueueStatus(jobId);
-        console.log(`[startJob] Queue status: isProcessing=${queueStatus.isProcessing}, position=${queueStatus.queuePosition}`);
         if (queueStatus.queuePosition >= 1) {
           const message = queueStatus.queuePosition === 1 
             ? 'Next in queue...'
             : `Waiting in queue... (position ${queueStatus.queuePosition})`;
           await updateJob(jobId, { statusMessage: message });
         }
-        console.log(`[startJob] Starting queue processing...`);
-        await jobQueue.startProcessing();
-        console.log(`[startJob] Queue processing started`);
+          await jobQueue.startProcessing();
         
         // Update initial progress
         await updateJob(jobId, { progress: 5 });
-        console.log(`[startJob] Returning jobId ${jobId}`);
+        // Returning job ID
         
         return { jobId };
       }),

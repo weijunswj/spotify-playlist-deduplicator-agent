@@ -222,3 +222,10 @@
 - [x] Changed from 3-attempt limit to 5-day timeout for job-level retry
 - [x] Jobs now retry indefinitely with exponential backoff (1m, 5m, 15m, 30m capped) until 5-day timeout
 - [x] Updated UI to remove "X/3" display and show 5-day timeout message
+
+
+## Rate Limit Badge Not Showing
+
+- [x] Rate limit badge not appearing even when rate limited - Fixed by always recording cooldown even without Retry-After header
+- [x] getUserPlaylists now defaults to 60s cooldown when Spotify doesn't provide Retry-After header
+- [x] Clean up excessive console logs (removed 50+ verbose logs from auth, database, job queue)
