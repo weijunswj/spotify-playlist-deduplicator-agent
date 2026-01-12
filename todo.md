@@ -70,3 +70,5 @@
 - [x] Job stuck at 111 tracks - countdown loop causing too many DB updates and blocking track addition (reverted to single update, client handles countdown)
 
 - [x] Pending to analyzing transition taking too long (moved updateQueuePositions to async after job starts)
+
+- [x] Make main blue progress bar move smoothly during playlist creation (60-95% range based on tracks added)

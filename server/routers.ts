@@ -469,10 +469,15 @@ export async function processJob(jobId: number, input: any, userId: number) {
           await checkCancelled();
           // Update progress and status message in real-time
           console.log(`[Job ${jobId}] ${statusMessage}`);
+          
+          // Calculate dynamic progress: 60% (start) + 35% * (current/total) = 60-95%
+          const playlistProgress = 60 + Math.floor(35 * (current / total));
+          
           await updateJob(jobId, {
             currentTrackCount: current,
             totalTrackCount: total,
-            statusMessage
+            statusMessage,
+            progress: playlistProgress
           });
         },
         async () => {
