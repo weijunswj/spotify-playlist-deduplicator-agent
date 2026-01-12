@@ -408,11 +408,9 @@ export async function createCleanedPlaylist(
     throw new Error('No valid track IDs to add to playlist');
   }
   
-  console.log(`[createCleanedPlaylist] Adding ${validTrackIds.length} tracks to playlist "${cleanedName}" (slowMode: ${slowMode})`);
+  console.log(`[createCleanedPlaylist] Adding ${validTrackIds.length} tracks to playlist "${cleanedName}"`);
   
-  if (slowMode) {
-    // Slow mode: Add 1 track per API call with custom delay
-    console.log(`[createCleanedPlaylist] Slow mode enabled: adding 1 track per call with ${delaySeconds}s delay`);
+  // Add tracks one-by-one as fast as possible, only pause on actual rate limit errors
     for (let i = 0; i < validTrackIds.length; i++) {
       const trackId = validTrackIds[i];
       const uri = `spotify:track:${trackId}`;
@@ -431,20 +429,12 @@ export async function createCleanedPlaylist(
           }
         }
         try {
-          const waitTime = await rateLimiter.waitIfNeeded('spotify');
-          // Rate limiter wait is handled silently - client shows countdown for user-configured delays
+          // No proactive rate limiting - add track immediately
           await spotify.playlists.addItemsToPlaylist(playlist.id, [uri]);
-          rateLimiter.recordCall('spotify');
           success = true;
           
-          if ((i + 1) % 10 === 0) {
+          if ((i + 1) % 100 === 0 || (i + 1) === validTrackIds.length) {
             console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks`);
-          }
-          
-          // Custom delay between tracks (except for last track)
-          if (i < validTrackIds.length - 1 && delaySeconds > 0) {
-            // Client handles countdown display, just wait here
-            await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
           }
           
           // Report progress after adding track
@@ -490,10 +480,11 @@ export async function createCleanedPlaylist(
             // If refresh failed or not available, fall through to 2-minute retry
           }
           
-          // Handle rate limiting - use standard 2-minute retry like other errors
-          // (Rate limits typically recover within minutes, so 2-min retry is appropriate)
+          // Handle rate limiting - exponential backoff
           if (errorMsg.includes('rate limit') || errorMsg.includes('Too Many Requests') || error?.status === 429) {
-            console.log(`[createCleanedPlaylist] Rate limit hit (retry ${retries + 1}), waiting 2 minutes...`);
+            // Exponential backoff: 1s, 2s, 4s, 8s, 16s, 32s, 60s (max)
+            const backoffSeconds = Math.min(Math.pow(2, retries), 60);
+            console.log(`[createCleanedPlaylist] Rate limit hit (retry ${retries + 1}), waiting ${backoffSeconds}s...`);
             console.log(`[createCleanedPlaylist] Track ${i + 1}/${validTrackIds.length}: Rate limit exceeded`);
             
             // Log rate limit error
@@ -523,50 +514,31 @@ export async function createCleanedPlaylist(
             });
           }
           
-          // Always retry with 2-minute delay (no max attempts)
-          const retryDelayMs = 120000; // 2 minutes
+          // Calculate retry delay based on error type
+          let retryDelaySeconds = 120; // Default 2 minutes for general errors
+          
+          // Use exponential backoff for rate limits
+          if (errorMsg.includes('rate limit') || errorMsg.includes('Too Many Requests') || error?.status === 429) {
+            retryDelaySeconds = Math.min(Math.pow(2, retries), 60);
+          }
+          
+          const retryDelayMs = retryDelaySeconds * 1000;
+          const minutes = Math.floor(retryDelaySeconds / 60);
+          const seconds = retryDelaySeconds % 60;
+          const timeStr = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
           
           // Show retry message once (client will handle countdown)
           if (onProgress) {
-            const statusMsg = `Retrying in 2m 0s...`;
+            const statusMsg = `Retrying in ${timeStr}...`;
             await onProgress(i, validTrackIds.length, statusMsg);
           }
           
-          console.log(`[createCleanedPlaylist] Waiting 2 minutes before retry...`);
+          console.log(`[createCleanedPlaylist] Waiting ${timeStr} before retry...`);
           await new Promise(resolve => setTimeout(resolve, retryDelayMs));
         }
       }
     }
-    console.log(`[createCleanedPlaylist] Slow mode complete: ${validTrackIds.length} tracks added`);
-  } else {
-    // Fast mode: Add tracks in batches of 100
-    const batchSize = 100;
-    for (let i = 0; i < validTrackIds.length; i += batchSize) {
-      const batch = validTrackIds.slice(i, i + batchSize);
-      const uris = batch.map(id => `spotify:track:${id}`);
-      
-      const batchNum = Math.floor(i / batchSize) + 1;
-      console.log(`[createCleanedPlaylist] Adding batch ${batchNum} (${batch.length} tracks)`);
-      
-      try {
-        await rateLimiter.waitIfNeeded('spotify');
-        await spotify.playlists.addItemsToPlaylist(playlist.id, uris);
-        rateLimiter.recordCall('spotify');
-        
-        // Report progress
-        if (onProgress) {
-          const tracksAdded = Math.min(i + batchSize, validTrackIds.length);
-          const statusMsg = `Adding tracks in batch mode: ${tracksAdded}/${validTrackIds.length}...`;
-          await onProgress(tracksAdded, validTrackIds.length, statusMsg);
-        }
-        
-        console.log(`[createCleanedPlaylist] Batch ${batchNum} added successfully`);
-      } catch (error) {
-        console.error(`[createCleanedPlaylist] Error adding batch ${batchNum}:`, error);
-        throw error;
-      }
-    }
-  }
+    console.log(`[createCleanedPlaylist] Complete: ${validTrackIds.length} tracks added`);
   
   return {
     id: playlist.id,

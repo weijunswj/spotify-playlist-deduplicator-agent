@@ -125,3 +125,12 @@
 - [x] Add status messages: "Fetching playlist tracks..." → "Analyzing X tracks..." → "Detecting duplicates..." → "Found X duplicates"
 - [x] Map analysis progress (0-100) to job progress (10-60) correctly
 - [x] Verify progress bar moves smoothly in UI during analysis (UI already reads job.progress and job.statusMessage)
+
+## Rate Limit Optimization (Speed Improvement)
+
+- [x] Remove artificial delays (slowMode, delaySeconds) from backend
+- [ ] Remove slowMode and delaySeconds columns from database schema
+- [x] Implement reactive rate limiting (only pause on 429 errors with exponential backoff)
+- [x] Remove delay selector from UI (no longer needed)
+- [ ] Add speed metrics display (tracks/minute) - will show in real-time during job execution
+- [ ] Test with real playlist to verify speed improvement

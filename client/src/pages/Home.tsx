@@ -17,7 +17,6 @@ export default function Home() {
   const [, setLocation] = useLocation();
   
   const [playlistUrl, setPlaylistUrl] = useState("");
-  const [delaySeconds, setDelaySeconds] = useState(1); // 0 = batch mode, 1-5 = slow mode with delay
   const [showPreview, setShowPreview] = useState(false);
   
   const preview = trpc.playlist.previewPlaylist.useQuery(
@@ -93,8 +92,8 @@ export default function Home() {
     startJob.mutate({
       playlistUrl,
       removeUnavailable: false,
-      slowMode: delaySeconds > 0, // Batch mode when 0, slow mode when 1-5
-      delaySeconds: delaySeconds > 0 ? delaySeconds : 1 // Use 1 as fallback for batch mode
+      slowMode: false, // No longer used - always fast mode
+      delaySeconds: 0 // No longer used - no artificial delays
     });
   };
   
@@ -165,8 +164,8 @@ export default function Home() {
                 <CardTitle>Preserve Order</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  Tracks are added one-by-one with delays to preserve chronological order in Spotify.
+                <p className="text-gray-400 text-sm">
+                  Tracks are added one-by-one as fast as possible. Reactive rate limiting ensures no API errors.
                 </p>
               </CardContent>
             </Card>
@@ -321,46 +320,16 @@ export default function Home() {
                         Track Addition Mode
                       </Label>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Choose between fast batch mode or slow mode with delays to preserve chronological order in Spotify.
+                        Tracks are added as fast as possible. The system automatically handles rate limits.
                       </p>
-                        {!showPreview && playlistUrl && preview.data && delaySeconds > 0 && (
+                        {!showPreview && playlistUrl && preview.data && (
                           <span className="block mt-1 font-medium">
-                            Estimated time: {Math.ceil(preview.data.totalTracks * delaySeconds / 60)} minutes
-                          </span>
-                        )}
-                        {!showPreview && playlistUrl && preview.data && delaySeconds === 0 && (
-                          <span className="block mt-1 font-medium">
-                            Estimated time: ~{Math.ceil(preview.data.totalTracks / 100)} seconds (batch mode)
+                            Estimated time: ~{Math.ceil(preview.data.totalTracks / 30)} seconds for {preview.data.totalTracks} tracks
                           </span>
                         )}
                     </div>
                     
-                    <div className="space-y-2">
-                      <Label htmlFor="delaySeconds" className="text-sm">
-                        Delay between tracks
-                      </Label>
-                      <Select
-                        value={delaySeconds.toString()}
-                        onValueChange={(value) => setDelaySeconds(parseInt(value))}
-                      >
-                        <SelectTrigger id="delaySeconds" className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="0">Batch mode (fast, 100 tracks at once)</SelectItem>
-                          <SelectItem value="1">1 second delay (default, recommended)</SelectItem>
-                          <SelectItem value="2">2 seconds delay</SelectItem>
-                          <SelectItem value="3">3 seconds delay</SelectItem>
-                          <SelectItem value="4">4 seconds delay</SelectItem>
-                          <SelectItem value="5">5 seconds delay (safest)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-muted-foreground">
-                        {delaySeconds === 0 
-                          ? "Batch mode: Fast creation but chronological order may not be preserved in Spotify."
-                          : "Slow mode: Preserves chronological order. Increase delay if 'Recently added' sorting doesn't work."}
-                      </p>
-                    </div>
+
                   </div>
                 </div>
                 
