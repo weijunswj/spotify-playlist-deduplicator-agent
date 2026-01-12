@@ -160,6 +160,12 @@ export const appRouter = router({
       return rateLimiter.getUsageStats();
     }),
     
+    // Get database connection pool statistics
+    getDbPoolStats: publicProcedure.query(async () => {
+      const { getPoolStats } = await import('./db');
+      return getPoolStats();
+    }),
+    
     // Start a new playlist cleaning job
     startJob: protectedProcedure
       .input(z.object({

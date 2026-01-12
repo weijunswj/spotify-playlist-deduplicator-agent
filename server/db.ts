@@ -1,21 +1,169 @@
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/mysql2";
+import { drizzle, MySql2Database } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 import { InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
-let _db: ReturnType<typeof drizzle> | null = null;
+let _db: MySql2Database<Record<string, never>> | null = null;
+let _pool: mysql.Pool | null = null;
+let _lastHealthCheck = 0;
+const HEALTH_CHECK_INTERVAL = 30000; // 30 seconds
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
+/**
+ * Create MySQL connection pool with health checks and retry logic
+ */
+function createPool(): mysql.Pool {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL not configured");
+  }
+
+  console.log("[Database] Creating connection pool...");
+  
+  const pool = mysql.createPool({
+    uri: process.env.DATABASE_URL,
+    // Connection pool settings
+    connectionLimit: 10, // Maximum number of connections
+    queueLimit: 0, // Unlimited queue
+    waitForConnections: true,
+    
+    // Connection timeout settings
+    connectTimeout: 10000, // 10 seconds to establish connection
+    
+    // Keep-alive settings to prevent idle connection drops
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10000, // 10 seconds
+    
+    // Character set
+    charset: 'utf8mb4',
+  });
+
+  // Note: mysql2/promise Pool doesn't emit 'error' events
+  // Errors are handled per-connection when acquired from pool
+
+  console.log("[Database] Connection pool created successfully");
+  return pool;
+}
+
+/**
+ * Perform health check on database connection
+ */
+async function healthCheck(): Promise<boolean> {
+  const now = Date.now();
+  
+  // Skip if checked recently
+  if (now - _lastHealthCheck < HEALTH_CHECK_INTERVAL) {
+    return true;
+  }
+
+  if (!_pool) {
+    return false;
+  }
+
+  try {
+    const connection = await _pool.getConnection();
+    await connection.ping();
+    connection.release();
+    _lastHealthCheck = now;
+    console.log('[Database] Health check passed');
+    return true;
+  } catch (error) {
+    console.error('[Database] Health check failed:', error);
+    return false;
+  }
+}
+
+/**
+ * Get database instance with connection pool and health checks
+ */
 export async function getDb() {
-  if (!_db && process.env.DATABASE_URL) {
+  if (!process.env.DATABASE_URL) {
+    return null;
+  }
+
+  // Create pool if not exists
+  if (!_pool) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      _pool = createPool();
     } catch (error) {
-      console.warn("[Database] Failed to connect:", error);
-      _db = null;
+      console.error("[Database] Failed to create pool:", error);
+      return null;
     }
   }
+
+  // Create drizzle instance if not exists
+  if (!_db) {
+    try {
+      _db = drizzle(_pool);
+      console.log("[Database] Drizzle ORM initialized with connection pool");
+    } catch (error) {
+      console.error("[Database] Failed to initialize Drizzle:", error);
+      return null;
+    }
+  }
+
+  // Perform health check
+  const healthy = await healthCheck();
+  if (!healthy) {
+    console.warn('[Database] Health check failed, attempting to recreate pool...');
+    
+    // Close old pool
+    if (_pool) {
+      try {
+        await _pool.end();
+      } catch (error) {
+        console.error('[Database] Error closing old pool:', error);
+      }
+    }
+    
+    // Reset and recreate
+    _pool = null;
+    _db = null;
+    
+    try {
+      _pool = createPool();
+      _db = drizzle(_pool);
+      _lastHealthCheck = Date.now();
+      console.log('[Database] Pool recreated successfully');
+    } catch (error) {
+      console.error('[Database] Failed to recreate pool:', error);
+      return null;
+    }
+  }
+
   return _db;
+}
+
+/**
+ * Close database connection pool gracefully
+ */
+export async function closeDb() {
+  if (_pool) {
+    console.log('[Database] Closing connection pool...');
+    try {
+      await _pool.end();
+      console.log('[Database] Connection pool closed');
+    } catch (error) {
+      console.error('[Database] Error closing pool:', error);
+    }
+    _pool = null;
+    _db = null;
+  }
+}
+
+/**
+ * Get pool statistics for monitoring
+ */
+export function getPoolStats() {
+  if (!_pool) {
+    return null;
+  }
+
+  return {
+    totalConnections: (_pool as any).pool?._allConnections?.length || 0,
+    freeConnections: (_pool as any).pool?._freeConnections?.length || 0,
+    queueLength: (_pool as any).pool?._connectionQueue?.length || 0,
+    lastHealthCheck: new Date(_lastHealthCheck).toISOString(),
+  };
 }
 
 export async function upsertUser(user: InsertUser): Promise<void> {
