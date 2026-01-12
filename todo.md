@@ -263,3 +263,10 @@
 - [x] Update UI tooltips to show accurate status ("All operations will automatically resume after cooldown")
 - [x] Verify jobs auto-resume gracefully after cooldown expires - Confirmed: waitIfNeeded called before every API call, respects cooldown
 - [ ] Test that 1000+ song playlists work again - Ready for user testing
+
+## Critical Bug - getUserPlaylists Still Calling waitIfNeeded
+
+- [x] Remove `waitIfNeeded` call from `getUserPlaylists` - it's pre-emptively blocking requests
+- [x] Only keep `waitIfNeeded` in `createCleanedPlaylist` where we add tracks in bulk
+- [x] Let getUserPlaylists call Spotify API directly and handle errors naturally
+- [x] Add 5-minute cache to playlists query to prevent repeated API calls

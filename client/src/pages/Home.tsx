@@ -39,7 +39,9 @@ export default function Home() {
   });
   
   const playlists = trpc.spotify.getUserPlaylists.useQuery(undefined, {
-    enabled: isAuthenticated && (spotifyConnection.data?.connected || false)
+    enabled: isAuthenticated && (spotifyConnection.data?.connected || false),
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes to avoid excessive API calls
+    retry: false // Don't retry on rate limit errors
   });
   const getAuthUrl = trpc.spotify.getAuthUrl.useQuery(undefined, {
     enabled: false // Only fetch when needed

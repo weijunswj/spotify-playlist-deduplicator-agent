@@ -69,8 +69,8 @@ export async function getUserProfile(accessToken: string) {
 export async function getUserPlaylists(accessToken: string) {
   const spotify = createSpotifyClient(accessToken);
   
-  // Respect rate limits before making API call
-  await rateLimiter.waitIfNeeded('spotify');
+  // No pre-emptive rate limiting - let Spotify SDK handle it
+  // We'll catch and handle rate limit errors if they occur
   
   try {
     const playlists = await spotify.currentUser.playlists.playlists(50);
