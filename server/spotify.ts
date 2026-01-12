@@ -523,17 +523,14 @@ export async function createCleanedPlaylist(
           // Always retry with 2-minute delay (no max attempts)
           const retryDelayMs = 120000; // 2 minutes
           
-          // Show countdown during 2-minute retry delay (update every second)
-          for (let countdown = 120; countdown > 0; countdown--) {
-            if (onProgress) {
-              const minutes = Math.floor(countdown / 60);
-              const seconds = countdown % 60;
-              const timeStr = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
-              const statusMsg = `Retrying in ${timeStr}...`;
-              await onProgress(i, validTrackIds.length, statusMsg);
-            }
-            await new Promise(resolve => setTimeout(resolve, 1000)); // Update every second
+          // Show retry message once (client will handle countdown)
+          if (onProgress) {
+            const statusMsg = `Retrying in 2m 0s...`;
+            await onProgress(i, validTrackIds.length, statusMsg);
           }
+          
+          console.log(`[createCleanedPlaylist] Waiting 2 minutes before retry...`);
+          await new Promise(resolve => setTimeout(resolve, retryDelayMs));
         }
       }
     }

@@ -72,3 +72,10 @@
 - [x] Pending to analyzing transition taking too long (moved updateQueuePositions to async after job starts)
 
 - [x] Make main blue progress bar move smoothly during playlist creation (60-95% range based on tracks added)
+
+## Critical Bug - Job Hanging at Random Track Numbers
+
+- [x] Job stuck at song 384 with "Waiting for rate limit 1s" permanently - Fixed retry countdown loop causing hang
+- [x] Add watchdog system to detect when job hasn't progressed in 5 minutes
+- [x] Add comprehensive logging to show what's causing the hang (token refresh, rate limit, API error)
+- [ ] Investigate token refresh mechanism - may not be working at all (watchdog will help diagnose)

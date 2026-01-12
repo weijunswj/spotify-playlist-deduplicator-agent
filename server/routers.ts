@@ -4,6 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { getErrorLogsByJobId } from "./errorLogsDb";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
+import { startWatchdog, stopWatchdog, updateProgress } from "./jobWatchdog";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -342,6 +343,9 @@ export async function processJob(jobId: number, input: any, userId: number) {
   }, JOB_TIMEOUT);
   
   try {
+    // Start watchdog monitoring for this job
+    startWatchdog(jobId);
+    
     // Get Spotify access token from database
     const { getValidSpotifyToken } = await import('./spotifyAuth');
     const accessToken = await getValidSpotifyToken(userId);
@@ -468,7 +472,10 @@ export async function processJob(jobId: number, input: any, userId: number) {
           // Check for cancellation during playlist creation
           await checkCancelled();
           // Update progress and status message in real-time
-          console.log(`[Job ${jobId}] ${statusMessage}`);
+          console.log(`[Job ${jobId}] Track ${current}/${total}: ${statusMessage}`);
+          
+          // Update watchdog progress tracker
+          updateProgress(jobId, current);
           
           // Calculate dynamic progress: 60% (start) + 35% * (current/total) = 60-95%
           const playlistProgress = 60 + Math.floor(35 * (current / total));
@@ -515,12 +522,15 @@ export async function processJob(jobId: number, input: any, userId: number) {
       completedAt: new Date(),
     });  } catch (error: any) {
     clearTimeout(timeoutId);
+    stopWatchdog(jobId);
     console.error(`[Job ${jobId}] Error:`, error);
     await updateJob(jobId, {
       status: 'failed',
       errorMessage: error.message || 'Unknown error',
       completedAt: new Date(),
     });
+  } finally {
+    stopWatchdog(jobId);
   }
 }
 

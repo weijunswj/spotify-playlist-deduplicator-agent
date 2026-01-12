@@ -81,6 +81,11 @@ async function startServer() {
     import('../scheduledCleanup').then(({ startScheduledCleanup }) => {
       startScheduledCleanup();
     }).catch(console.error);
+    
+    // Start watchdog timer for stuck job detection
+    import('../jobWatchdog').then(({ startWatchdogTimer }) => {
+      startWatchdogTimer();
+    }).catch(console.error);
   });
 }
 

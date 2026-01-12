@@ -118,6 +118,9 @@ export async function refreshAccessToken(refreshToken: string): Promise<{
   accessToken: string;
   expiresIn: number;
 }> {
+  console.log('[refreshAccessToken] Starting token refresh...');
+  console.log('[refreshAccessToken] Refresh token length:', refreshToken?.length || 0);
+  
   const response = await fetch('https://accounts.spotify.com/api/token', {
     method: 'POST',
     headers: {
@@ -130,11 +133,18 @@ export async function refreshAccessToken(refreshToken: string): Promise<{
     })
   });
   
+  console.log('[refreshAccessToken] Response status:', response.status);
+  
   if (!response.ok) {
-    throw new Error('Failed to refresh token');
+    const errorText = await response.text();
+    console.error('[refreshAccessToken] Failed to refresh token:', errorText);
+    throw new Error(`Failed to refresh token: ${response.status} ${errorText}`);
   }
   
   const data = await response.json();
+  console.log('[refreshAccessToken] Token refreshed successfully');
+  console.log('[refreshAccessToken] New access token length:', data.access_token?.length || 0);
+  console.log('[refreshAccessToken] Expires in:', data.expires_in, 'seconds');
   
   return {
     accessToken: data.access_token,
@@ -211,15 +221,26 @@ export async function getValidSpotifyToken(userId: number): Promise<string | nul
   // Refresh token proactively 5 minutes before expiration to avoid mid-operation failures
   const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60 * 1000);
   
+  console.log('[getValidSpotifyToken] Token check:', {
+    userId,
+    expiresAt: token.expiresAt,
+    now,
+    fiveMinutesFromNow,
+    needsRefresh: fiveMinutesFromNow >= token.expiresAt
+  });
+  
   // Check if token is expired or will expire soon
   if (fiveMinutesFromNow >= token.expiresAt) {
+    console.log('[getValidSpotifyToken] Token needs refresh (expires soon or expired)');
     // Try to refresh
     if (!token.refreshToken) {
+      console.error('[getValidSpotifyToken] No refresh token available, deleting token');
       await db.delete(spotifyTokens).where(eq(spotifyTokens.id, token.id));
       return null;
     }
     
     try {
+      console.log('[getValidSpotifyToken] Calling refreshAccessToken...');
       const { accessToken, expiresIn } = await refreshAccessToken(token.refreshToken);
       // Force 1-hour expiry (Spotify tokens always expire in 1 hour)
       const SPOTIFY_TOKEN_EXPIRY_SECONDS = 3600;
@@ -234,9 +255,12 @@ export async function getValidSpotifyToken(userId: number): Promise<string | nul
         })
         .where(eq(spotifyTokens.id, token.id));
       
+      console.log('[getValidSpotifyToken] Token refreshed and updated in database');
+      console.log('[getValidSpotifyToken] New expiry:', newExpiresAt);
       return accessToken;
     } catch (error) {
       // Refresh failed, delete token
+      console.error('[getValidSpotifyToken] Token refresh failed:', error);
       await db.delete(spotifyTokens).where(eq(spotifyTokens.id, token.id));
       return null;
     }
