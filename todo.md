@@ -108,3 +108,7 @@
 
 - [x] Remove redundant "Waiting for rate limit Xs" status message from spotify.ts
 - [x] Change live countdown from "Next track in Xm Ys" to "Waiting for rate limit: Xm Ys"
+
+## Bug - Old Rate Limit Message Still Appearing
+
+- [x] Find and remove remaining "Waiting for rate limit (Xs)" messages appearing after countdown (removed from rate limiter)

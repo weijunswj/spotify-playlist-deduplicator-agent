@@ -421,11 +421,7 @@ export async function createCleanedPlaylist(
         }
         try {
           const waitTime = await rateLimiter.waitIfNeeded('spotify');
-          if (waitTime > 1000 && onProgress) {
-            // Show rate limit wait message if waiting more than 1 second
-            const waitSeconds = Math.ceil(waitTime / 1000);
-            await onProgress(i, validTrackIds.length, `Waiting for rate limit (${waitSeconds}s)...`);
-          }
+          // Rate limiter wait is handled silently - client shows countdown for user-configured delays
           await spotify.playlists.addItemsToPlaylist(playlist.id, [uri]);
           rateLimiter.recordCall('spotify');
           success = true;
