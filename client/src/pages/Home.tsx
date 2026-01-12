@@ -19,11 +19,33 @@ export default function Home() {
   const [playlistUrl, setPlaylistUrl] = useState("");
   const [delaySeconds, setDelaySeconds] = useState(1); // 0 = batch mode, 1 = 1s delay (default)
   const [showPreview, setShowPreview] = useState(false);
+  const [, setUpdateTrigger] = useState(0); // Trigger re-render for timestamp updates
+  
+  // Helper to format "X minutes ago"
+  const getTimeAgo = (timestamp: number | undefined) => {
+    if (!timestamp) return null;
+    const seconds = Math.floor((Date.now() - timestamp) / 1000);
+    if (seconds < 60) return 'just now';
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+    const days = Math.floor(hours / 24);
+    return `${days} day${days === 1 ? '' : 's'} ago`;
+  };
   
   const preview = trpc.playlist.previewPlaylist.useQuery(
     { playlistUrl },
     { enabled: false } // Only fetch when user clicks preview
   );
+  
+  // Update timestamp display every minute
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setUpdateTrigger(prev => prev + 1);
+    }, 60000); // Update every minute
+    return () => clearInterval(interval);
+  }, []);
   
 
   
@@ -287,16 +309,23 @@ export default function Home() {
                           ))}
                         </SelectContent>
                       </Select>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => playlists.refetch()}
-                        disabled={playlists.isFetching}
-                        className="w-full"
-                      >
-                        {playlists.isFetching ? "Refreshing..." : "Refresh Playlists"}
-                      </Button>
+                      <div className="flex items-center justify-between gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => playlists.refetch()}
+                          disabled={playlists.isFetching}
+                          className="flex-1"
+                        >
+                          {playlists.isFetching ? "Refreshing..." : "Refresh Playlists"}
+                        </Button>
+                        {playlists.dataUpdatedAt && (
+                          <span className="text-xs text-muted-foreground whitespace-nowrap">
+                            {getTimeAgo(playlists.dataUpdatedAt)}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   ) : spotifyConnection.data?.connected && playlists.isLoading ? (
                     <Input

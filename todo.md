@@ -305,3 +305,12 @@
 - [x] Playlists will stay cached forever until user clicks refresh button
 - [x] Eliminates all automatic refetching that could trigger rate limits
 - [x] User has full control over when to fetch fresh data
+
+
+## localStorage Persistence + Timestamp
+
+- [x] Install @tanstack/react-query-persist-client for localStorage persistence
+- [x] Configure persistQueryClient with localStorage adapter
+- [x] Add timestamp tracking when playlists are loaded (using dataUpdatedAt)
+- [x] Display "X minutes ago" next to Refresh button
+- [x] Show timestamp updates in real-time (updates every minute)

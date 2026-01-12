@@ -1,6 +1,7 @@
 import { trpc } from "@/lib/trpc";
 import { UNAUTHED_ERR_MSG } from '@shared/const';
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { httpBatchLink, TRPCClientError } from "@trpc/client";
 import { createRoot } from "react-dom/client";
 import superjson from "superjson";
@@ -8,7 +9,40 @@ import App from "./App";
 import { getLoginUrl } from "./const";
 import "./index.css";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      gcTime: 1000 * 60 * 60 * 24 * 7, // 7 days - keep data in cache for a week
+    },
+  },
+});
+
+// Simple localStorage persister
+const persister = {
+  persistClient: async (client: any) => {
+    try {
+      localStorage.setItem('spotify-cleaner-cache', JSON.stringify(client));
+    } catch (e) {
+      console.warn('Failed to persist cache:', e);
+    }
+  },
+  restoreClient: async () => {
+    try {
+      const cached = localStorage.getItem('spotify-cleaner-cache');
+      return cached ? JSON.parse(cached) : undefined;
+    } catch (e) {
+      console.warn('Failed to restore cache:', e);
+      return undefined;
+    }
+  },
+  removeClient: async () => {
+    try {
+      localStorage.removeItem('spotify-cleaner-cache');
+    } catch (e) {
+      console.warn('Failed to remove cache:', e);
+    }
+  },
+};
 
 const redirectToLoginIfUnauthorized = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;
@@ -54,8 +88,11 @@ const trpcClient = trpc.createClient({
 
 createRoot(document.getElementById("root")!).render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{ persister }}
+    >
       <App />
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   </trpc.Provider>
 );
