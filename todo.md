@@ -58,3 +58,9 @@
 - [x] Fix queue banner showing for non-pending jobs (should only show when status is pending)
 - [x] Add countdown display for rate limit waits (already implemented, verified working)
 - [x] Investigate and fix job stuck at 1128 songs (fixed with proactive token refresh)
+
+## Critical Bugs
+
+- [x] Token expiration calculation is WRONG - storing ~23 hour expiry instead of Spotify's actual 1 hour expiry
+- [x] Elapsed timer starts from job creation (queue time) instead of when job starts analyzing
+- [x] Rate limit countdown not showing time remaining (only shows "Waiting for rate limit...")

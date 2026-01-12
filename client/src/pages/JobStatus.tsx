@@ -87,10 +87,14 @@ export default function JobStatus() {
   const [countdownEndTime, setCountdownEndTime] = useState<number | null>(null);
   
   useEffect(() => {
-    if (!data?.job?.createdAt) return;
+    if (!data?.job) return;
     
     const updateElapsedTime = () => {
-      const start = new Date(data.job.createdAt).getTime();
+      // Use startedAt if available (when job started processing), otherwise fall back to createdAt
+      const startTime = data.job.startedAt || data.job.createdAt;
+      if (!startTime) return;
+      
+      const start = new Date(startTime).getTime();
       const now = Date.now();
       const diff = Math.floor((now - start) / 1000); // seconds
       
@@ -108,7 +112,7 @@ export default function JobStatus() {
     const interval = setInterval(updateElapsedTime, 1000);
     
     return () => clearInterval(interval);
-  }, [data?.job?.createdAt]);
+  }, [data?.job?.startedAt, data?.job?.createdAt]);
   
   useEffect(() => {
     if (!data?.job?.statusMessage || data?.job?.status !== 'pending') {

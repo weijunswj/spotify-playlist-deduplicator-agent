@@ -158,10 +158,15 @@ export async function storeSpotifyToken(
   console.log('[storeSpotifyToken] userId:', userId);
   console.log('[storeSpotifyToken] accessToken length:', accessToken?.length || 0);
   console.log('[storeSpotifyToken] refreshToken:', refreshToken ? `Present (${refreshToken.length} chars)` : 'NULL/MISSING');
-  console.log('[storeSpotifyToken] expiresIn:', expiresIn);
+  console.log('[storeSpotifyToken] expiresIn from Spotify:', expiresIn);
   
+  // IMPORTANT: Spotify access tokens ALWAYS expire in 1 hour (3600 seconds)
+  // regardless of what expires_in says. Force 1 hour expiry to prevent token expiration issues.
+  const SPOTIFY_TOKEN_EXPIRY_SECONDS = 3600; // 1 hour
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + expiresIn * 1000);
+  const expiresAt = new Date(now.getTime() + SPOTIFY_TOKEN_EXPIRY_SECONDS * 1000);
+  
+  console.log('[storeSpotifyToken] Using forced 1-hour expiry. Token will expire at:', expiresAt.toISOString());
   
   try {
     // Delete any existing tokens for this user
@@ -216,7 +221,9 @@ export async function getValidSpotifyToken(userId: number): Promise<string | nul
     
     try {
       const { accessToken, expiresIn } = await refreshAccessToken(token.refreshToken);
-      const newExpiresAt = new Date(now.getTime() + expiresIn * 1000);
+      // Force 1-hour expiry (Spotify tokens always expire in 1 hour)
+      const SPOTIFY_TOKEN_EXPIRY_SECONDS = 3600;
+      const newExpiresAt = new Date(now.getTime() + SPOTIFY_TOKEN_EXPIRY_SECONDS * 1000);
       
       // Update token
       await db

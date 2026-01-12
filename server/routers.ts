@@ -353,7 +353,7 @@ export async function processJob(jobId: number, input: any, userId: number) {
     const spotify = createSpotifyClient(accessToken);
     
     // Step 1: Analyze playlist (10-50%)
-    await updateJob(jobId, { status: 'analyzing', progress: 10 });
+    await updateJob(jobId, { status: 'analyzing', progress: 10, startedAt: new Date() });
     const analysisStartTime = Date.now();
     console.log(`[Job ${jobId}] Starting analysis...`);
     // Progress callback for analysis phase

@@ -54,6 +54,7 @@ export const jobs = mysqlTable("jobs", {
   
   errorMessage: text("errorMessage"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
+  startedAt: timestamp("startedAt"), // When job actually starts processing (transitions to analyzing)
   completedAt: timestamp("completedAt"),
 });
 
