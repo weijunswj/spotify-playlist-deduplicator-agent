@@ -1,0 +1,40 @@
+{
+  "query": "SELECT * FROM jobs WHERE status = 'failed' ORDER BY createdAt DESC LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT * FROM jobs WHERE status = 'failed' ORDER BY createdAt DESC LIMIT 1;",
+  "rows": [
+    {
+      "id": "1830002",
+      "userId": "1",
+      "playlistUrl": "https://open.spotify.com/playlist/5FP1CoKVlyHTsv9c2BOJDI",
+      "playlistName": "Unnamed Playlist",
+      "status": "failed",
+      "removeUnavailable": "0",
+      "originalCount": "NULL",
+      "finalCount": "NULL",
+      "duplicatesRemoved": "NULL",
+      "unavailableCount": "NULL",
+      "cleanedPlaylistUrl": "NULL",
+      "cleanedPlaylistId": "NULL",
+      "errorMessage": "NULL",
+      "createdAt": "2026-01-12 13:29:22",
+      "completedAt": "NULL",
+      "progress": "15",
+      "currentTrackCount": "0",
+      "totalTrackCount": "0",
+      "statusMessage": "Failed - Retry 2 scheduled",
+      "slowMode": "0",
+      "delaySeconds": "0",
+      "startedAt": "2026-01-12 14:24:19",
+      "retryCount": "2",
+      "maxRetries": "3",
+      "nextRetryAt": "2026-01-12 14:39:23",
+      "lastError": "The app has exceeded its rate limits.",
+      "resumeFromTrack": "0",
+      "tracksAddedSoFar": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tplaylistUrl\tplaylistName\tstatus\tremoveUnavailable\toriginalCount\tfinalCount\tduplicatesRemoved\tunavailableCount\tcleanedPlaylistUrl\tcleanedPlaylistId\terrorMessage\tcreatedAt\tcompletedAt\tprogress\tcurrentTrackCount\ttotalTrackCount\tstatusMessage\tslowMode\tdelaySeconds\tstartedAt\tretryCount\tmaxRetries\tnextRetryAt\tlastError\tresumeFromTrack\ttracksAddedSoFar\n1830002\t1\thttps://open.spotify.com/playlist/5FP1CoKVlyHTsv9c2BOJDI\tUnnamed Playlist\tfailed\t0\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\tNULL\t2026-01-12 13:29:22\tNULL\t15\t0\t0\tFailed - Retry 2 scheduled\t0\t0\t2026-01-12 14:24:19\t2\t3\t2026-01-12 14:39:23\tThe app has exceeded its rate limits.\t0\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1515
+}

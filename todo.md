@@ -324,3 +324,12 @@
 - [x] Prevent wasted retry attempts during 24-hour timeout
 - [x] Update UI to display 24-hour retry schedule prominently
 - [ ] Test with real 24-hour rate limit scenario (user testing required)
+
+
+## Job Failure Investigation
+
+- [x] Query database for recent failed jobs
+- [x] Analyze error logs and error patterns
+- [x] Identify root cause of job failures (error.message was undefined/empty)
+- [x] Implement improved error logging with better fallbacks
+- [ ] Test fix with real job execution (user testing required)

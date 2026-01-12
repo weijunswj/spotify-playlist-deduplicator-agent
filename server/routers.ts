@@ -560,8 +560,30 @@ export async function processJob(jobId: number, input: any, userId: number) {
     clearTimeout(timeoutId);
     stopWatchdog(jobId);
     console.error(`[Job ${jobId}] Error:`, error);
+    console.error(`[Job ${jobId}] Error type:`, typeof error);
+    console.error(`[Job ${jobId}] Error constructor:`, error?.constructor?.name);
+    console.error(`[Job ${jobId}] Error keys:`, Object.keys(error || {}));
     
-    const errorMessage = error.message || 'Unknown error';
+    // Extract error message with better fallbacks
+    let errorMessage = 'Unknown error';
+    if (error) {
+      if (typeof error === 'string') {
+        errorMessage = error;
+      } else if (error.message) {
+        errorMessage = error.message;
+      } else if (error.error) {
+        errorMessage = typeof error.error === 'string' ? error.error : JSON.stringify(error.error);
+      } else if (error.toString && error.toString() !== '[object Object]') {
+        errorMessage = error.toString();
+      } else {
+        // Last resort: stringify the error object
+        try {
+          errorMessage = JSON.stringify(error);
+        } catch {
+          errorMessage = 'Unknown error (could not serialize error object)';
+        }
+      }
+    }
     
     // Check if error is user-initiated cancellation (don't retry)
     const isCancellation = errorMessage.toLowerCase().includes('cancel');

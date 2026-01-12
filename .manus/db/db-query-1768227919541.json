@@ -1,0 +1,49 @@
+{
+  "query": "SELECT id, status, playlistName, createdAt, completedAt, errorMessage, lastError, retryCount, progress, originalCount, finalCount \nFROM jobs \nWHERE status = 'failed' \nORDER BY createdAt DESC \nLIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, playlistName, createdAt, completedAt, errorMessage, lastError, retryCount, progress, originalCount, finalCount \nFROM jobs \nWHERE status = 'failed' \nORDER BY createdAt DESC \nLIMIT 10;",
+  "rows": [
+    {
+      "id": "1830002",
+      "status": "failed",
+      "playlistName": "Unnamed Playlist",
+      "createdAt": "2026-01-12 13:29:22",
+      "completedAt": "NULL",
+      "errorMessage": "NULL",
+      "lastError": "The app has exceeded its rate limits.",
+      "retryCount": "2",
+      "progress": "15",
+      "originalCount": "NULL",
+      "finalCount": "NULL"
+    },
+    {
+      "id": "1830001",
+      "status": "failed",
+      "playlistName": "Unnamed Playlist",
+      "createdAt": "2026-01-12 13:28:59",
+      "completedAt": "NULL",
+      "errorMessage": "NULL",
+      "lastError": "The app has exceeded its rate limits.",
+      "retryCount": "4",
+      "progress": "15",
+      "originalCount": "NULL",
+      "finalCount": "NULL"
+    },
+    {
+      "id": "1800001",
+      "status": "failed",
+      "playlistName": "Unnamed Playlist",
+      "createdAt": "2026-01-12 09:07:12",
+      "completedAt": "NULL",
+      "errorMessage": "NULL",
+      "lastError": "The app has exceeded its rate limits.",
+      "retryCount": "3",
+      "progress": "15",
+      "originalCount": "NULL",
+      "finalCount": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tplaylistName\tcreatedAt\tcompletedAt\terrorMessage\tlastError\tretryCount\tprogress\toriginalCount\tfinalCount\n1830002\tfailed\tUnnamed Playlist\t2026-01-12 13:29:22\tNULL\tNULL\tThe app has exceeded its rate limits.\t2\t15\tNULL\tNULL\n1830001\tfailed\tUnnamed Playlist\t2026-01-12 13:28:59\tNULL\tNULL\tThe app has exceeded its rate limits.\t4\t15\tNULL\tNULL\n1800001\tfailed\tUnnamed Playlist\t2026-01-12 09:07:12\tNULL\tNULL\tThe app has exceeded its rate limits.\t3\t15\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1535
+}

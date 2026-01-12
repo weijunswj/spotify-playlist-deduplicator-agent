@@ -1,0 +1,9 @@
+{
+  "query": "SELECT el.jobId, el.trackNumber, el.errorType, el.errorMessage, el.retryAttempt, el.createdAt, j.playlistName\nFROM error_logs el\nJOIN jobs j ON el.jobId = j.id\nWHERE j.status = 'failed'\nORDER BY el.createdAt DESC\nLIMIT 20;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT el.jobId, el.trackNumber, el.errorType, el.errorMessage, el.retryAttempt, el.createdAt, j.playlistName\nFROM error_logs el\nJOIN jobs j ON el.jobId = j.id\nWHERE j.status = 'failed'\nORDER BY el.createdAt DESC\nLIMIT 20;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1579
+}

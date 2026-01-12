@@ -1,0 +1,37 @@
+{
+  "query": "SELECT id, status, playlistName, createdAt, errorMessage, retryCount, progress \nFROM jobs \nORDER BY createdAt DESC \nLIMIT 15;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, playlistName, createdAt, errorMessage, retryCount, progress \nFROM jobs \nORDER BY createdAt DESC \nLIMIT 15;",
+  "rows": [
+    {
+      "id": "1830002",
+      "status": "failed",
+      "playlistName": "Unnamed Playlist",
+      "createdAt": "2026-01-12 13:29:22",
+      "errorMessage": "NULL",
+      "retryCount": "2",
+      "progress": "15"
+    },
+    {
+      "id": "1830001",
+      "status": "failed",
+      "playlistName": "Unnamed Playlist",
+      "createdAt": "2026-01-12 13:28:59",
+      "errorMessage": "NULL",
+      "retryCount": "4",
+      "progress": "15"
+    },
+    {
+      "id": "1800001",
+      "status": "failed",
+      "playlistName": "Unnamed Playlist",
+      "createdAt": "2026-01-12 09:07:12",
+      "errorMessage": "NULL",
+      "retryCount": "3",
+      "progress": "15"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tplaylistName\tcreatedAt\terrorMessage\tretryCount\tprogress\n1830002\tfailed\tUnnamed Playlist\t2026-01-12 13:29:22\tNULL\t2\t15\n1830001\tfailed\tUnnamed Playlist\t2026-01-12 13:28:59\tNULL\t4\t15\n1800001\tfailed\tUnnamed Playlist\t2026-01-12 09:07:12\tNULL\t3\t15\n",
+  "stderr": "",
+  "execution_time_ms": 1538
+}
