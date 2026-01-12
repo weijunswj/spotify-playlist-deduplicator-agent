@@ -30,6 +30,16 @@ export default function JobStatus() {
     }
   });
   
+  const retryJob = trpc.jobs.retryJob.useMutation({
+    onSuccess: () => {
+      toast.success('Job retry scheduled');
+      refetch();
+    },
+    onError: (error: any) => {
+      toast.error(`Failed to retry: ${error.message}`);
+    }
+  });
+  
 
   
   const handleExportCSV = async () => {
@@ -258,6 +268,11 @@ export default function JobStatus() {
                 {cancelJob.isPending ? 'Cancelling...' : 'Cancel Job'}
               </Button>
             )}
+            {job.status === 'failed' && (
+              <Button variant="default" onClick={() => retryJob.mutate({ jobId })} disabled={retryJob.isPending}>
+                {retryJob.isPending ? 'Retrying...' : 'Retry Job'}
+              </Button>
+            )}
             <Button variant="default" onClick={() => setLocation("/")}>
               Clean Another Playlist
             </Button>
@@ -286,6 +301,42 @@ export default function JobStatus() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
+            {/* Retry Status Display */}
+            {job.status === 'failed' && job.nextRetryAt && (
+              <div className="p-4 bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="h-5 w-5 text-orange-600" />
+                  <div>
+                    <p className="font-medium text-orange-700 dark:text-orange-300">
+                      Automatic Retry Scheduled
+                    </p>
+                    <p className="text-sm text-orange-600 dark:text-orange-400 mt-1">
+                      {new Date(job.nextRetryAt).getTime() > Date.now() 
+                        ? `Retry attempt ${(job.retryCount || 0) + 1} of ${job.maxRetries || 3} will start at ${new Date(job.nextRetryAt).toLocaleTimeString()}`
+                        : 'Retry pending...'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+            {job.status === 'failed' && !job.nextRetryAt && (job.retryCount || 0) >= (job.maxRetries || 3) && (
+              <div className="p-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <XCircle className="h-5 w-5 text-red-600" />
+                  <div>
+                    <p className="font-medium text-red-700 dark:text-red-300">
+                      Job Failed After {job.retryCount} Attempts
+                    </p>
+                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                      {job.lastError || job.errorMessage || 'Unknown error'}
+                    </p>
+                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                      You can manually retry using the "Retry Job" button above.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
             {isRunning && (
               <div className="bg-muted/50 p-4 rounded-lg space-y-3">
                 <div className="flex items-center justify-between">

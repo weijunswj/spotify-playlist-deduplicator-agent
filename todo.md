@@ -94,3 +94,12 @@
 - [x] Add connection timeout configuration and keep-alive
 - [x] Add pool statistics monitoring endpoint
 - [x] Test pool under load with concurrent queries (5 tests passing)
+
+## Automatic Job Retry Mechanism
+
+- [x] Add retry fields to jobs table schema (retryCount, maxRetries, nextRetryAt, lastError)
+- [x] Implement exponential backoff calculation (1min, 5min, 15min)
+- [x] Add automatic retry logic in job queue processing
+- [x] Add manual retry button in UI for failed jobs
+- [x] Show retry status and countdown in job details
+- [x] Test retry mechanism with simulated failures (13 tests passing)

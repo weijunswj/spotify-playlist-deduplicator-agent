@@ -53,6 +53,13 @@ export const jobs = mysqlTable("jobs", {
   cleanedPlaylistId: text("cleanedPlaylistId"),
   
   errorMessage: text("errorMessage"),
+  
+  // Retry mechanism
+  retryCount: int("retryCount").default(0).notNull(), // Number of retry attempts made
+  maxRetries: int("maxRetries").default(3).notNull(), // Maximum retry attempts (default 3)
+  nextRetryAt: timestamp("nextRetryAt"), // When to retry next (null if not scheduled)
+  lastError: text("lastError"), // Last error that caused failure
+  
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   startedAt: timestamp("startedAt"), // When job actually starts processing (transitions to analyzing)
   completedAt: timestamp("completedAt"),

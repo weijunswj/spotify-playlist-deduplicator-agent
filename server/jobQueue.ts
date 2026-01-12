@@ -63,6 +63,17 @@ class JobQueue {
           }
         }
         
+        // Check for jobs ready to retry
+        const { getJobsReadyForRetry, resetJobForRetry } = await import('./jobRetry');
+        const retryJobs = await getJobsReadyForRetry();
+        
+        if (retryJobs.length > 0) {
+          console.log(`[JobQueue] Found ${retryJobs.length} jobs ready for retry`);
+          for (const job of retryJobs) {
+            await resetJobForRetry(job.id);
+          }
+        }
+        
         // Get next pending job from database (ordered by createdAt ASC)
         const nextJob = await this.getNextPendingJob();
         

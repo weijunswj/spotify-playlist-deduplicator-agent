@@ -323,6 +323,32 @@ export const appRouter = router({
         await cancelJob(input.jobId, 'Cancelled by user');
         return { success: true };
       }),
+    
+    // Manual retry for failed jobs
+    retryJob: protectedProcedure
+      .input(z.object({ jobId: z.number() }))  
+      .mutation(async ({ ctx, input }) => {
+        const { getJobById } = await import('./jobsDb');
+        const { resetJobForRetry } = await import('./jobRetry');
+        const { jobQueue } = await import('./jobQueue');
+        
+        const job = await getJobById(input.jobId);
+        if (!job || job.userId !== ctx.user.id) {
+          throw new Error('Job not found or unauthorized');
+        }
+        
+        if (job.status !== 'failed') {
+          throw new Error('Only failed jobs can be retried');
+        }
+        
+        // Reset job to pending for immediate retry
+        await resetJobForRetry(input.jobId);
+        
+        // Start queue processing
+        await jobQueue.startProcessing();
+        
+        return { success: true };
+      }),
   }),
 });
 
@@ -530,11 +556,28 @@ export async function processJob(jobId: number, input: any, userId: number) {
     clearTimeout(timeoutId);
     stopWatchdog(jobId);
     console.error(`[Job ${jobId}] Error:`, error);
-    await updateJob(jobId, {
-      status: 'failed',
-      errorMessage: error.message || 'Unknown error',
-      completedAt: new Date(),
-    });
+    
+    const errorMessage = error.message || 'Unknown error';
+    
+    // Check if error is user-initiated cancellation (don't retry)
+    const isCancellation = errorMessage.toLowerCase().includes('cancel');
+    
+    if (isCancellation) {
+      // User cancelled - mark as failed without retry
+      await updateJob(jobId, {
+        status: 'failed',
+        errorMessage,
+        completedAt: new Date(),
+      });
+    } else {
+      // System error - schedule retry
+      const { scheduleJobRetry } = await import('./jobRetry');
+      await scheduleJobRetry(jobId, errorMessage);
+      
+      // Restart queue to process retry jobs
+      const { jobQueue } = await import('./jobQueue');
+      await jobQueue.startProcessing();
+    }
   } finally {
     stopWatchdog(jobId);
   }
