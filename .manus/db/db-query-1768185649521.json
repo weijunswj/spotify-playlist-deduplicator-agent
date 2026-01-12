@@ -1,0 +1,18 @@
+{
+  "query": "\n-- First, get count of jobs to be deleted\nSELECT COUNT(*) as jobs_to_delete, status \nFROM jobs \nWHERE status IN ('completed', 'failed') \nGROUP BY status;\n\n-- Delete error logs for jobs being deleted\nDELETE FROM error_logs \nWHERE jobId IN (\n  SELECT id FROM jobs \n  WHERE status IN ('completed', 'failed')\n);\n\n-- Delete tracks for jobs being deleted\nDELETE FROM tracks \nWHERE jobId IN (\n  SELECT id FROM jobs \n  WHERE status IN ('completed', 'failed')\n);\n\n-- Delete the jobs themselves\nDELETE FROM jobs \nWHERE status IN ('completed', 'failed');\n\n-- Show remaining jobs\nSELECT id, status, playlistName, createdAt \nFROM jobs \nORDER BY createdAt DESC \nLIMIT 10;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute \n-- First, get count of jobs to be deleted\nSELECT COUNT(*) as jobs_to_delete, status \nFROM jobs \nWHERE status IN ('completed', 'failed') \nGROUP BY status;\n\n-- Delete error logs for jobs being deleted\nDELETE FROM error_logs \nWHERE jobId IN (\n  SELECT id FROM jobs \n  WHERE status IN ('completed', 'failed')\n);\n\n-- Delete tracks for jobs being deleted\nDELETE FROM tracks \nWHERE jobId IN (\n  SELECT id FROM jobs \n  WHERE status IN ('completed', 'failed')\n);\n\n-- Delete the jobs themselves\nDELETE FROM jobs \nWHERE status IN ('completed', 'failed');\n\n-- Show remaining jobs\nSELECT id, status, playlistName, createdAt \nFROM jobs \nORDER BY createdAt DESC \nLIMIT 10;\n",
+  "rows": [
+    {
+      "jobs_to_delete": "7",
+      "status": "failed"
+    }
+  ],
+  "messages": [
+    "id\tstatus\tplaylistName\tcreatedAt",
+    "1710001\tpending\tWJ Playlist - preclean\t2026-01-12 01:58:47",
+    "1680005\tanalyzing\tWJ Playlist - preclean\t2026-01-12 00:21:05"
+  ],
+  "stdout": "jobs_to_delete\tstatus\n7\tfailed\nid\tstatus\tplaylistName\tcreatedAt\n1710001\tpending\tWJ Playlist - preclean\t2026-01-12 01:58:47\n1680005\tanalyzing\tWJ Playlist - preclean\t2026-01-12 00:21:05\n",
+  "stderr": "",
+  "execution_time_ms": 2724
+}

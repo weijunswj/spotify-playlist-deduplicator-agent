@@ -79,3 +79,10 @@
 - [x] Add watchdog system to detect when job hasn't progressed in 5 minutes
 - [x] Add comprehensive logging to show what's causing the hang (token refresh, rate limit, API error)
 - [ ] Investigate token refresh mechanism - may not be working at all (watchdog will help diagnose)
+
+## New Critical Bug
+
+- [x] Job stuck at track 194 during playlist creation (after fixing countdown loop)
+- [x] Root cause: updateJob() database update hanging/timing out without error handling
+- [x] Fix: Added 5-second timeout to updateJob() and catch errors to prevent job hang
+- [x] Jobs will now continue even if status updates fail temporarily

@@ -1,0 +1,37 @@
+{
+  "query": "\n-- Check for watchdog alerts for this job\nSELECT * FROM error_logs \nWHERE jobId = 1680005 \n  AND errorType = 'watchdog_stuck'\nORDER BY createdAt DESC \nLIMIT 5;\n\n-- Check for any other errors during playlist creation\nSELECT * FROM error_logs \nWHERE jobId = 1680005 \n  AND trackNumber >= 190\nORDER BY createdAt DESC \nLIMIT 10;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute \n-- Check for watchdog alerts for this job\nSELECT * FROM error_logs \nWHERE jobId = 1680005 \n  AND errorType = 'watchdog_stuck'\nORDER BY createdAt DESC \nLIMIT 5;\n\n-- Check for any other errors during playlist creation\nSELECT * FROM error_logs \nWHERE jobId = 1680005 \n  AND trackNumber >= 190\nORDER BY createdAt DESC \nLIMIT 10;\n",
+  "rows": [
+    {
+      "id": "210003",
+      "jobId": "1680005",
+      "trackNumber": "0",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 428s at track 0/5048. Status: Next in queue...",
+      "retryAttempt": "3",
+      "createdAt": "2026-01-12 02:46:44"
+    },
+    {
+      "id": "210002",
+      "jobId": "1680005",
+      "trackNumber": "0",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 367s at track 0/5048. Status: Next in queue...",
+      "retryAttempt": "2",
+      "createdAt": "2026-01-12 02:46:04"
+    },
+    {
+      "id": "210001",
+      "jobId": "1680005",
+      "trackNumber": "0",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 305s at track 0/5048. Status: Next in queue...",
+      "retryAttempt": "1",
+      "createdAt": "2026-01-12 02:44:44"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tjobId\ttrackNumber\terrorType\terrorMessage\tretryAttempt\tcreatedAt\n210003\t1680005\t0\twatchdog_stuck\tJob stuck for 428s at track 0/5048. Status: Next in queue...\t3\t2026-01-12 02:46:44\n210002\t1680005\t0\twatchdog_stuck\tJob stuck for 367s at track 0/5048. Status: Next in queue...\t2\t2026-01-12 02:46:04\n210001\t1680005\t0\twatchdog_stuck\tJob stuck for 305s at track 0/5048. Status: Next in queue...\t1\t2026-01-12 02:44:44\n",
+  "stderr": "",
+  "execution_time_ms": 1733
+}

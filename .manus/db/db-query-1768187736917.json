@@ -1,0 +1,49 @@
+{
+  "query": "\nSELECT \n  id, \n  status, \n  playlistName, \n  progress,\n  currentTrackCount,\n  totalTrackCount,\n  statusMessage,\n  createdAt,\n  startedAt,\n  completedAt,\n  errorMessage\nFROM jobs \nWHERE status IN ('analyzing', 'creating_playlist', 'pending')\nORDER BY createdAt DESC;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute \nSELECT \n  id, \n  status, \n  playlistName, \n  progress,\n  currentTrackCount,\n  totalTrackCount,\n  statusMessage,\n  createdAt,\n  startedAt,\n  completedAt,\n  errorMessage\nFROM jobs \nWHERE status IN ('analyzing', 'creating_playlist', 'pending')\nORDER BY createdAt DESC;\n",
+  "rows": [
+    {
+      "id": "1740001",
+      "status": "pending",
+      "playlistName": "WJ Playlist - preclean",
+      "progress": "5",
+      "currentTrackCount": "0",
+      "totalTrackCount": "0",
+      "statusMessage": "Waiting in queue... (position 2)",
+      "createdAt": "2026-01-12 02:41:35",
+      "startedAt": "NULL",
+      "completedAt": "NULL",
+      "errorMessage": "NULL"
+    },
+    {
+      "id": "1710001",
+      "status": "pending",
+      "playlistName": "WJ Playlist - preclean",
+      "progress": "5",
+      "currentTrackCount": "0",
+      "totalTrackCount": "0",
+      "statusMessage": "Next in queue...",
+      "createdAt": "2026-01-12 01:58:47",
+      "startedAt": "NULL",
+      "completedAt": "NULL",
+      "errorMessage": "NULL"
+    },
+    {
+      "id": "1680005",
+      "status": "creating_playlist",
+      "playlistName": "WJ Playlist - preclean",
+      "progress": "61",
+      "currentTrackCount": "193",
+      "totalTrackCount": "4983",
+      "statusMessage": "Adding track 194/4983...",
+      "createdAt": "2026-01-12 00:21:05",
+      "startedAt": "2026-01-12 02:39:33",
+      "completedAt": "NULL",
+      "errorMessage": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tplaylistName\tprogress\tcurrentTrackCount\ttotalTrackCount\tstatusMessage\tcreatedAt\tstartedAt\tcompletedAt\terrorMessage\n1740001\tpending\tWJ Playlist - preclean\t5\t0\t0\tWaiting in queue... (position 2)\t2026-01-12 02:41:35\tNULL\tNULL\tNULL\n1710001\tpending\tWJ Playlist - preclean\t5\t0\t0\tNext in queue...\t2026-01-12 01:58:47\tNULL\tNULL\tNULL\n1680005\tcreating_playlist\tWJ Playlist - preclean\t61\t193\t4983\tAdding track 194/4983...\t2026-01-12 00:21:05\t2026-01-12 02:39:33\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1521
+}

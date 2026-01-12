@@ -25,9 +25,24 @@ export async function updateJob(
   updates: Partial<InsertJob>
 ) {
   const db = await getDb();
-  if (!db) throw new Error("Database not available");
+  if (!db) {
+    console.error(`[updateJob] Database not available for job ${jobId}`);
+    throw new Error("Database not available");
+  }
   
-  await db.update(jobs).set(updates).where(eq(jobs.id, jobId));
+  try {
+    // Add 5-second timeout to prevent hanging forever
+    const updatePromise = db.update(jobs).set(updates).where(eq(jobs.id, jobId));
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Database update timeout after 5s')), 5000)
+    );
+    
+    await Promise.race([updatePromise, timeoutPromise]);
+  } catch (error) {
+    console.error(`[updateJob] Failed to update job ${jobId}:`, error);
+    // Don't throw - allow job to continue even if status update fails
+    // This prevents the entire job from hanging due to database issues
+  }
 }
 
 /**

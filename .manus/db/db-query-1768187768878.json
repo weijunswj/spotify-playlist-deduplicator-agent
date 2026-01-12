@@ -1,0 +1,31 @@
+{
+  "query": "\n-- Mark the stuck analyzing job as failed\nUPDATE jobs \nSET \n  status = 'failed',\n  errorMessage = 'Job interrupted - marked as failed to resume queue',\n  completedAt = NOW()\nWHERE status = 'analyzing' \n  AND startedAt < DATE_SUB(NOW(), INTERVAL 5 MINUTE);\n\n-- Show current jobs\nSELECT id, status, playlistName, statusMessage, createdAt \nFROM jobs \nWHERE status IN ('pending', 'analyzing', 'creating_playlist', 'failed')\nORDER BY createdAt DESC \nLIMIT 5;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute \n-- Mark the stuck analyzing job as failed\nUPDATE jobs \nSET \n  status = 'failed',\n  errorMessage = 'Job interrupted - marked as failed to resume queue',\n  completedAt = NOW()\nWHERE status = 'analyzing' \n  AND startedAt < DATE_SUB(NOW(), INTERVAL 5 MINUTE);\n\n-- Show current jobs\nSELECT id, status, playlistName, statusMessage, createdAt \nFROM jobs \nWHERE status IN ('pending', 'analyzing', 'creating_playlist', 'failed')\nORDER BY createdAt DESC \nLIMIT 5;\n",
+  "rows": [
+    {
+      "id": "1740001",
+      "status": "pending",
+      "playlistName": "WJ Playlist - preclean",
+      "statusMessage": "Waiting in queue... (position 2)",
+      "createdAt": "2026-01-12 02:41:35"
+    },
+    {
+      "id": "1710001",
+      "status": "pending",
+      "playlistName": "WJ Playlist - preclean",
+      "statusMessage": "Next in queue...",
+      "createdAt": "2026-01-12 01:58:47"
+    },
+    {
+      "id": "1680005",
+      "status": "creating_playlist",
+      "playlistName": "WJ Playlist - preclean",
+      "statusMessage": "Adding track 194/4983...",
+      "createdAt": "2026-01-12 00:21:05"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tplaylistName\tstatusMessage\tcreatedAt\n1740001\tpending\tWJ Playlist - preclean\tWaiting in queue... (position 2)\t2026-01-12 02:41:35\n1710001\tpending\tWJ Playlist - preclean\tNext in queue...\t2026-01-12 01:58:47\n1680005\tcreating_playlist\tWJ Playlist - preclean\tAdding track 194/4983...\t2026-01-12 00:21:05\n",
+  "stderr": "",
+  "execution_time_ms": 1758
+}
