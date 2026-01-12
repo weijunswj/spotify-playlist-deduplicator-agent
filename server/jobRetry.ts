@@ -1,43 +1,66 @@
 /**
- * Job Retry Mechanism with Exponential Backoff
+ * Job Retry Mechanism with 5-Day Timeout
  * 
- * Retry delays:
+ * Jobs will retry indefinitely with exponential backoff until:
+ * - 5 days have passed since job creation (permanent failure)
+ * - User cancels the job
+ * 
+ * Retry delays (exponential backoff):
  * - Attempt 1: 1 minute
  * - Attempt 2: 5 minutes
  * - Attempt 3: 15 minutes
- * - After 3 attempts: Mark as permanently failed
+ * - Attempt 4+: 30 minutes (capped)
+ * 
+ * Note: Rate limit errors are handled inside the track addition loop
+ * with infinite retry and Retry-After header support. This job-level
+ * retry is only for catastrophic failures (server crash, DB down, etc.)
  */
 
 import { Job } from '../drizzle/schema';
 
-// Retry delays in milliseconds for each attempt
+// Maximum age for a job before permanent failure (5 days in milliseconds)
+const MAX_JOB_AGE_MS = 5 * 24 * 60 * 60 * 1000; // 5 days
+
+// Retry delays in milliseconds for each attempt (capped at 30 minutes)
 const RETRY_DELAYS = [
-  60 * 1000,      // 1 minute
-  5 * 60 * 1000,  // 5 minutes
-  15 * 60 * 1000, // 15 minutes
+  60 * 1000,        // 1 minute
+  5 * 60 * 1000,    // 5 minutes
+  15 * 60 * 1000,   // 15 minutes
+  30 * 60 * 1000,   // 30 minutes (capped)
 ];
 
 /**
  * Calculate next retry time based on current retry count
+ * Returns null if job has exceeded 5-day timeout
  */
-export function calculateNextRetryTime(retryCount: number): Date | null {
-  if (retryCount >= RETRY_DELAYS.length) {
-    return null; // No more retries
+export function calculateNextRetryTime(retryCount: number, jobCreatedAt: Date): Date | null {
+  const jobAge = Date.now() - jobCreatedAt.getTime();
+  
+  // Check if job has exceeded 5-day timeout
+  if (jobAge >= MAX_JOB_AGE_MS) {
+    console.log(`[calculateNextRetryTime] Job exceeded 5-day timeout (age: ${Math.floor(jobAge / (24 * 60 * 60 * 1000))} days)`);
+    return null;
   }
   
-  const delay = RETRY_DELAYS[retryCount];
-  return new Date(Date.now() + delay);
+  // Use exponential backoff, capped at 30 minutes
+  const delayIndex = Math.min(retryCount, RETRY_DELAYS.length - 1);
+  const delay = RETRY_DELAYS[delayIndex];
+  const nextRetryTime = new Date(Date.now() + delay);
+  
+  // Check if next retry would exceed 5-day timeout
+  const nextRetryAge = nextRetryTime.getTime() - jobCreatedAt.getTime();
+  if (nextRetryAge >= MAX_JOB_AGE_MS) {
+    console.log(`[calculateNextRetryTime] Next retry would exceed 5-day timeout`);
+    return null;
+  }
+  
+  return nextRetryTime;
 }
 
 /**
  * Check if job should be retried
  */
 export function shouldRetryJob(job: Job): boolean {
-  // Don't retry if already at max retries
-  if (job.retryCount >= job.maxRetries) {
-    return false;
-  }
-  
   // Don't retry if status is not failed
   if (job.status !== 'failed') {
     return false;
@@ -45,6 +68,12 @@ export function shouldRetryJob(job: Job): boolean {
   
   // Don't retry if nextRetryAt is not set or is in the future
   if (!job.nextRetryAt || job.nextRetryAt.getTime() > Date.now()) {
+    return false;
+  }
+  
+  // Check if job has exceeded 5-day timeout
+  const jobAge = Date.now() - job.createdAt.getTime();
+  if (jobAge >= MAX_JOB_AGE_MS) {
     return false;
   }
   
@@ -59,10 +88,15 @@ export function getRetryStatusMessage(job: Job): string | null {
     return null;
   }
   
+  // Check if job has exceeded 5-day timeout
+  const jobAge = Date.now() - job.createdAt.getTime();
+  const daysOld = Math.floor(jobAge / (24 * 60 * 60 * 1000));
+  
+  if (jobAge >= MAX_JOB_AGE_MS) {
+    return `Failed after ${daysOld} days (timeout)`;
+  }
+  
   if (!job.nextRetryAt) {
-    if (job.retryCount >= job.maxRetries) {
-      return `Failed after ${job.retryCount} retry attempts`;
-    }
     return 'Failed - No retry scheduled';
   }
   
@@ -77,10 +111,10 @@ export function getRetryStatusMessage(job: Job): string | null {
   const minutesUntilRetry = Math.ceil(secondsUntilRetry / 60);
   
   if (minutesUntilRetry < 1) {
-    return `Retrying in ${secondsUntilRetry}s (attempt ${job.retryCount + 1}/${job.maxRetries})`;
+    return `Retrying in ${secondsUntilRetry}s (attempt ${job.retryCount + 1})`;
   }
   
-  return `Retrying in ${minutesUntilRetry}m (attempt ${job.retryCount + 1}/${job.maxRetries})`;
+  return `Retrying in ${minutesUntilRetry}m (attempt ${job.retryCount + 1})`;
 }
 
 /**
@@ -108,21 +142,25 @@ export async function scheduleJobRetry(jobId: number, errorMessage: string): Pro
     }
     
     const newRetryCount = job.retryCount + 1;
-    const nextRetryAt = calculateNextRetryTime(newRetryCount);
+    const nextRetryAt = calculateNextRetryTime(newRetryCount, job.createdAt);
     
     if (!nextRetryAt) {
-      console.log(`[scheduleJobRetry] Job ${jobId} has reached max retries (${job.maxRetries})`);
+      const jobAge = Date.now() - job.createdAt.getTime();
+      const daysOld = Math.floor(jobAge / (24 * 60 * 60 * 1000));
+      console.log(`[scheduleJobRetry] Job ${jobId} has exceeded 5-day timeout (${daysOld} days old)`);
+      
       await db.update(jobs)
         .set({
           status: 'failed',
-          lastError: errorMessage,
+          lastError: `${errorMessage} (exceeded 5-day timeout)`,
           completedAt: new Date(),
+          statusMessage: `Failed after ${daysOld} days`,
         })
         .where(eq(jobs.id, jobId));
       return;
     }
     
-    console.log(`[scheduleJobRetry] Scheduling retry ${newRetryCount}/${job.maxRetries} for job ${jobId} at ${nextRetryAt.toISOString()}`);
+    console.log(`[scheduleJobRetry] Scheduling retry ${newRetryCount} for job ${jobId} at ${nextRetryAt.toISOString()}`);
     
     await db.update(jobs)
       .set({
@@ -130,7 +168,7 @@ export async function scheduleJobRetry(jobId: number, errorMessage: string): Pro
         retryCount: newRetryCount,
         nextRetryAt,
         lastError: errorMessage,
-        statusMessage: `Failed - Retry ${newRetryCount}/${job.maxRetries} scheduled`,
+        statusMessage: `Failed - Retry ${newRetryCount} scheduled`,
       })
       .where(eq(jobs.id, jobId));
       
@@ -200,7 +238,13 @@ export async function getJobsReadyForRetry(): Promise<Job[]> {
         )
       );
     
-    return result.filter(job => job.nextRetryAt !== null);
+    // Filter out jobs that have exceeded 5-day timeout
+    return result.filter(job => {
+      if (!job.nextRetryAt) return false;
+      
+      const jobAge = Date.now() - job.createdAt.getTime();
+      return jobAge < MAX_JOB_AGE_MS;
+    });
   } catch (error) {
     console.error('[getJobsReadyForRetry] Error fetching retry jobs:', error);
     return [];

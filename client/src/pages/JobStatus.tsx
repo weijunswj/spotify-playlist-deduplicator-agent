@@ -312,20 +312,23 @@ export default function JobStatus() {
                     </p>
                     <p className="text-sm text-orange-600 dark:text-orange-400 mt-1">
                       {new Date(job.nextRetryAt).getTime() > Date.now() 
-                        ? `Retry attempt ${(job.retryCount || 0) + 1} of ${job.maxRetries || 3} will start at ${new Date(job.nextRetryAt).toLocaleTimeString()}`
+                        ? `Retry ${(job.retryCount || 0) + 1} will start at ${new Date(job.nextRetryAt).toLocaleTimeString()}`
                         : 'Retry pending...'}
                     </p>
                   </div>
                 </div>
               </div>
             )}
-            {job.status === 'failed' && !job.nextRetryAt && (job.retryCount || 0) >= (job.maxRetries || 3) && (
+            {job.status === 'failed' && !job.nextRetryAt && (job.retryCount || 0) > 0 && (
               <div className="p-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
                 <div className="flex items-center gap-2">
                   <XCircle className="h-5 w-5 text-red-600" />
                   <div>
                     <p className="font-medium text-red-700 dark:text-red-300">
-                      Job Failed After {job.retryCount} Attempts
+                      Job Failed Permanently
+                    </p>
+                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                      Exceeded 5-day timeout after {job.retryCount} retry attempts
                     </p>
                     <p className="text-sm text-red-600 dark:text-red-400 mt-1">
                       {job.lastError || job.errorMessage || 'Unknown error'}

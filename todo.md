@@ -213,3 +213,12 @@
 - [x] Show countdown timer in rate limit badge on Home page
 
 - [x] Add "Loading playlists..." text when clicking playlist dropdown
+
+
+## Critical Bug - Retry System Conflict
+
+- [x] Job-level retry (3 attempts) is catching rate limit errors that should be handled by infinite retry loop
+- [x] Rate limit errors should retry infinitely with Retry-After header (inside track loop)
+- [x] Changed from 3-attempt limit to 5-day timeout for job-level retry
+- [x] Jobs now retry indefinitely with exponential backoff (1m, 5m, 15m, 30m capped) until 5-day timeout
+- [x] Updated UI to remove "X/3" display and show 5-day timeout message

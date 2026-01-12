@@ -102,15 +102,15 @@ export default function History() {
                     <div className="mb-4 p-3 bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800 rounded-lg">
                       <p className="text-sm text-orange-700 dark:text-orange-300">
                         {new Date(job.nextRetryAt).getTime() > Date.now() 
-                          ? `Retry scheduled (attempt ${(job.retryCount || 0) + 1}/${job.maxRetries || 3})`
+                          ? `Retry ${(job.retryCount || 0) + 1} scheduled`
                           : 'Retry pending...'}
                       </p>
                     </div>
                   )}
-                  {job.status === 'failed' && !job.nextRetryAt && (job.retryCount || 0) >= (job.maxRetries || 3) && (
+                  {job.status === 'failed' && !job.nextRetryAt && (job.retryCount || 0) > 0 && (
                     <div className="mb-4 p-3 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
                       <p className="text-sm text-red-700 dark:text-red-300">
-                        Failed after {job.retryCount} retry attempts
+                        Failed permanently (exceeded 5-day timeout)
                       </p>
                     </div>
                   )}

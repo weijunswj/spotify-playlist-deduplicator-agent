@@ -5,7 +5,8 @@ import { Job } from '../drizzle/schema';
 describe('Job Retry Mechanism', () => {
   describe('calculateNextRetryTime', () => {
     it('should return 1 minute for first retry', () => {
-      const nextRetry = calculateNextRetryTime(0);
+      const jobCreatedAt = new Date();
+      const nextRetry = calculateNextRetryTime(0, jobCreatedAt);
       expect(nextRetry).toBeTruthy();
       
       const now = Date.now();
@@ -18,7 +19,8 @@ describe('Job Retry Mechanism', () => {
     });
     
     it('should return 5 minutes for second retry', () => {
-      const nextRetry = calculateNextRetryTime(1);
+      const jobCreatedAt = new Date();
+      const nextRetry = calculateNextRetryTime(1, jobCreatedAt);
       expect(nextRetry).toBeTruthy();
       
       const now = Date.now();
@@ -31,7 +33,8 @@ describe('Job Retry Mechanism', () => {
     });
     
     it('should return 15 minutes for third retry', () => {
-      const nextRetry = calculateNextRetryTime(2);
+      const jobCreatedAt = new Date();
+      const nextRetry = calculateNextRetryTime(2, jobCreatedAt);
       expect(nextRetry).toBeTruthy();
       
       const now = Date.now();
@@ -43,8 +46,31 @@ describe('Job Retry Mechanism', () => {
       expect(diff).toBeLessThan(900100);
     });
     
-    it('should return null after max retries', () => {
-      const nextRetry = calculateNextRetryTime(3);
+    it('should return 30 minutes for fourth+ retry (capped)', () => {
+      const jobCreatedAt = new Date();
+      const nextRetry = calculateNextRetryTime(3, jobCreatedAt);
+      expect(nextRetry).toBeTruthy();
+      
+      const now = Date.now();
+      const retryTime = nextRetry!.getTime();
+      const diff = retryTime - now;
+      
+      // Should be approximately 30 minutes (1800000ms)
+      expect(diff).toBeGreaterThan(1799900);
+      expect(diff).toBeLessThan(1800100);
+    });
+    
+    it('should return null after 5-day timeout', () => {
+      // Job created 6 days ago
+      const jobCreatedAt = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
+      const nextRetry = calculateNextRetryTime(0, jobCreatedAt);
+      expect(nextRetry).toBeNull();
+    });
+    
+    it('should return null if next retry would exceed 5-day timeout', () => {
+      // Job created 4 days and 23.5 hours ago (next retry of 30 min would exceed 5 days)
+      const jobCreatedAt = new Date(Date.now() - (4 * 24 * 60 * 60 * 1000 + 23.5 * 60 * 60 * 1000));
+      const nextRetry = calculateNextRetryTime(3, jobCreatedAt); // 30 minute retry
       expect(nextRetry).toBeNull();
     });
   });
@@ -77,14 +103,16 @@ describe('Job Retry Mechanism', () => {
       createdAt: new Date(),
       startedAt: null,
       completedAt: null,
+      resumeFromTrack: 0,
+      tracksAddedSoFar: null,
     };
     
     it('should return true for failed job with past retry time', () => {
       expect(shouldRetryJob(baseJob)).toBe(true);
     });
     
-    it('should return false if retry count >= max retries', () => {
-      const job = { ...baseJob, retryCount: 3 };
+    it('should return false if job exceeded 5-day timeout', () => {
+      const job = { ...baseJob, createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000) };
       expect(shouldRetryJob(job)).toBe(false);
     });
     
@@ -132,6 +160,8 @@ describe('Job Retry Mechanism', () => {
       createdAt: new Date(),
       startedAt: null,
       completedAt: null,
+      resumeFromTrack: 0,
+      tracksAddedSoFar: null,
     };
     
     it('should return null for non-failed jobs', () => {
@@ -142,13 +172,20 @@ describe('Job Retry Mechanism', () => {
     it('should return retry countdown message for scheduled retry', () => {
       const message = getRetryStatusMessage(baseJob);
       expect(message).toContain('Retrying in');
-      expect(message).toContain('attempt 2/3');
+      expect(message).toContain('attempt 2'); // No longer shows max attempts
     });
     
-    it('should return max retries message when exhausted', () => {
-      const job = { ...baseJob, retryCount: 3, nextRetryAt: null };
+    it('should return 5-day timeout message when exceeded', () => {
+      const job = { 
+        ...baseJob, 
+        retryCount: 10, 
+        nextRetryAt: null,
+        createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000) // 6 days ago
+      };
       const message = getRetryStatusMessage(job);
-      expect(message).toContain('Failed after 3 retry attempts');
+      expect(message).toContain('Failed after');
+      expect(message).toContain('days');
+      expect(message).toContain('timeout');
     });
     
     it('should return retry pending for past retry time', () => {
