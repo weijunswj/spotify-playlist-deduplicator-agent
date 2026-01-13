@@ -1,0 +1,46 @@
+{
+  "query": "SELECT id, status, errorMessage, lastError, retryCount, nextRetryAt, createdAt\nFROM jobs \nWHERE status = 'failed' \nORDER BY id DESC \nLIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, errorMessage, lastError, retryCount, nextRetryAt, createdAt\nFROM jobs \nWHERE status = 'failed' \nORDER BY id DESC \nLIMIT 5;",
+  "rows": [
+    {
+      "id": "1860001",
+      "status": "failed",
+      "errorMessage": "NULL",
+      "lastError": "The app has exceeded its rate limits.",
+      "retryCount": "2",
+      "nextRetryAt": "2026-01-13 00:56:18",
+      "createdAt": "2026-01-12 23:52:53"
+    },
+    {
+      "id": "1830002",
+      "status": "failed",
+      "errorMessage": "NULL",
+      "lastError": "The app has exceeded its rate limits.",
+      "retryCount": "5",
+      "nextRetryAt": "2026-01-13 01:14:16",
+      "createdAt": "2026-01-12 13:29:22"
+    },
+    {
+      "id": "1830001",
+      "status": "failed",
+      "errorMessage": "NULL",
+      "lastError": "The app has exceeded its rate limits.",
+      "retryCount": "6",
+      "nextRetryAt": "2026-01-13 01:11:16",
+      "createdAt": "2026-01-12 13:28:59"
+    },
+    {
+      "id": "1800001",
+      "status": "failed",
+      "errorMessage": "NULL",
+      "lastError": "The app has exceeded its rate limits.",
+      "retryCount": "5",
+      "nextRetryAt": "2026-01-13 01:11:16",
+      "createdAt": "2026-01-12 09:07:12"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\terrorMessage\tlastError\tretryCount\tnextRetryAt\tcreatedAt\n1860001\tfailed\tNULL\tThe app has exceeded its rate limits.\t2\t2026-01-13 00:56:18\t2026-01-12 23:52:53\n1830002\tfailed\tNULL\tThe app has exceeded its rate limits.\t5\t2026-01-13 01:14:16\t2026-01-12 13:29:22\n1830001\tfailed\tNULL\tThe app has exceeded its rate limits.\t6\t2026-01-13 01:11:16\t2026-01-12 13:28:59\n1800001\tfailed\tNULL\tThe app has exceeded its rate limits.\t5\t2026-01-13 01:11:16\t2026-01-12 09:07:12\n",
+  "stderr": "",
+  "execution_time_ms": 1511
+}

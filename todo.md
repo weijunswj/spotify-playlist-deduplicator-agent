@@ -333,3 +333,14 @@
 - [x] Identify root cause of job failures (error.message was undefined/empty)
 - [x] Implement improved error logging with better fallbacks
 - [ ] Test fix with real job execution (user testing required)
+
+
+## Critical Bug - Job Keeps Restarting
+
+- [x] Investigate why analyzing process restarts from beginning
+- [x] Check if watchdog is falsely detecting job as stuck (not the cause)
+- [x] Check if server restart/hibernation is resetting jobs (ROOT CAUSE FOUND)
+- [x] Check if queue system is starting duplicate jobs (not the cause)
+- [x] Identify root cause: startup cleanup was resetting ALL active jobs on every server wake
+- [x] Implement fix: only reset jobs inactive for 10+ minutes (truly stuck)
+- [ ] Test fix with real job execution (user testing required)

@@ -1,0 +1,20 @@
+{
+  "query": "SELECT id, status, retryCount, nextRetryAt, errorMessage, lastError, statusMessage, progress\nFROM jobs \nWHERE id = (SELECT MAX(id) FROM jobs WHERE status IN ('failed', 'pending', 'analyzing'))\nLIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, retryCount, nextRetryAt, errorMessage, lastError, statusMessage, progress\nFROM jobs \nWHERE id = (SELECT MAX(id) FROM jobs WHERE status IN ('failed', 'pending', 'analyzing'))\nLIMIT 1;",
+  "rows": [
+    {
+      "id": "1860001",
+      "status": "failed",
+      "retryCount": "2",
+      "nextRetryAt": "2026-01-13 00:56:18",
+      "errorMessage": "NULL",
+      "lastError": "The app has exceeded its rate limits.",
+      "statusMessage": "Failed - Retry 2 scheduled",
+      "progress": "15"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tretryCount\tnextRetryAt\terrorMessage\tlastError\tstatusMessage\tprogress\n1860001\tfailed\t2\t2026-01-13 00:56:18\tNULL\tThe app has exceeded its rate limits.\tFailed - Retry 2 scheduled\t15\n",
+  "stderr": "",
+  "execution_time_ms": 1543
+}
