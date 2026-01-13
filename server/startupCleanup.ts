@@ -16,42 +16,34 @@ export async function cleanupIncompleteJobs() {
   try {
     console.log('[Startup] Checking for incomplete jobs...');
     
-    // Reset stuck jobs (analyzing/creating_playlist) to pending
-    // Only reset jobs that haven't been updated in 10+ minutes (truly stuck)
-    // This prevents resetting active jobs when server wakes from hibernation
-    const { lt } = await import('drizzle-orm');
-    const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
-    
-    const stuckJobs = await db
+    // Check for active jobs (analyzing/creating_playlist)
+    // These jobs will resume automatically when queue processing starts
+    // No reset needed - jobs use resume mechanism with checkpoints
+    const activeJobs = await db
       .select()
       .from(jobs)
       .where(
         inArray(jobs.status, ['analyzing', 'creating_playlist'])
       );
     
-    // Filter for jobs that haven't been updated in 10+ minutes
-    const trulyStuckJobs = stuckJobs.filter(job => {
-      const lastUpdate = job.startedAt || job.createdAt;
-      return lastUpdate < tenMinutesAgo;
-    });
-    
-    if (trulyStuckJobs.length > 0) {
-      console.log(`[Startup] Found ${trulyStuckJobs.length} truly stuck jobs (no activity for 10+ minutes), resetting to pending...`);
+    // Reset active jobs (analyzing/creating_playlist) to pending
+    // When server hibernates, the in-memory process dies but DB status stays active
+    // Reset to pending so they can be properly resumed
+    if (activeJobs.length > 0) {
+      console.log(`[Startup] Found ${activeJobs.length} active jobs (analyzing/creating_playlist)`);
+      console.log(`[Startup] Resetting to pending for proper resume...`);
       
-      for (const job of trulyStuckJobs) {
+      for (const job of activeJobs) {
         await db
           .update(jobs)
           .set({ 
             status: 'pending',
-            statusMessage: 'Restarting after interruption...',
-            progress: 5
+            statusMessage: 'Resuming after server restart...'
           })
           .where(eq(jobs.id, job.id));
         
-        console.log(`[Startup] Reset job ${job.id} (last activity: ${job.startedAt || job.createdAt})`);
+        console.log(`[Startup] Reset job ${job.id} to pending for resume`);
       }
-    } else if (stuckJobs.length > 0) {
-      console.log(`[Startup] Found ${stuckJobs.length} active jobs (analyzing/creating_playlist), leaving them running`);
     }
     
     // Find all pending jobs (including newly reset ones)

@@ -386,55 +386,95 @@ export async function processJob(jobId: number, input: any, userId: number) {
     
     const spotify = createSpotifyClient(accessToken);
     
-    // Step 1: Analyze playlist (10-50%)
-    await updateJob(jobId, { status: 'analyzing', progress: 10, startedAt: new Date() });
-    const analysisStartTime = Date.now();
-    console.log(`[Job ${jobId}] Starting analysis...`);
-    // Progress callback for analysis phase
-    const onAnalysisProgress = async (progress: number, statusMessage?: string) => {
-      // Check for cancellation during analysis
-      await checkCancelled();
-      // Map analysis progress (0-100) to job progress (10-60)
-      const jobProgress = Math.floor(10 + (progress / 100) * 50);
+    // Check if analysis was already completed (resuming after interruption)
+    const { getJobTracks } = await import('./jobsDb');
+    const existingTracks = await getJobTracks(jobId);
+    
+    let analysis: any;
+    let removedCount: number;
+    
+    if (existingTracks.length > 0) {
+      // Analysis already completed - skip to playlist creation
+      console.log(`[Job ${jobId}] Found ${existingTracks.length} existing tracks, skipping analysis`);
       await updateJob(jobId, { 
-        progress: jobProgress,
-        statusMessage: statusMessage || 'Analyzing playlist...'
+        status: 'creating_playlist', 
+        progress: 50,
+        statusMessage: 'Resuming playlist creation...'
       });
-    };
+      
+      // Reconstruct analysis data from existing tracks
+      const job = await getJobById(jobId);
+      analysis = {
+        playlistName: job?.playlistName || 'Unnamed Playlist',
+        tracks: existingTracks.map(t => ({
+          track: {
+            id: t.trackId,
+            name: t.name,
+            primaryArtist: t.artist,
+            album: t.album,
+            addedAt: t.addedAt,
+            isAvailable: t.isAvailable === 1,
+            albumType: t.albumType,
+            artists: [] // Not needed for playlist creation
+          },
+          kept: t.kept === 1,
+          reason: t.reason,
+          removalDetails: t.removalDetails
+        }))
+      };
+      removedCount = existingTracks.filter(t => t.kept === 0).length;
+    } else {
+      // Step 1: Analyze playlist (10-50%)
+      await updateJob(jobId, { status: 'analyzing', progress: 10, startedAt: new Date() });
+      const analysisStartTime = Date.now();
+      console.log(`[Job ${jobId}] Starting analysis...`);
+      // Progress callback for analysis phase
+      const onAnalysisProgress = async (progress: number, statusMessage?: string) => {
+        // Check for cancellation during analysis
+        await checkCancelled();
+        // Map analysis progress (0-100) to job progress (10-60)
+        const jobProgress = Math.floor(10 + (progress / 100) * 50);
+        await updateJob(jobId, { 
+          progress: jobProgress,
+          statusMessage: statusMessage || 'Analyzing playlist...'
+        });
+      };
+      
+      analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable, onAnalysisProgress);
+      const analysisDuration = Date.now() - analysisStartTime;
+      console.log(`[Job ${jobId}] Analysis completed in ${analysisDuration}ms (${(analysisDuration/1000).toFixed(1)}s)`);
+      
+      // Check if cancelled after analysis
+      await checkCancelled();
+      
+      // Save playlist name immediately after analysis
+      await updateJob(jobId, { playlistName: analysis.playlistName });
+      
+      // Update total track count
+      await updateJob(jobId, { totalTrackCount: analysis.tracks.length });
+      
+      // Save tracks
+      const trackData = analysis.tracks.map((t: any) => ({
+        jobId,
+        trackId: t.track.id,
+        name: t.track.name,
+        artist: t.track.primaryArtist,
+        album: t.track.album,
+        addedAt: t.track.addedAt,
+        isAvailable: t.track.isAvailable ? 1 : 0,
+        albumType: t.track.albumType,
+        artistCount: t.track.artists.length,
+        kept: t.kept ? 1 : 0,
+        reason: t.reason,
+        removalDetails: t.removalDetails || null,
+      }));
+      await saveTracks(jobId, trackData);
+      await updateJob(jobId, { progress: 50 });
+      
+      removedCount = analysis.tracks.filter((t: any) => !t.kept).length;
+    }
     
-    const analysis = await analyzePlaylist(spotify, input.playlistUrl, input.removeUnavailable, onAnalysisProgress);
-    const analysisDuration = Date.now() - analysisStartTime;
-    console.log(`[Job ${jobId}] Analysis completed in ${analysisDuration}ms (${(analysisDuration/1000).toFixed(1)}s)`);
-    
-    // Check if cancelled after analysis
-    await checkCancelled();
-    
-    // Save playlist name immediately after analysis
-    await updateJob(jobId, { playlistName: analysis.playlistName });
-    
-    // Update total track count
-    await updateJob(jobId, { totalTrackCount: analysis.tracks.length });
-    
-    // Save tracks
-    const trackData = analysis.tracks.map(t => ({
-      jobId,
-      trackId: t.track.id,
-      name: t.track.name,
-      artist: t.track.primaryArtist,
-      album: t.track.album,
-      addedAt: t.track.addedAt,
-      isAvailable: t.track.isAvailable ? 1 : 0,
-      albumType: t.track.albumType,
-      artistCount: t.track.artists.length,
-      kept: t.kept ? 1 : 0,
-      reason: t.reason,
-      removalDetails: t.removalDetails || null,
-    }));
-    await saveTracks(jobId, trackData);
-    await updateJob(jobId, { progress: 50 });
-    
-    // Check if any tracks were removed
-    const removedCount = analysis.tracks.filter(t => !t.kept).length;
+    // removedCount is already calculated above in both branches
     let cleanedPlaylist: { id: string; url: string } | null = null;
     
     if (removedCount > 0) {
@@ -466,20 +506,20 @@ export async function processJob(jobId: number, input: any, userId: number) {
         return true;
       };
       
-      const keptTracksWithIds = analysis.tracks.filter(t => t.kept);
-      const invalidTracks = keptTracksWithIds.filter(t => !isValidSpotifyId(t.track.id));
+      const keptTracksWithIds = analysis.tracks.filter((t: any) => t.kept);
+      const invalidTracks = keptTracksWithIds.filter((t: any) => !isValidSpotifyId(t.track.id));
       
       if (invalidTracks.length > 0) {
         console.warn(`[Playlist Creation] Skipping ${invalidTracks.length} tracks with invalid Spotify IDs:`);
-        invalidTracks.forEach(t => {
+        invalidTracks.forEach((t: any) => {
           console.warn(`  - "${t.track.name}" by ${t.track.primaryArtist} (ID: ${t.track.id})`);
         });
       }
       
       const keptTracks = keptTracksWithIds
-        .filter(t => isValidSpotifyId(t.track.id))
-        .sort((a, b) => a.track.addedAt.getTime() - b.track.addedAt.getTime()) // ASC: oldest first (preserves timeline)
-        .map(t => t.track.id);
+        .filter((t: any) => isValidSpotifyId(t.track.id))
+        .sort((a: any, b: any) => a.track.addedAt.getTime() - b.track.addedAt.getTime()) // ASC: oldest first (preserves timeline)
+        .map((t: any) => t.track.id);
       
       if (keptTracks.length === 0) {
         throw new Error('No valid tracks to add to playlist. All kept tracks have invalid or missing Spotify IDs.');

@@ -344,3 +344,20 @@
 - [x] Identify root cause: startup cleanup was resetting ALL active jobs on every server wake
 - [x] Implement fix: only reset jobs inactive for 10+ minutes (truly stuck)
 - [ ] Test fix with real job execution (user testing required)
+
+
+## Resume Mechanism Improvements
+
+- [x] Modified startup reset to properly resume interrupted jobs
+- [ ] Change checkpoint frequency from every 100 tracks to every track (not yet implemented)
+- [x] Prevent duplicate tracks when resuming (analysis phase now checks for existing tracks)
+- [ ] Test resume mechanism with real job interruption (user testing required)
+
+## Critical Bug - Track Analysis Duplicating
+
+- [x] Investigate why same tracks appear multiple times in analysis results (ROOT CAUSE: job re-runs analysis on resume)
+- [x] Fix by checking for existing tracks before re-analyzing
+- [x] Jobs now skip analysis phase if tracks already exist in database
+- [x] Startup cleanup resets interrupted jobs to pending for proper resume
+- [ ] Test fix with real job execution (user testing required)
+- [ ] Clear existing duplicate track records from database if needed
