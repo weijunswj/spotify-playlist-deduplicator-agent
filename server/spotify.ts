@@ -511,8 +511,8 @@ export async function createCleanedPlaylist(
             await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
           }
           
-          // Save checkpoint every 100 tracks for resume capability
-          if (jobId && ((i + 1) % 100 === 0 || (i + 1) === validTrackIds.length)) {
+          // Save checkpoint after EVERY track for perfect resume capability
+          if (jobId) {
             const { updateJobProgress } = await import('./db');
             await updateJobProgress(jobId, {
               resumeFromTrack: i + 1, // Next track to add if we need to resume

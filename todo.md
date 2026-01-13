@@ -361,3 +361,12 @@
 - [x] Startup cleanup resets interrupted jobs to pending for proper resume
 - [ ] Test fix with real job execution (user testing required)
 - [ ] Clear existing duplicate track records from database if needed
+
+
+## Per-Track Checkpointing Implementation
+
+- [x] Update resumeFromTrack after EVERY track addition (not every 100)
+- [x] Save progress to database after each track
+- [ ] Test resume at random interruption points (user testing required)
+- [ ] Verify no duplicate tracks are added on resume (user testing required)
+- [ ] Measure performance impact of per-track database writes (monitor in production)
