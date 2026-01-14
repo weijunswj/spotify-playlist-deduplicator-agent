@@ -1,0 +1,38 @@
+{
+  "query": "SELECT \n  id, userId, playlistUrl, playlistName, status, progress, \n  statusMessage, errorMessage, \n  currentTrackCount, totalTrackCount,\n  originalCount, finalCount, duplicatesRemoved, unavailableCount,\n  resumeFromTrack, cleanedPlaylistId, cleanedPlaylistUrl,\n  slowMode, delaySeconds,\n  retryCount, maxRetries, lastError,\n  DATE_FORMAT(createdAt, '%Y-%m-%d %H:%i:%s') as createdAt,\n  DATE_FORMAT(startedAt, '%Y-%m-%d %H:%i:%s') as startedAt,\n  DATE_FORMAT(nextRetryAt, '%Y-%m-%d %H:%i:%s') as nextRetryAt,\n  DATE_FORMAT(completedAt, '%Y-%m-%d %H:%i:%s') as completedAt\nFROM jobs \nWHERE id = 1920001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT \n  id, userId, playlistUrl, playlistName, status, progress, \n  statusMessage, errorMessage, \n  currentTrackCount, totalTrackCount,\n  originalCount, finalCount, duplicatesRemoved, unavailableCount,\n  resumeFromTrack, cleanedPlaylistId, cleanedPlaylistUrl,\n  slowMode, delaySeconds,\n  retryCount, maxRetries, lastError,\n  DATE_FORMAT(createdAt, '%Y-%m-%d %H:%i:%s') as createdAt,\n  DATE_FORMAT(startedAt, '%Y-%m-%d %H:%i:%s') as startedAt,\n  DATE_FORMAT(nextRetryAt, '%Y-%m-%d %H:%i:%s') as nextRetryAt,\n  DATE_FORMAT(completedAt, '%Y-%m-%d %H:%i:%s') as completedAt\nFROM jobs \nWHERE id = 1920001;",
+  "rows": [
+    {
+      "id": "1920001",
+      "userId": "1",
+      "playlistUrl": "https://open.spotify.com/playlist/5FP1CoKVlyHTsv9c2BOJDI",
+      "playlistName": "WJ Playlist - preclean",
+      "status": "failed",
+      "progress": "60",
+      "statusMessage": "Failed - Retry 1 scheduled",
+      "errorMessage": "NULL",
+      "currentTrackCount": "3431",
+      "totalTrackCount": "4983",
+      "originalCount": "NULL",
+      "finalCount": "NULL",
+      "duplicatesRemoved": "NULL",
+      "unavailableCount": "NULL",
+      "resumeFromTrack": "3430",
+      "cleanedPlaylistId": "6v1wXh3GRvYPDTPE6jod13",
+      "cleanedPlaylistUrl": "NULL",
+      "slowMode": "1",
+      "delaySeconds": "1",
+      "retryCount": "1",
+      "maxRetries": "3",
+      "lastError": "The app has exceeded its rate limits.",
+      "createdAt": "2026-01-13 10:41:25",
+      "startedAt": "2026-01-13 10:41:25",
+      "nextRetryAt": "2026-01-13 14:25:38",
+      "completedAt": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tplaylistUrl\tplaylistName\tstatus\tprogress\tstatusMessage\terrorMessage\tcurrentTrackCount\ttotalTrackCount\toriginalCount\tfinalCount\tduplicatesRemoved\tunavailableCount\tresumeFromTrack\tcleanedPlaylistId\tcleanedPlaylistUrl\tslowMode\tdelaySeconds\tretryCount\tmaxRetries\tlastError\tcreatedAt\tstartedAt\tnextRetryAt\tcompletedAt\n1920001\t1\thttps://open.spotify.com/playlist/5FP1CoKVlyHTsv9c2BOJDI\tWJ Playlist - preclean\tfailed\t60\tFailed - Retry 1 scheduled\tNULL\t3431\t4983\tNULL\tNULL\tNULL\tNULL\t3430\t6v1wXh3GRvYPDTPE6jod13\tNULL\t1\t1\t1\t3\tThe app has exceeded its rate limits.\t2026-01-13 10:41:25\t2026-01-13 10:41:25\t2026-01-13 14:25:38\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1565
+}

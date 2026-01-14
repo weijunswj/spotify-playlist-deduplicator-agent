@@ -1,0 +1,343 @@
+{
+  "query": "SELECT \n  id, jobId, trackNumber, errorType, errorMessage, retryAttempt,\n  DATE_FORMAT(createdAt, '%Y-%m-%d %H:%i:%s') as createdAt\nFROM error_logs \nWHERE jobId = 1920001 \nORDER BY id DESC \nLIMIT 50;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT \n  id, jobId, trackNumber, errorType, errorMessage, retryAttempt,\n  DATE_FORMAT(createdAt, '%Y-%m-%d %H:%i:%s') as createdAt\nFROM error_logs \nWHERE jobId = 1920001 \nORDER BY id DESC \nLIMIT 50;",
+  "rows": [
+    {
+      "id": "360015",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 456s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM",
+      "retryAttempt": "3",
+      "createdAt": "2026-01-13 14:18:48"
+    },
+    {
+      "id": "360014",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 396s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM",
+      "retryAttempt": "2",
+      "createdAt": "2026-01-13 14:17:48"
+    },
+    {
+      "id": "360013",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 336s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM",
+      "retryAttempt": "1",
+      "createdAt": "2026-01-13 14:16:48"
+    },
+    {
+      "id": "360012",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "api_error",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "5",
+      "createdAt": "2026-01-13 14:11:06"
+    },
+    {
+      "id": "360011",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "rate_limit",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "5",
+      "createdAt": "2026-01-13 14:11:05"
+    },
+    {
+      "id": "360010",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "api_error",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "4",
+      "createdAt": "2026-01-13 14:10:47"
+    },
+    {
+      "id": "360009",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "rate_limit",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "4",
+      "createdAt": "2026-01-13 14:10:47"
+    },
+    {
+      "id": "360008",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "api_error",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "3",
+      "createdAt": "2026-01-13 14:10:36"
+    },
+    {
+      "id": "360007",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "rate_limit",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "3",
+      "createdAt": "2026-01-13 14:10:36"
+    },
+    {
+      "id": "360006",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "api_error",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "2",
+      "createdAt": "2026-01-13 14:10:31"
+    },
+    {
+      "id": "360005",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "rate_limit",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "2",
+      "createdAt": "2026-01-13 14:10:30"
+    },
+    {
+      "id": "360004",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "api_error",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "1",
+      "createdAt": "2026-01-13 14:10:28"
+    },
+    {
+      "id": "360003",
+      "jobId": "1920001",
+      "trackNumber": "3431",
+      "errorType": "rate_limit",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "1",
+      "createdAt": "2026-01-13 14:10:27"
+    },
+    {
+      "id": "360002",
+      "jobId": "1920001",
+      "trackNumber": "3270",
+      "errorType": "token_expired",
+      "errorMessage": "Bad or expired token. This can happen if the user revoked a token or the access token has expired. You should re-authenticate the user.",
+      "retryAttempt": "1",
+      "createdAt": "2026-01-13 14:03:14"
+    },
+    {
+      "id": "330025",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "20",
+      "createdAt": "2026-01-13 12:36:18"
+    },
+    {
+      "id": "330024",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "19",
+      "createdAt": "2026-01-13 12:34:16"
+    },
+    {
+      "id": "330023",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "18",
+      "createdAt": "2026-01-13 12:32:14"
+    },
+    {
+      "id": "330022",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "17",
+      "createdAt": "2026-01-13 12:30:12"
+    },
+    {
+      "id": "330021",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "16",
+      "createdAt": "2026-01-13 12:28:10"
+    },
+    {
+      "id": "330020",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "15",
+      "createdAt": "2026-01-13 12:26:07"
+    },
+    {
+      "id": "330019",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "14",
+      "createdAt": "2026-01-13 12:24:05"
+    },
+    {
+      "id": "330018",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "13",
+      "createdAt": "2026-01-13 12:22:01"
+    },
+    {
+      "id": "330017",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "12",
+      "createdAt": "2026-01-13 12:19:59"
+    },
+    {
+      "id": "330016",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "11",
+      "createdAt": "2026-01-13 12:17:55"
+    },
+    {
+      "id": "330015",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "10",
+      "createdAt": "2026-01-13 12:15:52"
+    },
+    {
+      "id": "330014",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "9",
+      "createdAt": "2026-01-13 12:13:50"
+    },
+    {
+      "id": "330013",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "8",
+      "createdAt": "2026-01-13 12:11:46"
+    },
+    {
+      "id": "330012",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "7",
+      "createdAt": "2026-01-13 12:09:45"
+    },
+    {
+      "id": "330011",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "6",
+      "createdAt": "2026-01-13 12:07:43"
+    },
+    {
+      "id": "330010",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "5",
+      "createdAt": "2026-01-13 12:05:40"
+    },
+    {
+      "id": "330009",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "4",
+      "createdAt": "2026-01-13 12:03:38"
+    },
+    {
+      "id": "330008",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "3",
+      "createdAt": "2026-01-13 12:01:36"
+    },
+    {
+      "id": "330007",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "2",
+      "createdAt": "2026-01-13 11:59:32"
+    },
+    {
+      "id": "330006",
+      "jobId": "1920001",
+      "trackNumber": "1930",
+      "errorType": "api_error",
+      "errorMessage": "Failed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}",
+      "retryAttempt": "1",
+      "createdAt": "2026-01-13 11:57:29"
+    },
+    {
+      "id": "330005",
+      "jobId": "1920001",
+      "trackNumber": "250",
+      "errorType": "token_expired",
+      "errorMessage": "Bad or expired token. This can happen if the user revoked a token or the access token has expired. You should re-authenticate the user.",
+      "retryAttempt": "1",
+      "createdAt": "2026-01-13 10:57:22"
+    },
+    {
+      "id": "330004",
+      "jobId": "1920001",
+      "trackNumber": "0",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 371s at track 0/5048. Status: Found 64 duplicates and 0 unavailable tracks",
+      "retryAttempt": "2",
+      "createdAt": "2026-01-13 10:47:36"
+    },
+    {
+      "id": "330003",
+      "jobId": "1920001",
+      "trackNumber": "0",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 310s at track 0/5048. Status: Found 64 duplicates and 0 unavailable tracks",
+      "retryAttempt": "1",
+      "createdAt": "2026-01-13 10:46:40"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tjobId\ttrackNumber\terrorType\terrorMessage\tretryAttempt\tcreatedAt\n360015\t1920001\t3431\twatchdog_stuck\tJob stuck for 456s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM\t3\t2026-01-13 14:18:48\n360014\t1920001\t3431\twatchdog_stuck\tJob stuck for 396s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM\t2\t2026-01-13 14:17:48\n360013\t1920001\t3431\twatchdog_stuck\tJob stuck for 336s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM\t1\t2026-01-13 14:16:48\n360012\t1920001\t3431\tapi_error\tThe app has exceeded its rate limits.\t5\t2026-01-13 14:11:06\n360011\t1920001\t3431\trate_limit\tThe app has exceeded its rate limits.\t5\t2026-01-13 14:11:05\n360010\t1920001\t3431\tapi_error\tThe app has exceeded its rate limits.\t4\t2026-01-13 14:10:47\n360009\t1920001\t3431\trate_limit\tThe app has exceeded its rate limits.\t4\t2026-01-13 14:10:47\n360008\t1920001\t3431\tapi_error\tThe app has exceeded its rate limits.\t3\t2026-01-13 14:10:36\n360007\t1920001\t3431\trate_limit\tThe app has exceeded its rate limits.\t3\t2026-01-13 14:10:36\n360006\t1920001\t3431\tapi_error\tThe app has exceeded its rate limits.\t2\t2026-01-13 14:10:31\n360005\t1920001\t3431\trate_limit\tThe app has exceeded its rate limits.\t2\t2026-01-13 14:10:30\n360004\t1920001\t3431\tapi_error\tThe app has exceeded its rate limits.\t1\t2026-01-13 14:10:28\n360003\t1920001\t3431\trate_limit\tThe app has exceeded its rate limits.\t1\t2026-01-13 14:10:27\n360002\t1920001\t3270\ttoken_expired\tBad or expired token. This can happen if the user revoked a token or the access token has expired. You should re-authenticate the user.\t1\t2026-01-13 14:03:14\n330025\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t20\t2026-01-13 12:36:18\n330024\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t19\t2026-01-13 12:34:16\n330023\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t18\t2026-01-13 12:32:14\n330022\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t17\t2026-01-13 12:30:12\n330021\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t16\t2026-01-13 12:28:10\n330020\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t15\t2026-01-13 12:26:07\n330019\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t14\t2026-01-13 12:24:05\n330018\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t13\t2026-01-13 12:22:01\n330017\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t12\t2026-01-13 12:19:59\n330016\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t11\t2026-01-13 12:17:55\n330015\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t10\t2026-01-13 12:15:52\n330014\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t9\t2026-01-13 12:13:50\n330013\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t8\t2026-01-13 12:11:46\n330012\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t7\t2026-01-13 12:09:45\n330011\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t6\t2026-01-13 12:07:43\n330010\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t5\t2026-01-13 12:05:40\n330009\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t4\t2026-01-13 12:03:38\n330008\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t3\t2026-01-13 12:01:36\n330007\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t2\t2026-01-13 11:59:32\n330006\t1920001\t1930\tapi_error\tFailed to refresh token: Bad Request, {\"error\":\"invalid_request\",\"error_description\":\"refresh_token must be supplied\"}\t1\t2026-01-13 11:57:29\n330005\t1920001\t250\ttoken_expired\tBad or expired token. This can happen if the user revoked a token or the access token has expired. You should re-authenticate the user.\t1\t2026-01-13 10:57:22\n330004\t1920001\t0\twatchdog_stuck\tJob stuck for 371s at track 0/5048. Status: Found 64 duplicates and 0 unavailable tracks\t2\t2026-01-13 10:47:36\n330003\t1920001\t0\twatchdog_stuck\tJob stuck for 310s at track 0/5048. Status: Found 64 duplicates and 0 unavailable tracks\t1\t2026-01-13 10:46:40\n",
+  "stderr": "",
+  "execution_time_ms": 1546
+}

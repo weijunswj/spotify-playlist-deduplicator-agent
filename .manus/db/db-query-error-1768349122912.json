@@ -1,0 +1,8 @@
+{
+  "query": "SELECT \n  id, userId, playlistUrl, playlistName, status, progress, \n  statusMessage, errorMessage, \n  currentTrackCount, totalTrackCount,\n  originalCount, finalCount, duplicatesRemoved, unavailableCount,\n  resumeFromTrack, cleanedPlaylistId, cleanedPlaylistUrl,\n  slowMode, delaySeconds,\n  retryCount, maxRetries, lastError,\n  DATE_FORMAT(createdAt, '%Y-%m-%d %H:%i:%s') as createdAt,\n  DATE_FORMAT(startedAt, '%Y-%m-%d %H:%i:%s') as startedAt,\n  DATE_FORMAT(updatedAt, '%Y-%m-%d %H:%i:%s') as updatedAt,\n  DATE_FORMAT(nextRetryAt, '%Y-%m-%d %H:%i:%s') as nextRetryAt,\n  DATE_FORMAT(completedAt, '%Y-%m-%d %H:%i:%s') as completedAt\nFROM jobs \nWHERE id = 1920001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT \n  id, userId, playlistUrl, playlistName, status, progress, \n  statusMessage, errorMessage, \n  currentTrackCount, totalTrackCount,\n  originalCount, finalCount, duplicatesRemoved, unavailableCount,\n  resumeFromTrack, cleanedPlaylistId, cleanedPlaylistUrl,\n  slowMode, delaySeconds,\n  retryCount, maxRetries, lastError,\n  DATE_FORMAT(createdAt, '%Y-%m-%d %H:%i:%s') as createdAt,\n  DATE_FORMAT(startedAt, '%Y-%m-%d %H:%i:%s') as startedAt,\n  DATE_FORMAT(updatedAt, '%Y-%m-%d %H:%i:%s') as updatedAt,\n  DATE_FORMAT(nextRetryAt, '%Y-%m-%d %H:%i:%s') as nextRetryAt,\n  DATE_FORMAT(completedAt, '%Y-%m-%d %H:%i:%s') as completedAt\nFROM jobs \nWHERE id = 1920001;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'updatedat' in 'field list'"
+  ]
+}

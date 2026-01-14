@@ -1,0 +1,101 @@
+{
+  "query": "SELECT \n  trackNumber, errorType, errorMessage, retryAttempt,\n  DATE_FORMAT(createdAt, '%Y-%m-%d %H:%i:%s') as errorTime\nFROM error_logs \nWHERE jobId = 1920001 \nAND trackNumber >= 3430 \nORDER BY trackNumber, id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT \n  trackNumber, errorType, errorMessage, retryAttempt,\n  DATE_FORMAT(createdAt, '%Y-%m-%d %H:%i:%s') as errorTime\nFROM error_logs \nWHERE jobId = 1920001 \nAND trackNumber >= 3430 \nORDER BY trackNumber, id;",
+  "rows": [
+    {
+      "trackNumber": "3431",
+      "errorType": "rate_limit",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "1",
+      "errorTime": "2026-01-13 14:10:27"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "api_error",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "1",
+      "errorTime": "2026-01-13 14:10:28"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "rate_limit",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "2",
+      "errorTime": "2026-01-13 14:10:30"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "api_error",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "2",
+      "errorTime": "2026-01-13 14:10:31"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "rate_limit",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "3",
+      "errorTime": "2026-01-13 14:10:36"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "api_error",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "3",
+      "errorTime": "2026-01-13 14:10:36"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "rate_limit",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "4",
+      "errorTime": "2026-01-13 14:10:47"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "api_error",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "4",
+      "errorTime": "2026-01-13 14:10:47"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "rate_limit",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "5",
+      "errorTime": "2026-01-13 14:11:05"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "api_error",
+      "errorMessage": "The app has exceeded its rate limits.",
+      "retryAttempt": "5",
+      "errorTime": "2026-01-13 14:11:06"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 336s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM",
+      "retryAttempt": "1",
+      "errorTime": "2026-01-13 14:16:48"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 396s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM",
+      "retryAttempt": "2",
+      "errorTime": "2026-01-13 14:17:48"
+    },
+    {
+      "trackNumber": "3431",
+      "errorType": "watchdog_stuck",
+      "errorMessage": "Job stuck for 456s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM",
+      "retryAttempt": "3",
+      "errorTime": "2026-01-13 14:18:48"
+    }
+  ],
+  "messages": [],
+  "stdout": "trackNumber\terrorType\terrorMessage\tretryAttempt\terrorTime\n3431\trate_limit\tThe app has exceeded its rate limits.\t1\t2026-01-13 14:10:27\n3431\tapi_error\tThe app has exceeded its rate limits.\t1\t2026-01-13 14:10:28\n3431\trate_limit\tThe app has exceeded its rate limits.\t2\t2026-01-13 14:10:30\n3431\tapi_error\tThe app has exceeded its rate limits.\t2\t2026-01-13 14:10:31\n3431\trate_limit\tThe app has exceeded its rate limits.\t3\t2026-01-13 14:10:36\n3431\tapi_error\tThe app has exceeded its rate limits.\t3\t2026-01-13 14:10:36\n3431\trate_limit\tThe app has exceeded its rate limits.\t4\t2026-01-13 14:10:47\n3431\tapi_error\tThe app has exceeded its rate limits.\t4\t2026-01-13 14:10:47\n3431\trate_limit\tThe app has exceeded its rate limits.\t5\t2026-01-13 14:11:05\n3431\tapi_error\tThe app has exceeded its rate limits.\t5\t2026-01-13 14:11:06\n3431\twatchdog_stuck\tJob stuck for 336s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM\t1\t2026-01-13 14:16:48\n3431\twatchdog_stuck\tJob stuck for 396s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM\t2\t2026-01-13 14:17:48\n3431\twatchdog_stuck\tJob stuck for 456s at track 3431/4983. Status: 24-hour rate limit detected. Will auto-resume at Jan 14, 2:11 PM\t3\t2026-01-13 14:18:48\n",
+  "stderr": "",
+  "execution_time_ms": 1657
+}

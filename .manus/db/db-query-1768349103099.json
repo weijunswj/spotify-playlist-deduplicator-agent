@@ -1,0 +1,40 @@
+{
+  "query": "SELECT * FROM jobs WHERE id = 1920001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT * FROM jobs WHERE id = 1920001;",
+  "rows": [
+    {
+      "id": "1920001",
+      "userId": "1",
+      "playlistUrl": "https://open.spotify.com/playlist/5FP1CoKVlyHTsv9c2BOJDI",
+      "playlistName": "WJ Playlist - preclean",
+      "status": "failed",
+      "removeUnavailable": "0",
+      "originalCount": "NULL",
+      "finalCount": "NULL",
+      "duplicatesRemoved": "NULL",
+      "unavailableCount": "NULL",
+      "cleanedPlaylistUrl": "NULL",
+      "cleanedPlaylistId": "6v1wXh3GRvYPDTPE6jod13",
+      "errorMessage": "NULL",
+      "createdAt": "2026-01-13 10:41:25",
+      "completedAt": "NULL",
+      "progress": "60",
+      "currentTrackCount": "3431",
+      "totalTrackCount": "4983",
+      "statusMessage": "Failed - Retry 1 scheduled",
+      "slowMode": "1",
+      "delaySeconds": "1",
+      "startedAt": "2026-01-13 10:41:25",
+      "retryCount": "1",
+      "maxRetries": "3",
+      "nextRetryAt": "2026-01-13 14:25:38",
+      "lastError": "The app has exceeded its rate limits.",
+      "resumeFromTrack": "3430",
+      "tracksAddedSoFar": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tplaylistUrl\tplaylistName\tstatus\tremoveUnavailable\toriginalCount\tfinalCount\tduplicatesRemoved\tunavailableCount\tcleanedPlaylistUrl\tcleanedPlaylistId\terrorMessage\tcreatedAt\tcompletedAt\tprogress\tcurrentTrackCount\ttotalTrackCount\tstatusMessage\tslowMode\tdelaySeconds\tstartedAt\tretryCount\tmaxRetries\tnextRetryAt\tlastError\tresumeFromTrack\ttracksAddedSoFar\n1920001\t1\thttps://open.spotify.com/playlist/5FP1CoKVlyHTsv9c2BOJDI\tWJ Playlist - preclean\tfailed\t0\tNULL\tNULL\tNULL\tNULL\tNULL\t6v1wXh3GRvYPDTPE6jod13\tNULL\t2026-01-13 10:41:25\tNULL\t60\t3431\t4983\tFailed - Retry 1 scheduled\t1\t1\t2026-01-13 10:41:25\t1\t3\t2026-01-13 14:25:38\tThe app has exceeded its rate limits.\t3430\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1974
+}

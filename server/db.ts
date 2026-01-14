@@ -253,8 +253,21 @@ export async function updateJobProgress(
     return;
   }
 
-  const { jobs } = await import('../drizzle/schema');
-  await db.update(jobs).set(updates).where(eq(jobs.id, jobId));
+  try {
+    const { jobs } = await import('../drizzle/schema');
+    
+    // Add 5-second timeout to prevent hanging forever
+    const updatePromise = db.update(jobs).set(updates).where(eq(jobs.id, jobId));
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Job progress update timeout after 5s')), 5000)
+    );
+    
+    await Promise.race([updatePromise, timeoutPromise]);
+  } catch (error) {
+    console.error(`[updateJobProgress] Failed to update job ${jobId} progress:`, error);
+    // Don't throw - allow job to continue even if checkpoint fails
+    // The job will retry from the last successful checkpoint
+  }
 }
 
 // TODO: add feature queries here as your schema grows.

@@ -370,3 +370,16 @@
 - [ ] Test resume at random interruption points (user testing required)
 - [ ] Verify no duplicate tracks are added on resume (user testing required)
 - [ ] Measure performance impact of per-track database writes (monitor in production)
+
+
+## Job 1920001 Failure Investigation
+
+- [x] Query database for job 1920001 details (status, error message, progress)
+- [x] Check error_logs table for all errors related to job 1920001
+- [x] Check UI - shows "Error: Unknown error occurred"
+- [x] User reports: Job successfully added 3431 tracks, then failed
+- [x] Per-track checkpointing worked fine for 3431 tracks (not a systematic issue)
+- [x] ROOT CAUSE FOUND: updateJobProgress has no timeout/error handling
+- [x] When checkpoint write fails/times out, it throws error that crashes entire job
+- [x] FIX: Added 5-second timeout and error handling to updateJobProgress
+- [x] Job will now continue even if individual checkpoints fail

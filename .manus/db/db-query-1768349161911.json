@@ -1,0 +1,38 @@
+{
+  "query": "SELECT \n  errorType, \n  COUNT(*) as error_count,\n  MIN(trackNumber) as first_track,\n  MAX(trackNumber) as last_track,\n  MAX(retryAttempt) as max_retry\nFROM error_logs \nWHERE jobId = 1920001 \nGROUP BY errorType \nORDER BY error_count DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT \n  errorType, \n  COUNT(*) as error_count,\n  MIN(trackNumber) as first_track,\n  MAX(trackNumber) as last_track,\n  MAX(retryAttempt) as max_retry\nFROM error_logs \nWHERE jobId = 1920001 \nGROUP BY errorType \nORDER BY error_count DESC;",
+  "rows": [
+    {
+      "errorType": "api_error",
+      "error_count": "25",
+      "first_track": "1930",
+      "last_track": "3431",
+      "max_retry": "20"
+    },
+    {
+      "errorType": "rate_limit",
+      "error_count": "5",
+      "first_track": "3431",
+      "last_track": "3431",
+      "max_retry": "5"
+    },
+    {
+      "errorType": "watchdog_stuck",
+      "error_count": "5",
+      "first_track": "0",
+      "last_track": "3431",
+      "max_retry": "3"
+    },
+    {
+      "errorType": "token_expired",
+      "error_count": "2",
+      "first_track": "250",
+      "last_track": "3270",
+      "max_retry": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "errorType\terror_count\tfirst_track\tlast_track\tmax_retry\napi_error\t25\t1930\t3431\t20\nrate_limit\t5\t3431\t3431\t5\nwatchdog_stuck\t5\t0\t3431\t3\ntoken_expired\t2\t250\t3270\t1\n",
+  "stderr": "",
+  "execution_time_ms": 1533
+}
