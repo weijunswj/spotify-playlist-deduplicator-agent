@@ -383,3 +383,30 @@
 - [x] When checkpoint write fails/times out, it throws error that crashes entire job
 - [x] FIX: Added 5-second timeout and error handling to updateJobProgress
 - [x] Job will now continue even if individual checkpoints fail
+
+
+## Permanent Cancel Button for Failed Jobs
+
+- [x] Updated cancelJob to clear nextRetryAt and set completedAt
+- [x] Modified cancel mutation to allow cancelling failed jobs with pending retries
+- [x] Added "Cancel Job" button to JobStatus UI for failed jobs with nextRetryAt
+- [x] Button shows for running jobs OR failed jobs with pending retries
+- [x] After cancellation, job marked as permanently failed (no retry)
+- [ ] Test cancellation prevents job from retrying (user testing required)
+
+## 24-Hour Rate Limit Auto-Retry
+
+- [x] Detect 24-hour rate limit in job processing (after 5 failed retries)
+- [x] Throw RATE_LIMIT_24H error to trigger job-level retry
+- [x] Added customDelayMs parameter to scheduleJobRetry for 24-hour delays
+- [x] Job-level error handler schedules 24-hour retry automatically
+- [x] Show countdown in job status: "Will auto-retry in 23h 45m"
+- [x] Job automatically resumes after 24 hours without user action
+- [ ] Test with simulated 24-hour rate limit (user testing required)
+
+## Remove Global Rate Limit Banner
+
+- [x] Removed yellow rate limit warning banner from Home page
+- [x] Removed getRateLimits query polling (every 5 seconds)
+- [x] Rate limit handling remains in backend (for job processing)
+- [x] Users see job-specific retry countdowns in JobStatus page

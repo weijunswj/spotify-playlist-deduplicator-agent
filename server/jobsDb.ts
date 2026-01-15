@@ -162,6 +162,8 @@ export async function cancelJob(jobId: number, reason: string = 'Cancelled by us
   await db.update(jobs).set({
     status: 'failed',
     errorMessage: reason,
+    nextRetryAt: null, // Clear retry schedule to prevent auto-retry
+    completedAt: new Date(),
   }).where(eq(jobs.id, jobId));
 }
 

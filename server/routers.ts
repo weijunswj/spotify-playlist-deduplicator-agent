@@ -314,8 +314,13 @@ export const appRouter = router({
           throw new Error('Job not found or unauthorized');
         }
         
-        if (job.status === 'completed' || job.status === 'failed') {
-          throw new Error('Cannot cancel completed or failed job');
+        // Allow cancelling running jobs and failed jobs with pending retries
+        if (job.status === 'completed') {
+          throw new Error('Cannot cancel completed job');
+        }
+        
+        if (job.status === 'failed' && !job.nextRetryAt) {
+          throw new Error('Job already cancelled or permanently failed');
         }
         
         await cancelJob(input.jobId, 'Cancelled by user');
@@ -628,6 +633,9 @@ export async function processJob(jobId: number, input: any, userId: number) {
     // Check if error is user-initiated cancellation (don't retry)
     const isCancellation = errorMessage.toLowerCase().includes('cancel');
     
+    // Check if error is 24-hour rate limit (schedule 24-hour retry)
+    const is24HourRateLimit = errorMessage.includes('RATE_LIMIT_24H');
+    
     if (isCancellation) {
       // User cancelled - mark as failed without retry
       await updateJob(jobId, {
@@ -635,8 +643,15 @@ export async function processJob(jobId: number, input: any, userId: number) {
         errorMessage,
         completedAt: new Date(),
       });
+    } else if (is24HourRateLimit) {
+      // 24-hour rate limit - schedule retry for 24 hours from now
+      const { scheduleJobRetry } = await import('./jobRetry');
+      const twentyFourHoursMs = 24 * 60 * 60 * 1000;
+      await scheduleJobRetry(jobId, 'Spotify 24-hour rate limit. Will auto-retry in 24 hours.', twentyFourHoursMs);
+      
+      console.log(`[Job ${jobId}] Scheduled 24-hour retry due to rate limit`);
     } else {
-      // System error - schedule retry
+      // System error - schedule retry with exponential backoff
       const { scheduleJobRetry } = await import('./jobRetry');
       await scheduleJobRetry(jobId, errorMessage);
       

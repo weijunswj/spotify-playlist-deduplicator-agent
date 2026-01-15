@@ -107,8 +107,19 @@ export function getRetryStatusMessage(job: Job): string | null {
     return 'Retry pending...';
   }
   
-  const secondsUntilRetry = Math.ceil((retryTime - now) / 1000);
+  const msUntilRetry = retryTime - now;
+  const secondsUntilRetry = Math.ceil(msUntilRetry / 1000);
   const minutesUntilRetry = Math.ceil(secondsUntilRetry / 60);
+  const hoursUntilRetry = Math.floor(minutesUntilRetry / 60);
+  
+  // Show hours for long delays (24-hour rate limits)
+  if (hoursUntilRetry >= 1) {
+    const remainingMinutes = minutesUntilRetry % 60;
+    if (remainingMinutes > 0) {
+      return `Will auto-retry in ${hoursUntilRetry}h ${remainingMinutes}m`;
+    }
+    return `Will auto-retry in ${hoursUntilRetry}h`;
+  }
   
   if (minutesUntilRetry < 1) {
     return `Retrying in ${secondsUntilRetry}s (attempt ${job.retryCount + 1})`;
@@ -119,8 +130,9 @@ export function getRetryStatusMessage(job: Job): string | null {
 
 /**
  * Prepare job for retry
+ * @param customDelayMs - Optional custom delay in milliseconds (for 24-hour rate limits)
  */
-export async function scheduleJobRetry(jobId: number, errorMessage: string): Promise<void> {
+export async function scheduleJobRetry(jobId: number, errorMessage: string, customDelayMs?: number): Promise<void> {
   const { getDb } = await import('./db');
   const { jobs } = await import('../drizzle/schema');
   const { eq } = await import('drizzle-orm');
@@ -142,7 +154,15 @@ export async function scheduleJobRetry(jobId: number, errorMessage: string): Pro
     }
     
     const newRetryCount = job.retryCount + 1;
-    const nextRetryAt = calculateNextRetryTime(newRetryCount, job.createdAt);
+    
+    // Use custom delay if provided (for 24-hour rate limits), otherwise use exponential backoff
+    let nextRetryAt: Date | null;
+    if (customDelayMs) {
+      nextRetryAt = new Date(Date.now() + customDelayMs);
+      console.log(`[scheduleJobRetry] Using custom delay: ${customDelayMs}ms (${Math.floor(customDelayMs / 1000 / 60 / 60)}h)`);
+    } else {
+      nextRetryAt = calculateNextRetryTime(newRetryCount, job.createdAt);
+    }
     
     if (!nextRetryAt) {
       const jobAge = Date.now() - job.createdAt.getTime();

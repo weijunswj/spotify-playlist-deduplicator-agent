@@ -1,0 +1,20 @@
+{
+  "query": "SELECT \n  id, status, resumeFromTrack, cleanedPlaylistId, \n  totalTrackCount, currentTrackCount,\n  statusMessage, errorMessage\nFROM jobs \nWHERE id = 1920001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT \n  id, status, resumeFromTrack, cleanedPlaylistId, \n  totalTrackCount, currentTrackCount,\n  statusMessage, errorMessage\nFROM jobs \nWHERE id = 1920001;",
+  "rows": [
+    {
+      "id": "1920001",
+      "status": "failed",
+      "resumeFromTrack": "3430",
+      "cleanedPlaylistId": "6v1wXh3GRvYPDTPE6jod13",
+      "totalTrackCount": "4983",
+      "currentTrackCount": "3431",
+      "statusMessage": "Failed - Retry 1 scheduled",
+      "errorMessage": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tresumeFromTrack\tcleanedPlaylistId\ttotalTrackCount\tcurrentTrackCount\tstatusMessage\terrorMessage\n1920001\tfailed\t3430\t6v1wXh3GRvYPDTPE6jod13\t4983\t3431\tFailed - Retry 1 scheduled\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1553
+}

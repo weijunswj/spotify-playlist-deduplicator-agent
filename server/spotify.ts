@@ -620,13 +620,14 @@ export async function createCleanedPlaylist(
               // Detect 24-hour rate limit timeout
               // If we've retried multiple times and still hitting rate limits, assume 24-hour timeout
               if (retries >= 5) {
-                // Schedule retry for 24 hours from now
-                retryDelaySeconds = 24 * 60 * 60; // 24 hours
-                console.log(`[createCleanedPlaylist] Detected 24-hour rate limit timeout after ${retries} retries. Scheduling retry for 24 hours from now.`);
+                console.log(`[createCleanedPlaylist] Detected 24-hour rate limit timeout after ${retries} retries.`);
                 
-                // Record 24-hour cooldown
+                // Record 24-hour cooldown for status tracking
                 const { rateLimiter } = await import('./rateLimiter');
-                rateLimiter.recordRateLimit('spotify', retryDelaySeconds);
+                rateLimiter.recordRateLimit('spotify', 24 * 60 * 60);
+                
+                // Throw special error to trigger job-level retry with 24-hour delay
+                throw new Error('RATE_LIMIT_24H: Spotify 24-hour rate limit detected. Job will auto-retry in 24 hours.');
               } else {
                 // Fallback to exponential backoff if no Retry-After header
                 retryDelaySeconds = Math.min(Math.pow(2, retries), 60);

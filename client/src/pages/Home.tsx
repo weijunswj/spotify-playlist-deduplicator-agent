@@ -49,9 +49,7 @@ export default function Home() {
   
 
   
-  const rateLimits = trpc.playlist.getRateLimits.useQuery(undefined, {
-    refetchInterval: 5000 // Poll every 5 seconds to show live cooldown countdown
-  });
+  // Rate limit polling removed - jobs now handle rate limits internally with auto-retry
   const spotifyConnection = trpc.spotify.checkConnection.useQuery(undefined, {
     enabled: isAuthenticated
   });
@@ -274,20 +272,7 @@ export default function Home() {
                   </CardContent>
                 </Card>
                 
-                {/* Rate Limit Status Indicator */}
-                {spotifyConnection.data?.connected && rateLimits.data?.spotify.cooling && (
-                  <div className="rounded-lg border border-yellow-600/20 bg-yellow-600/10 p-3">
-                    <div className="flex items-center gap-2 text-sm">
-                      <div className="h-2 w-2 rounded-full bg-yellow-600 animate-pulse" />
-                      <span className="font-medium text-yellow-600 dark:text-yellow-500">
-                        Spotify Rate Limit Active - Cooling down for {rateLimits.data.spotify.remainingSeconds}s
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1 ml-4">
-                      All operations will automatically resume after cooldown. No action needed.
-                    </p>
-                  </div>
-                )}
+                {/* Rate limit banner removed - jobs handle rate limits internally */}
                 
                 <div className="space-y-2">
                   <Label htmlFor="playlist">Select Playlist</Label>
@@ -354,7 +339,7 @@ export default function Home() {
                       </div>
                       {playlists.isError && (
                         <p className="text-sm text-yellow-600 dark:text-yellow-500">
-                          ⚠️ Couldn't load playlists. Use URL input or try again in {rateLimits.data?.spotify.remainingSeconds || 30}s.
+                          ⚠️ Couldn't load playlists. Use URL input or try again later.
                         </p>
                       )}
                     </div>

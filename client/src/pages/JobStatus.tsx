@@ -263,11 +263,13 @@ export default function JobStatus() {
           </div>
           
           <div className="flex items-center gap-4">
-            {!['completed', 'failed'].includes(job.status) && (
+            {/* Show cancel button for running jobs OR failed jobs with pending retries */}
+            {(!['completed', 'failed'].includes(job.status) || (job.status === 'failed' && job.nextRetryAt)) && (
               <Button variant="destructive" onClick={() => cancelJob.mutate({ jobId })} disabled={cancelJob.isPending}>
                 {cancelJob.isPending ? 'Cancelling...' : 'Cancel Job'}
               </Button>
             )}
+            {/* Show retry button for failed jobs */}
             {job.status === 'failed' && (
               <Button variant="default" onClick={() => retryJob.mutate({ jobId })} disabled={retryJob.isPending}>
                 {retryJob.isPending ? 'Retrying...' : 'Retry Job'}
