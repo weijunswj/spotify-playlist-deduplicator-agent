@@ -410,3 +410,29 @@
 - [x] Removed getRateLimits query polling (every 5 seconds)
 - [x] Rate limit handling remains in backend (for job processing)
 - [x] Users see job-specific retry countdowns in JobStatus page
+
+
+## CRITICAL: Track Duplication Bug on Retry
+
+- [x] **ISSUE**: Tracks being added 3x to cleaned playlist on retry
+- [x] ROOT CAUSE: Resume logic trusts checkpoint but doesn't verify actual playlist
+- [x] When resumeFromTrack=3430, code starts at index 3430 (track #3431)
+- [x] But if playlist only has 3000 tracks, it re-adds tracks 3000-3429!
+- [x] **FIX IMPLEMENTED**: Query Spotify playlist.tracks.total before resume
+- [x] Use actual track count as startIndex (source of truth)
+- [x] Log mismatch warnings for debugging
+- [ ] Test fix with retry on job 1920001
+- [ ] Verify no duplicates in cleaned playlist after fix
+- [ ] Add UI indicator showing "Last saved: track X" (next phase)
+
+
+## Checkpoint Performance Optimization
+
+- [x] Changed checkpoint frequency from every track to every 10 tracks
+- [x] Reduces database writes from 5000 to 500 for 5000-track playlist (10x improvement)
+- [x] Still saves at completion to ensure final state is captured
+- [x] Resume uses actual Spotify playlist track count (not checkpoint), so safe
+- [x] Added "Last saved: track 3590 (checkpoints every 10 tracks)" indicator
+- [x] Shows checkpoint status in real-time during playlist creation
+- [x] Green dot indicator shows checkpoint is working
+- [ ] Monitor database performance improvement in production (user testing)

@@ -471,10 +471,27 @@ export async function createCleanedPlaylist(
   }
   
   // Determine starting point for resume
-  const startIndex = (resumeFromTrack && resumeFromTrack > 0) ? resumeFromTrack : 0;
+  let startIndex = (resumeFromTrack && resumeFromTrack > 0) ? resumeFromTrack : 0;
   
+  // CRITICAL: Verify actual playlist track count to prevent duplicates
   if (startIndex > 0) {
-    console.log(`[createCleanedPlaylist] Resuming from track ${startIndex}/${validTrackIds.length}`);
+    try {
+      const playlistDetails = await spotify.playlists.getPlaylist(playlist.id);
+      const actualTrackCount = playlistDetails.tracks.total;
+      
+      console.log(`[createCleanedPlaylist] Resume checkpoint says ${startIndex} tracks added, playlist actually has ${actualTrackCount} tracks`);
+      
+      // Use the actual playlist track count as the true resume point
+      if (actualTrackCount !== startIndex) {
+        console.warn(`[createCleanedPlaylist] Mismatch detected! Adjusting startIndex from ${startIndex} to ${actualTrackCount}`);
+        startIndex = actualTrackCount;
+      }
+      
+      console.log(`[createCleanedPlaylist] Resuming from track ${startIndex}/${validTrackIds.length}`);
+    } catch (error) {
+      console.error(`[createCleanedPlaylist] Failed to verify playlist track count:`, error);
+      console.log(`[createCleanedPlaylist] Continuing with checkpoint value: ${startIndex}`);
+    }
   } else {
     console.log(`[createCleanedPlaylist] Adding ${validTrackIds.length} tracks to playlist "${cleanedName}"`);
   }
@@ -511,13 +528,15 @@ export async function createCleanedPlaylist(
             await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
           }
           
-          // Save checkpoint after EVERY track for perfect resume capability
-          if (jobId) {
+          // Save checkpoint every 10 tracks (optimized for performance)
+          // On resume, we query actual playlist track count as source of truth
+          if (jobId && ((i + 1) % 10 === 0 || (i + 1) === validTrackIds.length)) {
             const { updateJobProgress } = await import('./db');
             await updateJobProgress(jobId, {
-              resumeFromTrack: i + 1, // Next track to add if we need to resume
+              resumeFromTrack: i + 1, // Tracks completed so far
               cleanedPlaylistId: playlist.id // Save playlist ID for resume
             });
+            console.log(`[createCleanedPlaylist] Checkpoint saved at track ${i + 1}`);
           }
           
           // Report progress after adding track
