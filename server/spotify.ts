@@ -487,6 +487,36 @@ export async function createCleanedPlaylist(
         startIndex = actualTrackCount;
       }
       
+      // VERIFICATION: Check if last track in playlist matches expected track ID
+      if (actualTrackCount > 0 && actualTrackCount <= validTrackIds.length) {
+        try {
+          // Fetch last track from playlist
+          const playlistItems = await spotify.playlists.getPlaylistItems(
+            playlist.id,
+            undefined,
+            undefined,
+            1, // limit: only fetch 1 track
+            actualTrackCount - 1 // offset: last track (0-indexed)
+          );
+          
+          if (playlistItems.items.length > 0 && playlistItems.items[0]?.track) {
+            const lastTrackInPlaylist = playlistItems.items[0].track.id;
+            const expectedTrackId = validTrackIds[actualTrackCount - 1];
+            
+            if (lastTrackInPlaylist === expectedTrackId) {
+              console.log(`[createCleanedPlaylist] ✓ Verification passed: Last track matches (${lastTrackInPlaylist})`);
+            } else {
+              console.error(`[createCleanedPlaylist] ✗ Verification FAILED: Expected ${expectedTrackId}, found ${lastTrackInPlaylist}`);
+              console.error(`[createCleanedPlaylist] This indicates tracks may have been skipped or playlist was modified`);
+              // Continue anyway - actualTrackCount is still the safest resume point
+            }
+          }
+        } catch (verifyError) {
+          console.warn(`[createCleanedPlaylist] Could not verify last track:`, verifyError);
+          // Non-fatal - continue with actualTrackCount
+        }
+      }
+      
       console.log(`[createCleanedPlaylist] Resuming from track ${startIndex}/${validTrackIds.length}`);
     } catch (error) {
       console.error(`[createCleanedPlaylist] Failed to verify playlist track count:`, error);
@@ -528,9 +558,9 @@ export async function createCleanedPlaylist(
             await new Promise(resolve => setTimeout(resolve, delaySeconds * 1000));
           }
           
-          // Save checkpoint every 10 tracks (optimized for performance)
-          // On resume, we query actual playlist track count as source of truth
-          if (jobId && ((i + 1) % 10 === 0 || (i + 1) === validTrackIds.length)) {
+          // Save checkpoint every 100 tracks (optimized for performance)
+          // On resume, we verify actual playlist state, so larger intervals are safe
+          if (jobId && ((i + 1) % 100 === 0 || (i + 1) === validTrackIds.length)) {
             const { updateJobProgress } = await import('./db');
             await updateJobProgress(jobId, {
               resumeFromTrack: i + 1, // Tracks completed so far

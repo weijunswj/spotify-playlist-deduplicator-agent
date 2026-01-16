@@ -422,7 +422,7 @@ export default function JobStatus() {
                     {job.resumeFromTrack && job.resumeFromTrack > 0 && (
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                        <span>Last saved: track {job.resumeFromTrack} (checkpoints every 10 tracks)</span>
+                        <span>Last saved: track {job.resumeFromTrack} (checkpoints every 100 tracks)</span>
                       </div>
                     )}
                   </div>

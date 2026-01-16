@@ -436,3 +436,22 @@
 - [x] Shows checkpoint status in real-time during playlist creation
 - [x] Green dot indicator shows checkpoint is working
 - [ ] Monitor database performance improvement in production (user testing)
+
+
+## Playlist Verification on Resume
+
+- [x] Fetch last track from Spotify playlist on resume (using offset)
+- [x] Compare last track ID with expected track ID from validTrackIds array
+- [x] If mismatch detected, log error with expected vs actual IDs
+- [x] Recovery strategy: Continue from actualTrackCount (safest option)
+- [x] Added verification logs with ✓/✗ symbols for easy debugging
+- [x] Non-fatal errors - verification failure doesn't stop job
+
+## Checkpoint Interval Optimization (10 → 100)
+
+- [x] Changed checkpoint frequency from every 10 to every 100 tracks
+- [x] Reduces database writes from 500 to 50 for 5000-track playlist (10x improvement)
+- [x] Safe because verification checks actual playlist state on resume
+- [x] Updated UI text: "checkpoints every 100 tracks"
+- [x] Added verification to catch any gaps between checkpoint and actual state
+- [ ] Test with large playlist to verify performance improvement (user testing)
