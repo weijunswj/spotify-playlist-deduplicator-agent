@@ -480,3 +480,22 @@
 - [x] FIX: Added deletion of existing tracks before inserting new ones
 - [x] Now saveTracks() deletes all tracks for jobId before inserting
 - [ ] Test fix with new job to verify totalTrackCount is correct
+
+
+## Fix Error Display - Show Only Primary Error
+
+- [x] JobStatus was showing multiple stacked errors (confusing)
+- [x] Now shows only the MOST RELEVANT error message
+- [x] Priority order: Cancellation > 5-day timeout > Other errors
+- [x] Removed redundant error messages from UI
+- [x] Detailed errors kept in server logs for debugging
+- [x] Track progress now visible even when job fails (not hidden)
+
+## Spotify Development Mode User Allowlist
+
+- [x] Detect Spotify API 403 errors: "User not registered in developer dashboard"
+- [x] Show user-friendly error message when user is not allowlisted
+- [x] Message: "This app is in Beta (Spotify Development Mode with 25-user limit)"
+- [x] Instruct: "Contact weijunswj@gmail.com to request access"
+- [ ] Add FAQ section on home page explaining Development Mode limitations
+- [ ] Consider adding banner on home page: "Beta Access - Contact creator to join"

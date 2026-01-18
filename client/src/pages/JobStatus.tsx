@@ -321,28 +321,64 @@ export default function JobStatus() {
                 </div>
               </div>
             )}
-            {job.status === 'failed' && !job.nextRetryAt && (job.retryCount || 0) > 0 && (
-              <div className="p-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
-                <div className="flex items-center gap-2">
-                  <XCircle className="h-5 w-5 text-red-600" />
-                  <div>
-                    <p className="font-medium text-red-700 dark:text-red-300">
-                      Job Failed Permanently
-                    </p>
-                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                      Exceeded 5-day timeout after {job.retryCount} retry attempts
-                    </p>
-                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                      {job.lastError || job.errorMessage || 'Unknown error'}
-                    </p>
-                    <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                      You can manually retry using the "Retry Job" button above.
-                    </p>
+            {/* Consolidated error display - show only primary error */}
+            {job.status === 'failed' && (() => {
+              // Priority: Cancellation > 5-day timeout > Rate limit > Other errors
+              const isCancelled = job.errorMessage?.includes('cancelled by user');
+              const isTimeout = !job.nextRetryAt && (job.retryCount || 0) > 0;
+              const isRateLimit = job.errorMessage?.includes('rate limit') || job.lastError?.includes('rate limit');
+              
+              if (isCancelled) {
+                return (
+                  <div className="p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <XCircle className="h-5 w-5 text-gray-600" />
+                      <div>
+                        <p className="font-medium text-gray-700 dark:text-gray-300">
+                          Job Cancelled
+                        </p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                          This job was cancelled by the user.
+                        </p>
+                      </div>
+                    </div>
                   </div>
+                );
+              }
+              
+              if (isTimeout) {
+                return (
+                  <div className="p-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <XCircle className="h-5 w-5 text-red-600" />
+                      <div>
+                        <p className="font-medium text-red-700 dark:text-red-300">
+                          Job Failed Permanently
+                        </p>
+                        <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                          Exceeded 5-day timeout after {job.retryCount} retry attempts
+                        </p>
+                        <p className="text-sm text-red-600 dark:text-red-400 mt-1">
+                          You can manually retry using the "Retry Job" button above.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+              
+              // Generic error (includes rate limit if not auto-retrying)
+              return (
+                <div className="bg-destructive/10 p-4 rounded-lg border border-destructive/20">
+                  <p className="text-sm text-destructive">
+                    <strong>Error:</strong> {job.errorMessage || "Unknown error occurred"}
+                  </p>
                 </div>
-              </div>
-            )}
-            {isRunning && (
+              );
+            })()}
+            
+            {/* Show track progress even when failed/paused if we have progress data */}
+            {(isRunning || (job.status === 'failed' && job.totalTrackCount && job.totalTrackCount > 0)) && (
               <div className="bg-muted/50 p-4 rounded-lg space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-muted-foreground">
@@ -427,14 +463,6 @@ export default function JobStatus() {
                     )}
                   </div>
                 )}
-              </div>
-            )}
-            
-            {job.status === 'failed' && (
-              <div className="bg-destructive/10 p-4 rounded-lg border border-destructive/20">
-                <p className="text-sm text-destructive">
-                  <strong>Error:</strong> {job.errorMessage || "Unknown error occurred"}
-                </p>
               </div>
             )}
             

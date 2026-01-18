@@ -636,11 +636,24 @@ export async function processJob(jobId: number, input: any, userId: number) {
     // Check if error is 24-hour rate limit (schedule 24-hour retry)
     const is24HourRateLimit = errorMessage.includes('RATE_LIMIT_24H');
     
+    // Check if error is Spotify Development Mode allowlist rejection (403)
+    const isAllowlistError = errorMessage.includes('User not registered') || 
+                            errorMessage.includes('User not approved') ||
+                            errorMessage.includes('not registered in the developer dashboard') ||
+                            (error.status === 403 && errorMessage.includes('Forbidden'));
+    
     if (isCancellation) {
       // User cancelled - mark as failed without retry
       await updateJob(jobId, {
         status: 'failed',
         errorMessage,
+        completedAt: new Date(),
+      });
+    } else if (isAllowlistError) {
+      // Spotify Development Mode allowlist rejection - don't retry
+      await updateJob(jobId, {
+        status: 'failed',
+        errorMessage: 'This app is in Beta (Spotify Development Mode with 25-user limit). Your Spotify account is not allowlisted. Please contact weijunswj@gmail.com to request access.',
         completedAt: new Date(),
       });
     } else if (is24HourRateLimit) {
