@@ -321,8 +321,8 @@ export default function JobStatus() {
                 </div>
               </div>
             )}
-            {/* Consolidated error display - show only primary error */}
-            {job.status === 'failed' && (() => {
+            {/* Consolidated error display - show only primary error (hide if retry scheduled) */}
+            {job.status === 'failed' && !job.nextRetryAt && (() => {
               // Priority: Cancellation > 5-day timeout > Rate limit > Other errors
               const isCancelled = job.errorMessage?.includes('cancelled by user');
               const isTimeout = !job.nextRetryAt && (job.retryCount || 0) > 0;

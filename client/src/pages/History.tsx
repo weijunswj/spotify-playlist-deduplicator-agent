@@ -124,20 +124,23 @@ export default function History() {
                       ) : '-'}
                     </p>
                   </div>
-                  <div className="grid md:grid-cols-4 gap-4 text-sm">
-                    <div>
-                      <p className="text-muted-foreground">Original</p>
-                      <p className="font-semibold">{job.originalCount || '-'}</p>
+                  {/* Show stats only for completed jobs or jobs with data */}
+                  {(job.status === 'completed' || job.originalCount !== null) && (
+                    <div className="grid md:grid-cols-4 gap-4 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">Original</p>
+                        <p className="font-semibold">{job.originalCount ?? '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Final</p>
+                        <p className="font-semibold text-green-500">{job.finalCount ?? '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Removed</p>
+                        <p className="font-semibold text-orange-500">{job.duplicatesRemoved ?? '-'}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-muted-foreground">Final</p>
-                      <p className="font-semibold text-green-500">{job.finalCount || '-'}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Removed</p>
-                      <p className="font-semibold text-orange-500">{job.duplicatesRemoved || '-'}</p>
-                    </div>
-                  </div>
+                  )}
                   
                   {job.cleanedPlaylistUrl && (
                     <div className="mt-4">

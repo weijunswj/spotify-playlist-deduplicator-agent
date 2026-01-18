@@ -499,3 +499,13 @@
 - [x] Instruct: "Contact weijunswj@gmail.com to request access"
 - [ ] Add FAQ section on home page explaining Development Mode limitations
 - [ ] Consider adding banner on home page: "Beta Access - Contact creator to join"
+
+
+## UI Fixes for Failed Jobs with Retry
+
+- [x] "Error: Unknown error occurred" banner was showing when retry scheduled
+- [x] Now hides error banner if nextRetryAt exists (retry scheduled)
+- [x] Progress UI now shows even when job is failed (if totalTrackCount exists)
+- [x] Track progress visible: "X / Y tracks" with progress bar
+- [x] History page now conditionally shows stats for completed jobs
+- [x] Stats only shown when originalCount is not null (has data)
