@@ -1,0 +1,50 @@
+{
+  "query": "SELECT id, status, totalTrackCount, currentTrackCount, resumeFromTrack, createdAt \nFROM jobs \nORDER BY id DESC \nLIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, totalTrackCount, currentTrackCount, resumeFromTrack, createdAt \nFROM jobs \nORDER BY id DESC \nLIMIT 5;",
+  "rows": [
+    {
+      "id": "1950001",
+      "status": "failed",
+      "totalTrackCount": "9966",
+      "currentTrackCount": "357",
+      "resumeFromTrack": "300",
+      "createdAt": "2026-01-16 00:53:55"
+    },
+    {
+      "id": "1920002",
+      "status": "failed",
+      "totalTrackCount": "4983",
+      "currentTrackCount": "310",
+      "resumeFromTrack": "310",
+      "createdAt": "2026-01-13 10:41:34"
+    },
+    {
+      "id": "1920001",
+      "status": "completed",
+      "totalTrackCount": "4983",
+      "currentTrackCount": "4524",
+      "resumeFromTrack": "4983",
+      "createdAt": "2026-01-13 10:41:25"
+    },
+    {
+      "id": "1890001",
+      "status": "failed",
+      "totalTrackCount": "4983",
+      "currentTrackCount": "758",
+      "resumeFromTrack": "700",
+      "createdAt": "2026-01-13 00:54:01"
+    },
+    {
+      "id": "1860001",
+      "status": "failed",
+      "totalTrackCount": "0",
+      "currentTrackCount": "0",
+      "resumeFromTrack": "0",
+      "createdAt": "2026-01-12 23:52:53"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\ttotalTrackCount\tcurrentTrackCount\tresumeFromTrack\tcreatedAt\n1950001\tfailed\t9966\t357\t300\t2026-01-16 00:53:55\n1920002\tfailed\t4983\t310\t310\t2026-01-13 10:41:34\n1920001\tcompleted\t4983\t4524\t4983\t2026-01-13 10:41:25\n1890001\tfailed\t4983\t758\t700\t2026-01-13 00:54:01\n1860001\tfailed\t0\t0\t0\t2026-01-12 23:52:53\n",
+  "stderr": "",
+  "execution_time_ms": 1552
+}

@@ -73,12 +73,18 @@ export async function getUserJobs(userId: number, limit: number = 20) {
 
 /**
  * Save tracks for a job
+ * Deletes existing tracks for the job before inserting to prevent duplicates on retry
  */
 export async function saveTracks(jobId: number, trackData: InsertTrack[]) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
   if (trackData.length === 0) return;
+  
+  // Delete existing tracks for this job to prevent duplicates on retry
+  console.log(`[saveTracks] Deleting existing tracks for job ${jobId}`);
+  await db.delete(tracks).where(eq(tracks.jobId, jobId));
+  console.log(`[saveTracks] Inserting ${trackData.length} tracks for job ${jobId}`);
   
   // Insert in batches to avoid query size limits
   const batchSize = 100;

@@ -487,32 +487,75 @@ export async function createCleanedPlaylist(
         startIndex = actualTrackCount;
       }
       
-      // VERIFICATION: Check if last track in playlist matches expected track ID
+      // SMART RECOVERY: Verify and fix playlist state if needed
       if (actualTrackCount > 0 && actualTrackCount <= validTrackIds.length) {
         try {
-          // Fetch last track from playlist
+          // Fetch last N tracks to scan for mismatches (up to 100)
+          const scanCount = Math.min(actualTrackCount, 100);
+          const scanOffset = actualTrackCount - scanCount;
+          
+          console.log(`[createCleanedPlaylist] Fetching last ${scanCount} tracks for verification...`);
           const playlistItems = await spotify.playlists.getPlaylistItems(
             playlist.id,
             undefined,
             undefined,
-            1, // limit: only fetch 1 track
-            actualTrackCount - 1 // offset: last track (0-indexed)
+            Math.min(scanCount, 50) as 50, // API limit is 50
+            scanOffset
           );
           
-          if (playlistItems.items.length > 0 && playlistItems.items[0]?.track) {
-            const lastTrackInPlaylist = playlistItems.items[0].track.id;
-            const expectedTrackId = validTrackIds[actualTrackCount - 1];
+          // Extract track IDs from playlist
+          const actualTracks = playlistItems.items
+            .map(item => item.track?.id)
+            .filter(id => id) as string[];
+          
+          // Compare with expected tracks
+          let lastMatchIndex = -1;
+          for (let i = actualTracks.length - 1; i >= 0; i--) {
+            const actualTrackId = actualTracks[i];
+            const expectedIndex = scanOffset + i;
+            const expectedTrackId = validTrackIds[expectedIndex];
             
-            if (lastTrackInPlaylist === expectedTrackId) {
-              console.log(`[createCleanedPlaylist] ✓ Verification passed: Last track matches (${lastTrackInPlaylist})`);
-            } else {
-              console.error(`[createCleanedPlaylist] ✗ Verification FAILED: Expected ${expectedTrackId}, found ${lastTrackInPlaylist}`);
-              console.error(`[createCleanedPlaylist] This indicates tracks may have been skipped or playlist was modified`);
-              // Continue anyway - actualTrackCount is still the safest resume point
+            if (actualTrackId === expectedTrackId) {
+              lastMatchIndex = expectedIndex;
+              console.log(`[createCleanedPlaylist] ✓ Found matching track at position ${lastMatchIndex + 1}`);
+              break;
             }
           }
+          
+          // Check if we need to delete mismatched tracks
+          if (lastMatchIndex === actualTrackCount - 1) {
+            // All tracks match - perfect!
+            console.log(`[createCleanedPlaylist] ✓ Verification passed: All tracks match`);
+          } else if (lastMatchIndex >= 0) {
+            // Found mismatch - delete tracks after last match
+            const deleteCount = actualTrackCount - lastMatchIndex - 1;
+            console.warn(`[createCleanedPlaylist] ✗ Verification FAILED: ${deleteCount} mismatched tracks detected`);
+            console.log(`[createCleanedPlaylist] Smart recovery: Deleting tracks ${lastMatchIndex + 2} to ${actualTrackCount}`);
+            
+            // Delete mismatched tracks
+            const tracksToDelete = [];
+            for (let i = lastMatchIndex + 1; i < actualTrackCount; i++) {
+              const trackUri = `spotify:track:${actualTracks[i - scanOffset]}`;
+              tracksToDelete.push({ uri: trackUri });
+            }
+            
+            if (tracksToDelete.length > 0) {
+              await spotify.playlists.removeItemsFromPlaylist(playlist.id, { tracks: tracksToDelete });
+              console.log(`[createCleanedPlaylist] ✓ Deleted ${tracksToDelete.length} mismatched tracks`);
+              
+              // Update startIndex to resume from last match + 1
+              startIndex = lastMatchIndex + 1;
+              console.log(`[createCleanedPlaylist] Resuming from track ${startIndex + 1}`);
+            }
+          } else {
+            // No matching tracks found in scan window - this is bad
+            console.error(`[createCleanedPlaylist] ✗ CRITICAL: No matching tracks found in last ${scanCount} tracks`);
+            console.error(`[createCleanedPlaylist] Playlist may have been completely modified. Continuing from actualTrackCount.`);
+            // Continue anyway - actualTrackCount is still the safest guess
+          }
         } catch (verifyError) {
-          console.warn(`[createCleanedPlaylist] Could not verify last track:`, verifyError);
+          console.warn(`[createCleanedPlaylist] Smart recovery failed:`, verifyError);
+          console.log(`[createCleanedPlaylist] Continuing with actualTrackCount: ${actualTrackCount}`);
           // Non-fatal - continue with actualTrackCount
         }
       }

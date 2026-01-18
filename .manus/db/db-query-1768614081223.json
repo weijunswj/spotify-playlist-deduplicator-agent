@@ -1,0 +1,14 @@
+{
+  "query": "SELECT COUNT(*) as total_tracks, COUNT(DISTINCT trackId) as unique_tracks \nFROM tracks \nWHERE jobId = 1950001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT COUNT(*) as total_tracks, COUNT(DISTINCT trackId) as unique_tracks \nFROM tracks \nWHERE jobId = 1950001;",
+  "rows": [
+    {
+      "total_tracks": "10096",
+      "unique_tracks": "5047"
+    }
+  ],
+  "messages": [],
+  "stdout": "total_tracks\tunique_tracks\n10096\t5047\n",
+  "stderr": "",
+  "execution_time_ms": 1551
+}

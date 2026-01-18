@@ -1,0 +1,19 @@
+{
+  "query": "SELECT id, status, totalTrackCount, currentTrackCount, resumeFromTrack, statusMessage, errorMessage \nFROM jobs \nWHERE id = 1950001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, totalTrackCount, currentTrackCount, resumeFromTrack, statusMessage, errorMessage \nFROM jobs \nWHERE id = 1950001;",
+  "rows": [
+    {
+      "id": "1950001",
+      "status": "failed",
+      "totalTrackCount": "9966",
+      "currentTrackCount": "357",
+      "resumeFromTrack": "300",
+      "statusMessage": "Failed - Retry 2 scheduled",
+      "errorMessage": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\ttotalTrackCount\tcurrentTrackCount\tresumeFromTrack\tstatusMessage\terrorMessage\n1950001\tfailed\t9966\t357\t300\tFailed - Retry 2 scheduled\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1526
+}

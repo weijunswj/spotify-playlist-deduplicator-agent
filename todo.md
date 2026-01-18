@@ -455,3 +455,28 @@
 - [x] Updated UI text: "checkpoints every 100 tracks"
 - [x] Added verification to catch any gaps between checkpoint and actual state
 - [ ] Test with large playlist to verify performance improvement (user testing)
+
+
+## Smart Recovery on Verification Failure
+
+- [ ] When verification fails, fetch last 100 tracks from playlist
+- [ ] Scan backwards to find last matching track with expected sequence
+- [ ] Calculate how many mismatched tracks to delete
+- [ ] Use Spotify removeItemsFromPlaylist API to delete mismatched tracks
+- [ ] Log recovery action: "Deleted X mismatched tracks, resuming from track Y"
+- [ ] Resume from last matching track + 1
+- [ ] Handle edge case: No matching tracks found (delete all, start from 0)
+- [ ] Handle edge case: All tracks match (no deletion needed)
+- [ ] Add recovery status to job statusMessage for user visibility
+
+
+## CRITICAL: Track Count Bug (9k instead of 4k) - FIXED
+
+- [x] NEW JOB showing totalTrackCount as 9922 when should be ~4k
+- [x] currentTrackCount jumping backwards (100 → 40)
+- [x] ROOT CAUSE: saveTracks() doesn't delete existing tracks before inserting
+- [x] When job retries and runs analysis again, tracks get inserted TWICE
+- [x] This causes totalTrackCount to double (4k → 9k)
+- [x] FIX: Added deletion of existing tracks before inserting new ones
+- [x] Now saveTracks() deletes all tracks for jobId before inserting
+- [ ] Test fix with new job to verify totalTrackCount is correct
