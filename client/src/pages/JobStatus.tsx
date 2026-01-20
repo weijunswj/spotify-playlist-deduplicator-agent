@@ -314,7 +314,7 @@ export default function JobStatus() {
                     </p>
                     <p className="text-sm text-orange-600 dark:text-orange-400 mt-1">
                       {new Date(job.nextRetryAt).getTime() > Date.now() 
-                        ? `Retry ${(job.retryCount || 0) + 1} will start at ${new Date(job.nextRetryAt).toLocaleTimeString()}`
+                        ? `Retry ${(job.retryCount || 0) + 1} will start at ${new Date(job.nextRetryAt).toLocaleString()}`
                         : 'Retry pending...'}
                     </p>
                   </div>
@@ -471,11 +471,11 @@ export default function JobStatus() {
                 <div className="grid md:grid-cols-4 gap-4">
                   <div className="bg-muted/50 p-4 rounded-lg">
                     <p className="text-sm text-muted-foreground">Original Tracks</p>
-                    <p className="text-2xl font-bold">{job.originalCount}</p>
+                    <p className="text-2xl font-bold">{job.originalCount ?? '-'}</p>
                   </div>
                   <div className="bg-muted/50 p-4 rounded-lg">
                     <p className="text-sm text-muted-foreground">Final Tracks</p>
-                    <p className="text-2xl font-bold text-green-500">{job.finalCount}</p>
+                    <p className="text-2xl font-bold text-green-500">{job.finalCount ?? '-'}</p>
                   </div>
                   <div className="bg-muted/50 p-4 rounded-lg">
                     <p className="text-sm text-muted-foreground">Time Taken</p>

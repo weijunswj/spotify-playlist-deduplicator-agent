@@ -107,13 +107,28 @@ export default function History() {
                       </p>
                     </div>
                   )}
-                  {job.status === 'failed' && !job.nextRetryAt && (job.retryCount || 0) > 0 && (
-                    <div className="mb-4 p-3 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
-                      <p className="text-sm text-red-700 dark:text-red-300">
-                        Failed permanently (exceeded 5-day timeout)
-                      </p>
-                    </div>
-                  )}
+                  {job.status === 'failed' && !job.nextRetryAt && (() => {
+                    // Determine actual failure reason
+                    const isCancelled = job.errorMessage?.includes('cancelled by user');
+                    const isTimeout = (job.retryCount || 0) > 0;
+                    
+                    let errorText = 'Failed permanently';
+                    if (isCancelled) {
+                      errorText = 'Cancelled by user';
+                    } else if (isTimeout) {
+                      errorText = 'Failed permanently (exceeded 5-day timeout)';
+                    } else if (job.errorMessage) {
+                      errorText = job.errorMessage;
+                    }
+                    
+                    return (
+                      <div className="mb-4 p-3 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg">
+                        <p className="text-sm text-red-700 dark:text-red-300">
+                          {errorText}
+                        </p>
+                      </div>
+                    );
+                  })()}
                   <div className="mb-4">
                     <p className="text-muted-foreground text-xs">Playlist URL</p>
                     <p className="text-sm font-mono truncate text-blue-500 hover:text-blue-600">

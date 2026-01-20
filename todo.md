@@ -509,3 +509,13 @@
 - [x] Track progress visible: "X / Y tracks" with progress bar
 - [x] History page now conditionally shows stats for completed jobs
 - [x] Stats only shown when originalCount is not null (has data)
+
+
+## UI Fixes - Stats Display and Error Messages
+
+- [x] Completed job not showing "Original Tracks" and "Final Tracks" numbers (just labels)
+- [x] Added fallback values (?? '-') to show '-' when values are null
+- [x] Retry time missing date - now shows "19/01/2026, 23:08:34" with toLocaleString()
+- [x] History page showing wrong error for all failed jobs ("exceeded 5-day timeout")
+- [x] Now shows actual error: "Cancelled by user" vs "Exceeded 5-day timeout"
+- [x] Checks job.errorMessage for cancellation, retryCount for timeout
