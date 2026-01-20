@@ -315,7 +315,7 @@ export default function JobStatus() {
                     <p className="text-sm text-orange-600 dark:text-orange-400 mt-1">
                       {new Date(job.nextRetryAt).getTime() > Date.now() 
                         ? `Retry ${(job.retryCount || 0) + 1} will start at ${new Date(job.nextRetryAt).toLocaleString()}`
-                        : 'Retry pending...'}
+                        : `Retry ${(job.retryCount || 0) + 1} was scheduled for ${new Date(job.nextRetryAt).toLocaleString()} (waiting for server to pick up)`}
                     </p>
                   </div>
                 </div>

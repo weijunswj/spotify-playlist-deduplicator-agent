@@ -519,3 +519,8 @@
 - [x] History page showing wrong error for all failed jobs ("exceeded 5-day timeout")
 - [x] Now shows actual error: "Cancelled by user" vs "Exceeded 5-day timeout"
 - [x] Checks job.errorMessage for cancellation, retryCount for timeout
+
+## Automatic Retry Not Working
+
+- [x] Fix automatic retry mechanism not picking up jobs with past nextRetryAt timestamps (job 1980001 should have resumed 10 hours ago)
+- [x] Improve retry UI to always show scheduled time (even if in the past) instead of "Retry pending..."

@@ -16,6 +16,18 @@ export async function cleanupIncompleteJobs() {
   try {
     console.log('[Startup] Checking for incomplete jobs...');
     
+    // Check for failed jobs with past nextRetryAt (overdue retries)
+    const { getJobsReadyForRetry, resetJobForRetry } = await import('./jobRetry');
+    const retryJobs = await getJobsReadyForRetry();
+    
+    if (retryJobs.length > 0) {
+      console.log(`[Startup] Found ${retryJobs.length} jobs ready for retry`);
+      for (const job of retryJobs) {
+        console.log(`[Startup] Resetting job ${job.id} for retry (nextRetryAt: ${job.nextRetryAt})`);
+        await resetJobForRetry(job.id);
+      }
+    }
+    
     // Check for active jobs (analyzing/creating_playlist)
     // These jobs will resume automatically when queue processing starts
     // No reset needed - jobs use resume mechanism with checkpoints

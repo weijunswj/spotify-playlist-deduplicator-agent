@@ -1,0 +1,19 @@
+{
+  "query": "SELECT id, status, nextRetryAt, retryCount, errorMessage, statusMessage, completedAt FROM jobs WHERE id = 1980001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, nextRetryAt, retryCount, errorMessage, statusMessage, completedAt FROM jobs WHERE id = 1980001;",
+  "rows": [
+    {
+      "id": "1980001",
+      "status": "failed",
+      "nextRetryAt": "2026-01-19 15:08:34",
+      "retryCount": "1",
+      "errorMessage": "NULL",
+      "statusMessage": "Failed - Retry 1 scheduled",
+      "completedAt": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tnextRetryAt\tretryCount\terrorMessage\tstatusMessage\tcompletedAt\n1980001\tfailed\t2026-01-19 15:08:34\t1\tNULL\tFailed - Retry 1 scheduled\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1530
+}

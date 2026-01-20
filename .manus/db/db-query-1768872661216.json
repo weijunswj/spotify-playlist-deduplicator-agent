@@ -1,0 +1,20 @@
+{
+  "query": "SELECT id, status, originalCount, finalCount, duplicatesRemoved, totalTrackCount, currentTrackCount, errorMessage FROM jobs WHERE id = 1920001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, originalCount, finalCount, duplicatesRemoved, totalTrackCount, currentTrackCount, errorMessage FROM jobs WHERE id = 1920001;",
+  "rows": [
+    {
+      "id": "1920001",
+      "status": "completed",
+      "originalCount": "NULL",
+      "finalCount": "NULL",
+      "duplicatesRemoved": "NULL",
+      "totalTrackCount": "4983",
+      "currentTrackCount": "4524",
+      "errorMessage": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\toriginalCount\tfinalCount\tduplicatesRemoved\ttotalTrackCount\tcurrentTrackCount\terrorMessage\n1920001\tcompleted\tNULL\tNULL\tNULL\t4983\t4524\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1518
+}
