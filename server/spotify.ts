@@ -556,7 +556,9 @@ export async function createCleanedPlaylist(
         } catch (verifyError) {
           console.warn(`[createCleanedPlaylist] Smart recovery failed:`, verifyError);
           console.log(`[createCleanedPlaylist] Continuing with actualTrackCount: ${actualTrackCount}`);
-          // Non-fatal - continue with actualTrackCount
+          // CRITICAL: Use actualTrackCount as startIndex when verification fails
+          startIndex = actualTrackCount;
+          console.log(`[createCleanedPlaylist] Updated startIndex to ${startIndex}`);
         }
       }
       

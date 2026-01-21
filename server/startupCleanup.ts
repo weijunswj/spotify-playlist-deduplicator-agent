@@ -2,6 +2,48 @@
  * Startup cleanup - resumes pending jobs and resets stuck jobs when server starts
  */
 
+let retryPollingInterval: NodeJS.Timeout | null = null;
+
+/**
+ * Start hourly polling to check for overdue retry jobs
+ */
+function startRetryPolling() {
+  if (retryPollingInterval) {
+    console.log('[Retry Polling] Already running');
+    return;
+  }
+  
+  const POLLING_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
+  
+  retryPollingInterval = setInterval(async () => {
+    try {
+      console.log('[Retry Polling] Checking for overdue retry jobs...');
+      
+      const { getJobsReadyForRetry, resetJobForRetry } = await import('./jobRetry');
+      const retryJobs = await getJobsReadyForRetry();
+      
+      if (retryJobs.length > 0) {
+        console.log(`[Retry Polling] Found ${retryJobs.length} jobs ready for retry`);
+        for (const job of retryJobs) {
+          console.log(`[Retry Polling] Resetting job ${job.id} for retry (nextRetryAt: ${job.nextRetryAt})`);
+          await resetJobForRetry(job.id);
+        }
+        
+        // Start queue processing
+        const { jobQueue } = await import('./jobQueue');
+        await jobQueue.startProcessing();
+        console.log('[Retry Polling] Queue processing started for retry jobs');
+      } else {
+        console.log('[Retry Polling] No overdue retry jobs found');
+      }
+    } catch (error) {
+      console.error('[Retry Polling] Error checking for retry jobs:', error);
+    }
+  }, POLLING_INTERVAL_MS);
+  
+  console.log(`[Retry Polling] Started hourly polling (every ${POLLING_INTERVAL_MS / 1000 / 60} minutes)`);
+}
+
 export async function cleanupIncompleteJobs() {
   const { getDb } = await import('./db');
   const { jobs } = await import('../drizzle/schema');
@@ -104,6 +146,9 @@ export async function cleanupIncompleteJobs() {
     }
     
     console.log('[Startup] Startup check complete');
+    
+    // Start hourly polling to check for overdue retry jobs
+    startRetryPolling();
   } catch (error) {
     console.error('[Startup] Error checking for pending jobs:', error);
   }

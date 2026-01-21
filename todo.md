@@ -524,3 +524,9 @@
 
 - [x] Fix automatic retry mechanism not picking up jobs with past nextRetryAt timestamps (job 1980001 should have resumed 10 hours ago)
 - [x] Improve retry UI to always show scheduled time (even if in the past) instead of "Retry pending..."
+
+## Critical Bugs - Resume Logic Broken
+
+- [x] Tracks being added 4 times after resume (job 1980001) - Fixed: startIndex now uses actualTrackCount when smart recovery fails
+- [x] Track count jumping backwards during resume - Fixed by using actualTrackCount
+- [x] Add hourly polling to check for overdue retry jobs (not just on server startup) - Polls every 60 minutes
