@@ -8,7 +8,22 @@ const t = initTRPC.context<TrpcContext>().create({
 });
 
 export const router = t.router;
-export const publicProcedure = t.procedure;
+
+// Lazy retry check middleware - runs on every request to catch overdue retry jobs after hibernation
+const lazyRetryMiddleware = t.middleware(async opts => {
+  const { next } = opts;
+  
+  // Non-blocking check for overdue retry jobs
+  // This ensures retry jobs resume even after sandbox hibernation
+  const { lazyCheckRetryJobs } = await import('../lazyRetryCheck');
+  lazyCheckRetryJobs().catch(err => {
+    console.error('[Lazy Retry Middleware] Error:', err);
+  });
+  
+  return next();
+});
+
+export const publicProcedure = t.procedure.use(lazyRetryMiddleware);
 
 const requireUser = t.middleware(async opts => {
   const { ctx, next } = opts;

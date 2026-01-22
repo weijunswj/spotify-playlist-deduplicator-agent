@@ -530,3 +530,8 @@
 - [x] Tracks being added 4 times after resume (job 1980001) - Fixed: startIndex now uses actualTrackCount when smart recovery fails
 - [x] Track count jumping backwards during resume - Fixed by using actualTrackCount
 - [x] Add hourly polling to check for overdue retry jobs (not just on server startup) - Polls every 60 minutes
+
+## Sandbox Hibernation Issue
+
+- [x] Hourly retry polling doesn't work when sandbox hibernates - server only wakes up when user opens webpage
+- [x] Need solution to ensure retry jobs auto-resume without requiring webpage visits - Added lazy retry check middleware that runs on every tRPC request
