@@ -535,3 +535,13 @@
 
 - [x] Hourly retry polling doesn't work when sandbox hibernates - server only wakes up when user opens webpage
 - [x] Need solution to ensure retry jobs auto-resume without requiring webpage visits - Added lazy retry check middleware that runs on every tRPC request
+
+## Job 1980001 Issues
+
+- [x] Job completion page showing null/missing track counts (Original Tracks: -, Final Tracks: -) - Fixed: Added count calculation when reconstructing analysis from existing tracks
+- [x] Track analysis says 4984 tracks kept but Spotify playlist only has 4983 tracks (1 track missing) - Expected: 1 track has invalid Spotify ID and was correctly skipped
+
+## Job 2010001 Issues
+
+- [x] Job completion page showing null/missing track counts (Original Tracks: -, Final Tracks: -) - Fixed: Backfilled counts in database + fixed resume logic
+- [x] Track analysis says 4984 tracks kept but Spotify playlist only has 4983 tracks (1 track missing) - Expected: 1 track ("看淡" by 田馥甄) has invalid Spotify ID (unknownHebeTien) and was correctly skipped

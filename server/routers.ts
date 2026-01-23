@@ -409,8 +409,16 @@ export async function processJob(jobId: number, input: any, userId: number) {
       
       // Reconstruct analysis data from existing tracks
       const job = await getJobById(jobId);
+      const keptCount = existingTracks.filter(t => t.kept === 1).length;
+      const removedDuplicates = existingTracks.filter(t => t.kept === 0 && t.reason === 'duplicate').length;
+      const removedUnavailable = existingTracks.filter(t => t.kept === 0 && t.reason === 'unavailable').length;
+      
       analysis = {
         playlistName: job?.playlistName || 'Unnamed Playlist',
+        originalCount: existingTracks.length,
+        finalCount: keptCount,
+        duplicatesRemoved: removedDuplicates,
+        unavailableCount: removedUnavailable,
         tracks: existingTracks.map(t => ({
           track: {
             id: t.trackId,

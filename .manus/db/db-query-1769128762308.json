@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE jobs \nSET \n  originalCount = (SELECT COUNT(*) FROM tracks WHERE jobId = 2010001),\n  finalCount = (SELECT COUNT(*) FROM tracks WHERE jobId = 2010001 AND kept = 1),\n  duplicatesRemoved = (SELECT COUNT(*) FROM tracks WHERE jobId = 2010001 AND kept = 0 AND reason = 'duplicate'),\n  unavailableCount = (SELECT COUNT(*) FROM tracks WHERE jobId = 2010001 AND kept = 0 AND reason = 'unavailable')\nWHERE id = 2010001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute UPDATE jobs \nSET \n  originalCount = (SELECT COUNT(*) FROM tracks WHERE jobId = 2010001),\n  finalCount = (SELECT COUNT(*) FROM tracks WHERE jobId = 2010001 AND kept = 1),\n  duplicatesRemoved = (SELECT COUNT(*) FROM tracks WHERE jobId = 2010001 AND kept = 0 AND reason = 'duplicate'),\n  unavailableCount = (SELECT COUNT(*) FROM tracks WHERE jobId = 2010001 AND kept = 0 AND reason = 'unavailable')\nWHERE id = 2010001;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1644
+}
