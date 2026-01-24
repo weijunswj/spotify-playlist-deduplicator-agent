@@ -527,6 +527,12 @@ export async function processJob(jobId: number, input: any, userId: number) {
         invalidTracks.forEach((t: any) => {
           console.warn(`  - "${t.track.name}" by ${t.track.primaryArtist} (ID: ${t.track.id})`);
         });
+        
+        // Mark invalid tracks as "skipped" in database
+        const { updateTrackReason } = await import('./jobsDb');
+        for (const track of invalidTracks) {
+          await updateTrackReason(jobId, track.track.id, 'skipped', `Invalid Spotify ID: ${track.track.id}`);
+        }
       }
       
       const keptTracks = keptTracksWithIds

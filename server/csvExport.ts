@@ -63,14 +63,24 @@ export function generateSummaryCSV(summary: SummaryData): string {
 export function generateTracksCSV(tracks: TrackData[]): string {
   const headers = ['Track Name', 'Artist', 'Album', 'Added At', 'Status', 'Reason'];
   
-  const rows = tracks.map(track => [
-    escapeCSV(track.name),
-    escapeCSV(track.artist),
-    escapeCSV(track.album),
-    track.addedAt.toISOString(),
-    track.kept ? 'Kept' : 'Removed',
-    escapeCSV(track.reason)
-  ]);
+  const rows = tracks.map(track => {
+    // Determine status based on reason
+    let status = 'Kept';
+    if (track.reason === 'skipped') {
+      status = 'Skipped';
+    } else if (!track.kept) {
+      status = 'Removed';
+    }
+    
+    return [
+      escapeCSV(track.name),
+      escapeCSV(track.artist),
+      escapeCSV(track.album),
+      track.addedAt.toISOString(),
+      status,
+      escapeCSV(track.reason)
+    ];
+  });
   
   // Add UTF-8 BOM for proper encoding in Excel
   return '\uFEFF' + [headers.join(','), ...rows.map(row => row.join(','))].join('\n');

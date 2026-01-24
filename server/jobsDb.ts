@@ -173,3 +173,18 @@ export async function cancelJob(jobId: number, reason: string = 'Cancelled by us
   }).where(eq(jobs.id, jobId));
 }
 
+/**
+ * Update track reason and removal details (used for marking tracks as skipped)
+ */
+export async function updateTrackReason(jobId: number, trackId: string, reason: string, removalDetails?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(tracks)
+    .set({
+      reason,
+      removalDetails: removalDetails || null,
+      kept: 0 // Skipped tracks are not kept
+    })
+    .where(and(eq(tracks.jobId, jobId), eq(tracks.trackId, trackId)));
+}

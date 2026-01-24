@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE tracks \nSET reason = 'skipped', \n    removalDetails = 'Invalid Spotify ID: unknownHebeTien',\n    kept = 0\nWHERE jobId = 2010001 \n  AND trackId = 'unknownHebeTien';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute UPDATE tracks \nSET reason = 'skipped', \n    removalDetails = 'Invalid Spotify ID: unknownHebeTien',\n    kept = 0\nWHERE jobId = 2010001 \n  AND trackId = 'unknownHebeTien';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1568
+}

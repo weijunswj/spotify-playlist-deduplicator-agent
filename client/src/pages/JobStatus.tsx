@@ -250,7 +250,8 @@ export default function JobStatus() {
   };
   
   const keptTracks = tracks.filter(t => t.kept);
-  const removedTracks = tracks.filter(t => !t.kept);
+  const removedTracks = tracks.filter(t => !t.kept && t.reason !== 'skipped');
+  const skippedTracks = tracks.filter(t => t.reason === 'skipped');
   
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted">
@@ -562,6 +563,34 @@ export default function JobStatus() {
           </Card>
         )}
         
+        {/* Skipped Tracks Warning Banner */}
+        {skippedTracks.length > 0 && job.status === 'completed' && (
+          <Card className="bg-orange-500/10 border-orange-500/20">
+            <CardContent className="pt-6" style={{paddingTop: '0px'}}>
+              <div className="flex items-start gap-3">
+                <AlertCircle className="h-5 w-5 text-orange-500 mt-0.5 flex-shrink-0" />
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-orange-500">⚠️ {skippedTracks.length} Track{skippedTracks.length > 1 ? 's' : ''} Couldn't Be Added</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {skippedTracks.length} track{skippedTracks.length > 1 ? 's' : ''} {skippedTracks.length > 1 ? 'have' : 'has'} invalid or missing Spotify IDs and couldn't be added to the cleaned playlist. 
+                    {skippedTracks.length > 1 ? 'These tracks are' : 'This track is'} marked as "Skipped" in the track list below.
+                  </p>
+                  <details className="text-sm">
+                    <summary className="cursor-pointer text-orange-500 hover:underline">View skipped tracks</summary>
+                    <ul className="mt-2 space-y-1 text-muted-foreground">
+                      {skippedTracks.map((track, idx) => (
+                        <li key={idx} className="pl-4">
+                          • "{track.name}" by {track.artist} (ID: {track.removalDetails || 'unknown'})
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+        
         
         {/* Track Details - show only after first track is added */}
         {tracks.length > 0 && ((job.status === 'creating_playlist' && job.currentTrackCount && job.currentTrackCount > 0) || job.status === 'completed') && (
@@ -569,7 +598,7 @@ export default function JobStatus() {
             <CardHeader>
               <CardTitle>Track Analysis</CardTitle>
               <CardDescription>
-                {keptTracks.length} kept, {removedTracks.length} removed
+                {keptTracks.length} kept, {removedTracks.length} removed{skippedTracks.length > 0 && `, ${skippedTracks.length} skipped`}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -591,7 +620,9 @@ export default function JobStatus() {
                       <TableCell>{track.artist}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">{track.album}</TableCell>
                       <TableCell>
-                        {track.kept ? (
+                        {track.reason === 'skipped' ? (
+                          <Badge variant="outline" className="border-yellow-500 text-yellow-600">Skipped</Badge>
+                        ) : track.kept ? (
                           <Badge variant="default">Kept</Badge>
                         ) : (
                           <Badge variant="secondary">Removed</Badge>

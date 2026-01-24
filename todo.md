@@ -545,3 +545,11 @@
 
 - [x] Job completion page showing null/missing track counts (Original Tracks: -, Final Tracks: -) - Fixed: Backfilled counts in database + fixed resume logic
 - [x] Track analysis says 4984 tracks kept but Spotify playlist only has 4983 tracks (1 track missing) - Expected: 1 track ("看淡" by 田馥甄) has invalid Spotify ID (unknownHebeTien) and was correctly skipped
+
+
+## Skipped Tracks Feature
+
+- [x] Add "skipped" status to tracks table for tracks with invalid Spotify IDs - Uses existing reason field
+- [x] Update CSV export to include "Skipped" column - Status shows Kept/Removed/Skipped
+- [x] Display skipped tracks section in job status UI with warning banner - Orange banner with expandable details
+- [x] Show skipped track details (name, artist, album, reason: "Invalid Spotify ID") - Displays in expandable list
