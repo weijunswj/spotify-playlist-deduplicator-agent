@@ -8,6 +8,7 @@ let _db: MySql2Database<Record<string, never>> | null = null;
 let _pool: mysql.Pool | null = null;
 let _lastHealthCheck = 0;
 const HEALTH_CHECK_INTERVAL = 30000; // 30 seconds
+let _activeOperations = 0; // Track active database operations
 
 /**
  * Create MySQL connection pool with health checks and retry logic
@@ -104,33 +105,66 @@ export async function getDb() {
   // Perform health check
   const healthy = await healthCheck();
   if (!healthy) {
-    console.warn('[Database] Health check failed, attempting to recreate pool...');
-    
-    // Close old pool
-    if (_pool) {
-      try {
-        await _pool.end();
-      } catch (error) {
-        console.error('[Database] Error closing old pool:', error);
-      }
-    }
-    
-    // Reset and recreate
-    _pool = null;
-    _db = null;
-    
-    try {
-      _pool = createPool();
-      _db = drizzle(_pool);
+    // Only recreate pool if there are no active operations
+    if (_activeOperations > 0) {
+      console.warn(`[Database] Health check failed but ${_activeOperations} operations are active, skipping pool recreation`);
+      // Mark as checked to avoid spamming logs
       _lastHealthCheck = Date.now();
-      // Pool recreated
-    } catch (error) {
-      console.error('[Database] Failed to recreate pool:', error);
-      return null;
+    } else {
+      console.warn('[Database] Health check failed, attempting to recreate pool...');
+      
+      // Close old pool
+      if (_pool) {
+        try {
+          await _pool.end();
+        } catch (error) {
+          console.error('[Database] Error closing old pool:', error);
+        }
+      }
+      
+      // Reset and recreate
+      _pool = null;
+      _db = null;
+      
+      try {
+        _pool = createPool();
+        _db = drizzle(_pool);
+        _lastHealthCheck = Date.now();
+        // Pool recreated
+      } catch (error) {
+        console.error('[Database] Failed to recreate pool:', error);
+        return null;
+      }
     }
   }
 
   return _db;
+}
+
+/**
+ * Mark the start of a database operation (prevents pool closure)
+ */
+export function startDbOperation() {
+  _activeOperations++;
+}
+
+/**
+ * Mark the end of a database operation
+ */
+export function endDbOperation() {
+  _activeOperations = Math.max(0, _activeOperations - 1);
+}
+
+/**
+ * Wrap a database operation with automatic tracking
+ */
+export async function withDbOperation<T>(fn: () => Promise<T>): Promise<T> {
+  startDbOperation();
+  try {
+    return await fn();
+  } finally {
+    endDbOperation();
+  }
 }
 
 /**

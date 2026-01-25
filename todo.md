@@ -553,3 +553,11 @@
 - [x] Update CSV export to include "Skipped" column - Status shows Kept/Removed/Skipped
 - [x] Display skipped tracks section in job status UI with warning banner - Orange banner with expandable details
 - [x] Show skipped track details (name, artist, album, reason: "Invalid Spotify ID") - Displays in expandable list
+
+
+## Job 2040001 Issue
+
+- [x] Job 2040001 only has 700 tracks instead of 5048 - Spotify API pagination stopped prematurely (response.next returned null at 700 tracks)
+- [x] Root cause: Database pool health check was closing pool during long-running operations, causing fetch to fail silently
+- [x] Fixed: Added active operation tracking to prevent pool closure during jobs
+- [x] Fixed: Added validation to fetchPlaylistTracks to detect incomplete fetches and fail with clear error message

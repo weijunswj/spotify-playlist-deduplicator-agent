@@ -88,19 +88,22 @@ class JobQueue {
         try {
           // Import processJob dynamically to avoid circular dependency
           const { processJob } = await import('./routers');
+          const { withDbOperation } = await import('./db');
           
           // Update queue positions for remaining pending jobs (async, don't wait)
           this.updateQueuePositions().catch(err => 
             console.error('[JobQueue] Failed to update queue positions:', err)
           );
           
-          // Process the job
-          await processJob(nextJob.id, {
-            playlistUrl: nextJob.playlistUrl,
-            removeUnavailable: nextJob.removeUnavailable === 1,
-            slowMode: nextJob.slowMode === 1,
-            delaySeconds: nextJob.delaySeconds || 1
-          }, nextJob.userId);
+          // Process the job with database operation tracking to prevent pool closure
+          await withDbOperation(async () => {
+            await processJob(nextJob.id, {
+              playlistUrl: nextJob.playlistUrl,
+              removeUnavailable: nextJob.removeUnavailable === 1,
+              slowMode: nextJob.slowMode === 1,
+              delaySeconds: nextJob.delaySeconds || 1
+            }, nextJob.userId);
+          });
           
           console.log(`[JobQueue] Completed job ${nextJob.id}`);
         } catch (error) {

@@ -158,8 +158,12 @@ export async function fetchPlaylistTracks(
   let offset = 0;
   const limit = 50; // Max allowed by SDK
   
+  console.log(`[fetchPlaylistTracks] Starting fetch loop, playlist total: ${playlist.tracks.total}`);
+  
   while (true) {
+    console.log(`[fetchPlaylistTracks] Fetching batch: offset=${offset}, limit=${limit}`);
     const response = await spotify.playlists.getPlaylistItems(playlistId, undefined, undefined, limit, offset);
+    console.log(`[fetchPlaylistTracks] Received ${response.items.length} items, next=${response.next ? 'yes' : 'no'}, total so far=${tracks.length + response.items.length}`);
     
     for (const item of response.items) {
       if (!item.track || item.track.type !== 'track') continue;
@@ -187,12 +191,25 @@ export async function fetchPlaylistTracks(
       });
     }
     
-    if (!response.next) break;
+    if (!response.next) {
+      console.log(`[fetchPlaylistTracks] No more pages, stopping at ${tracks.length} tracks`);
+      break;
+    }
     offset += limit;
   }
   
   const totalDuration = Date.now() - fetchStartTime;
   console.log(`[fetchPlaylistTracks] Fetched ${tracks.length} tracks in ${totalDuration}ms (${(totalDuration/1000).toFixed(1)}s)`);
+  
+  // Validate we got all tracks
+  const expectedTotal = playlist.tracks.total;
+  if (tracks.length < expectedTotal) {
+    const errorMsg = `[fetchPlaylistTracks] ERROR: Only fetched ${tracks.length}/${expectedTotal} tracks! Pagination stopped early.`;
+    console.error(errorMsg);
+    throw new Error(`Incomplete playlist fetch: got ${tracks.length} of ${expectedTotal} tracks. This may be due to Spotify API issues, network interruption, or database connection problems. Please retry the job.`);
+  }
+  
+  console.log(`[fetchPlaylistTracks] ✓ Successfully fetched all ${tracks.length}/${expectedTotal} tracks`);
   
   return { tracks, playlistName: playlist.name };
 }
