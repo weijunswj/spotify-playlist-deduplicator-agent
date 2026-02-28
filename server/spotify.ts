@@ -53,13 +53,15 @@ export async function getUserProfile(accessToken: string) {
   const spotify = createSpotifyClient(accessToken);
   const profile = await spotify.currentUser.profile();
   
+  const profileAny = profile as any;
   return {
     id: profile.id,
     displayName: profile.display_name,
-    email: profile.email,
+    // email, country, product removed from GET /me in March 2026 Dev Mode changes
+    email: profileAny.email ?? null,
     imageUrl: profile.images?.[0]?.url || null,
-    country: profile.country,
-    product: profile.product
+    country: profileAny.country ?? null,
+    product: profileAny.product ?? null
   };
 }
 
@@ -79,7 +81,7 @@ export async function getUserPlaylists(accessToken: string) {
     return playlists.items.map(playlist => ({
       id: playlist.id,
       name: playlist.name,
-      trackCount: playlist.tracks?.total || 0,
+      trackCount: (playlist as any).items?.total ?? (playlist as any).tracks?.total ?? 0,
       owner: playlist.owner.display_name,
       imageUrl: playlist.images[0]?.url || null
     }));
@@ -158,7 +160,8 @@ export async function fetchPlaylistTracks(
   let offset = 0;
   const limit = 50; // Max allowed by SDK
   
-  console.log(`[fetchPlaylistTracks] Starting fetch loop, playlist total: ${playlist.tracks.total}`);
+  const playlistTotal = (playlist as any).items?.total ?? (playlist as any).tracks?.total ?? 0;
+  console.log(`[fetchPlaylistTracks] Starting fetch loop, playlist total: ${playlistTotal}`);
   
   while (true) {
     console.log(`[fetchPlaylistTracks] Fetching batch: offset=${offset}, limit=${limit}`);
@@ -202,7 +205,7 @@ export async function fetchPlaylistTracks(
   console.log(`[fetchPlaylistTracks] Fetched ${tracks.length} tracks in ${totalDuration}ms (${(totalDuration/1000).toFixed(1)}s)`);
   
   // Validate we got all tracks
-  const expectedTotal = playlist.tracks.total;
+  const expectedTotal = (playlist as any).items?.total ?? (playlist as any).tracks?.total ?? 0;
   if (tracks.length < expectedTotal) {
     const errorMsg = `[fetchPlaylistTracks] ERROR: Only fetched ${tracks.length}/${expectedTotal} tracks! Pagination stopped early.`;
     console.error(errorMsg);
@@ -494,7 +497,7 @@ export async function createCleanedPlaylist(
   if (startIndex > 0) {
     try {
       const playlistDetails = await spotify.playlists.getPlaylist(playlist.id);
-      const actualTrackCount = playlistDetails.tracks.total;
+      const actualTrackCount = (playlistDetails as any).items?.total ?? (playlistDetails as any).tracks?.total ?? 0;
       
       console.log(`[createCleanedPlaylist] Resume checkpoint says ${startIndex} tracks added, playlist actually has ${actualTrackCount} tracks`);
       
@@ -557,7 +560,7 @@ export async function createCleanedPlaylist(
             }
             
             if (tracksToDelete.length > 0) {
-              await spotify.playlists.removeItemsFromPlaylist(playlist.id, { tracks: tracksToDelete });
+              await spotify.playlists.removeItemsFromPlaylist(playlist.id, { tracks: tracksToDelete } as any);
               console.log(`[createCleanedPlaylist] ✓ Deleted ${tracksToDelete.length} mismatched tracks`);
               
               // Update startIndex to resume from last match + 1

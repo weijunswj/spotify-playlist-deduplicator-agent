@@ -98,11 +98,13 @@ export const appRouter = router({
         
         // Fetch playlist details
         const playlist = await spotify.playlists.getPlaylist(playlistId);
-        const items = playlist.tracks.items.slice(0, 20); // First 20 tracks
+        const playlistAny = playlist as any;
+        const playlistItemsData = playlistAny.items ?? playlistAny.tracks;
+        const items = (playlistItemsData?.items || []).slice(0, 20); // First 20 tracks
         
         return {
           name: playlist.name,
-          totalTracks: playlist.tracks.total,
+          totalTracks: playlistItemsData?.total ?? 0,
           preview: items.map((item: any) => ({
             name: item.track?.name || 'Unknown',
             artist: item.track?.artists?.[0]?.name || 'Unknown',

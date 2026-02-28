@@ -561,3 +561,9 @@
 - [x] Root cause: Database pool health check was closing pool during long-running operations, causing fetch to fail silently
 - [x] Fixed: Added active operation tracking to prevent pool closure during jobs
 - [x] Fixed: Added validation to fetchPlaylistTracks to detect incomplete fetches and fail with clear error message
+
+## Spotify API March 2026 Migration
+
+- [x] Fix endpoint rename: /playlists/{id}/tracks → /playlists/{id}/items (SDK handles this internally, no change needed)
+- [x] Fix field rename: playlist.tracks → playlist.items (including playlist.tracks.total) - Updated all 4 occurrences with dual-field fallback
+- [x] Handle removed track fields gracefully: email, country, product from GET /me now return null if absent

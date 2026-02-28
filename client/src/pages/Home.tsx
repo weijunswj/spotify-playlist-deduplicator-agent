@@ -375,7 +375,7 @@ export default function Home() {
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-2 max-h-60 overflow-y-auto">
-                        {preview.data.preview.map((track, idx) => (
+                        {preview.data.preview.map((track: { name: string; artist: string; album: string }, idx: number) => (
                           <div key={idx} className="flex items-start gap-2 text-sm">
                             <span className="text-muted-foreground w-6">{idx + 1}.</span>
                             <div className="flex-1">
