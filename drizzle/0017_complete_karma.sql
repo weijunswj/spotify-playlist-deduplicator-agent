@@ -1,0 +1,2 @@
+ALTER TABLE `jobs` MODIFY COLUMN `status` enum('pending','analyzing','creating_playlist','adding_to_liked','completed','failed') NOT NULL DEFAULT 'pending';--> statement-breakpoint
+ALTER TABLE `jobs` ADD `jobType` enum('playlist_dedup','liked_songs_migration') DEFAULT 'playlist_dedup' NOT NULL;

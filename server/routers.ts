@@ -153,6 +153,46 @@ export const appRouter = router({
         };
       }),
     
+    // Start a new liked songs migration job
+    startLikedSongsMigration: protectedProcedure
+      .input(z.object({
+        playlistUrl: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { createJob, updateJob } = await import('./jobsDb');
+        const { extractPlaylistId, createSpotifyClient } = await import('./spotify');
+        const { getValidSpotifyToken } = await import('./spotifyAuth');
+
+        // Fetch playlist name upfront
+        let playlistName = 'Unnamed Playlist';
+        try {
+          const accessToken = await getValidSpotifyToken(ctx.user.id);
+          if (accessToken) {
+            const spotify = createSpotifyClient(accessToken);
+            const playlistId = extractPlaylistId(input.playlistUrl);
+            const playlist = await spotify.playlists.getPlaylist(playlistId);
+            playlistName = playlist.name;
+          }
+        } catch (_) {}
+
+        const jobId = await createJob({
+          userId: ctx.user.id,
+          playlistUrl: input.playlistUrl,
+          playlistName,
+          status: 'pending',
+          jobType: 'liked_songs_migration',
+          removeUnavailable: 0,
+          slowMode: 0,
+          delaySeconds: 1,
+        });
+
+        const { jobQueue } = await import('./jobQueue');
+        await jobQueue.startProcessing();
+        await updateJob(jobId, { progress: 5 });
+
+        return { jobId };
+      }),
+
     // Get rate limit status
     getRateLimits: publicProcedure.query(async () => {
       const { rateLimiter } = await import('./rateLimiter');
@@ -694,3 +734,85 @@ export async function processJob(jobId: number, input: any, userId: number) {
 }
 
 export type AppRouter = typeof appRouter;
+
+/**
+ * Liked Songs Migration Job Processor
+ * Standalone — does NOT modify processJob or any existing function.
+ */
+export async function processLikedSongsMigrationJob(jobId: number, input: any, userId: number) {
+  console.log(`[likedMigration] Starting job ${jobId} for user ${userId}`);
+  const { updateJob, getJobById } = await import('./jobsDb');
+  const { extractPlaylistId, createSpotifyClient } = await import('./spotify');
+  const { getValidSpotifyToken } = await import('./spotifyAuth');
+  const { startWatchdog, stopWatchdog, updateProgress } = await import('./jobWatchdog');
+
+  const JOB_TIMEOUT = 60 * 60 * 1000; // 1 hour
+  const timeoutId = setTimeout(() => {
+    console.warn(`[likedMigration Job ${jobId}] WARNING: Job has been running for 60+ minutes`);
+  }, JOB_TIMEOUT);
+
+  try {
+    startWatchdog(jobId);
+
+    const accessToken = await getValidSpotifyToken(userId);
+    if (!accessToken) throw new Error('Spotify not connected. Please connect your Spotify account.');
+
+    const spotify = createSpotifyClient(accessToken);
+    const job = await getJobById(jobId);
+    const playlistId = extractPlaylistId(job?.playlistUrl || input.playlistUrl);
+
+    await updateJob(jobId, { status: 'adding_to_liked', progress: 10, startedAt: new Date(), statusMessage: 'Fetching playlist tracks...' });
+
+    const { migratePlaylistToLikedSongs } = await import('./likedSongsMigration');
+
+    const result = await migratePlaylistToLikedSongs(
+      spotify,
+      playlistId,
+      async (progress) => {
+        updateProgress(jobId, progress.currentTrack);
+        const pct = 10 + Math.floor(85 * (progress.currentTrack / Math.max(progress.totalTracks, 1)));
+        await updateJob(jobId, {
+          currentTrackCount: progress.addedCount,
+          totalTrackCount: progress.totalTracks,
+          statusMessage: progress.statusMessage,
+          progress: Math.min(pct, 95),
+        });
+      },
+      job?.resumeFromTrack || 0
+    );
+
+    clearTimeout(timeoutId);
+    await updateJob(jobId, {
+      status: 'completed',
+      progress: 100,
+      completedAt: new Date(),
+      originalCount: result.totalTracks,
+      finalCount: result.addedCount,
+      duplicatesRemoved: result.skippedCount,   // reuse field: skipped = already liked
+      unavailableCount: result.invalidCount,
+      statusMessage: `Done! Added ${result.addedCount} tracks, skipped ${result.skippedCount} already liked.`,
+    });
+  } catch (error: any) {
+    clearTimeout(timeoutId);
+    stopWatchdog(jobId);
+    const errorMessage = error?.message || String(error) || 'Unknown error';
+    console.error(`[likedMigration Job ${jobId}] Error:`, errorMessage);
+
+    const isCancellation = errorMessage.toLowerCase().includes('cancel');
+    const is24HourRateLimit = errorMessage.includes('RATE_LIMIT_24H');
+
+    if (isCancellation) {
+      await updateJob(jobId, { status: 'failed', errorMessage, completedAt: new Date() });
+    } else if (is24HourRateLimit) {
+      const { scheduleJobRetry } = await import('./jobRetry');
+      await scheduleJobRetry(jobId, 'Spotify 24-hour rate limit. Will auto-retry in 24 hours.', 24 * 60 * 60 * 1000);
+    } else {
+      const { scheduleJobRetry } = await import('./jobRetry');
+      await scheduleJobRetry(jobId, errorMessage);
+      const { jobQueue } = await import('./jobQueue');
+      await jobQueue.startProcessing();
+    }
+  } finally {
+    stopWatchdog(jobId);
+  }
+}

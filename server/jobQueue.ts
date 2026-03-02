@@ -54,7 +54,7 @@ class JobQueue {
           const activeJobs = await db
             .select()
             .from(jobs)
-            .where(inArray(jobs.status, ['analyzing', 'creating_playlist']))
+            .where(inArray(jobs.status, ['analyzing', 'creating_playlist', 'adding_to_liked']))
             .limit(1);
           
           if (activeJobs.length > 0) {
@@ -86,8 +86,8 @@ class JobQueue {
         console.log(`[JobQueue] Processing job ${nextJob.id} (${nextJob.playlistName})`);
 
         try {
-          // Import processJob dynamically to avoid circular dependency
-          const { processJob } = await import('./routers');
+          // Import job processors dynamically to avoid circular dependency
+          const { processJob, processLikedSongsMigrationJob } = await import('./routers');
           const { withDbOperation } = await import('./db');
           
           // Update queue positions for remaining pending jobs (async, don't wait)
@@ -95,14 +95,23 @@ class JobQueue {
             console.error('[JobQueue] Failed to update queue positions:', err)
           );
           
+          // Route to the correct processor based on jobType
+          const isLikedMigration = nextJob.jobType === 'liked_songs_migration';
+
           // Process the job with database operation tracking to prevent pool closure
           await withDbOperation(async () => {
-            await processJob(nextJob.id, {
-              playlistUrl: nextJob.playlistUrl,
-              removeUnavailable: nextJob.removeUnavailable === 1,
-              slowMode: nextJob.slowMode === 1,
-              delaySeconds: nextJob.delaySeconds || 1
-            }, nextJob.userId);
+            if (isLikedMigration) {
+              await processLikedSongsMigrationJob(nextJob.id, {
+                playlistUrl: nextJob.playlistUrl,
+              }, nextJob.userId);
+            } else {
+              await processJob(nextJob.id, {
+                playlistUrl: nextJob.playlistUrl,
+                removeUnavailable: nextJob.removeUnavailable === 1,
+                slowMode: nextJob.slowMode === 1,
+                delaySeconds: nextJob.delaySeconds || 1
+              }, nextJob.userId);
+            }
           });
           
           console.log(`[JobQueue] Completed job ${nextJob.id}`);
@@ -178,7 +187,7 @@ class JobQueue {
     const activeJobs = await db
       .select()
       .from(jobs)
-      .where(inArray(jobs.status, ['analyzing', 'creating_playlist']))
+      .where(inArray(jobs.status, ['analyzing', 'creating_playlist', 'adding_to_liked']))
       .limit(1);
     
     // If there's an active job, this job is waiting

@@ -567,3 +567,16 @@
 - [x] Fix endpoint rename: /playlists/{id}/tracks → /playlists/{id}/items (SDK handles this internally, no change needed)
 - [x] Fix field rename: playlist.tracks → playlist.items (including playlist.tracks.total) - Updated all 4 occurrences with dual-field fallback
 - [x] Handle removed track fields gracefully: email, country, product from GET /me now return null if absent
+
+## Migrate to Liked Songs Feature
+
+- [x] Add new jobType enum value: "liked_songs_migration" to schema (no existing values changed)
+- [x] Add new DB helper: getLikedSongsMigrationJob (separate from existing getJob)
+- [x] New server file: server/likedSongsMigration.ts - fetchLikedTrackIds, migratePlaylistToLikedSongs
+- [x] New tRPC procedure: playlist.startLikedSongsMigration (new, does not touch existing procedures)
+- [x] New job processor branch for liked_songs_migration job type in jobQueue.ts
+- [x] UI: Add "Migrate to Liked Songs" option on Home.tsx submission form (2-button mode selector)
+- [x] UI: Job status page handles liked_songs_migration type (shows added/skipped counts)
+- [x] Warning banner: "Sort Liked Songs by Recently Added for correct order"
+- [x] No modifications to existing playlist dedup functions
+- [x] 11 vitest tests passing for migration logic

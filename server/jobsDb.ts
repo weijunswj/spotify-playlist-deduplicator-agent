@@ -115,7 +115,7 @@ export async function cleanupStuckJobs() {
       .from(jobs)
       .where(
         and(
-          inArray(jobs.status, ['analyzing', 'creating_playlist']),
+          inArray(jobs.status, ['analyzing', 'creating_playlist', 'adding_to_liked']),
           lt(jobs.createdAt, fiveDaysAgo)
         )
       );

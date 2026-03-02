@@ -77,14 +77,14 @@ export async function cleanupIncompleteJobs() {
       .select()
       .from(jobs)
       .where(
-        inArray(jobs.status, ['analyzing', 'creating_playlist'])
+        inArray(jobs.status, ['analyzing', 'creating_playlist', 'adding_to_liked'])
       );
     
-    // Reset active jobs (analyzing/creating_playlist) to pending
+    // Reset active jobs (analyzing/creating_playlist/adding_to_liked) to pending
     // When server hibernates, the in-memory process dies but DB status stays active
     // Reset to pending so they can be properly resumed
     if (activeJobs.length > 0) {
-      console.log(`[Startup] Found ${activeJobs.length} active jobs (analyzing/creating_playlist)`);
+      console.log(`[Startup] Found ${activeJobs.length} active jobs (analyzing/creating_playlist/adding_to_liked)`);
       console.log(`[Startup] Resetting to pending for proper resume...`);
       
       for (const job of activeJobs) {

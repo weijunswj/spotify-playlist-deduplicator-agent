@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Music, TrendingUp, Shield, Zap } from "lucide-react";
+import { Music, TrendingUp, Shield, Zap, Heart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
@@ -73,6 +73,8 @@ export default function Home() {
     }
   });
   
+  const [jobMode, setJobMode] = useState<'clean' | 'migrate_liked'>('clean');
+
   const startJob = trpc.playlist.startJob.useMutation({
     onSuccess: (data) => {
       toast.success("Job started! Redirecting...");
@@ -80,6 +82,16 @@ export default function Home() {
     },
     onError: (error) => {
       toast.error(error.message || "Failed to start job");
+    }
+  });
+
+  const startLikedMigration = trpc.playlist.startLikedSongsMigration.useMutation({
+    onSuccess: (data) => {
+      toast.success("Migration started! Redirecting...");
+      setLocation(`/job/${data.jobId}`);
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to start migration");
     }
   });
   
@@ -112,12 +124,16 @@ export default function Home() {
       toast.error("Please enter a playlist URL");
       return;
     }
-    
+
+    if (jobMode === 'migrate_liked') {
+      startLikedMigration.mutate({ playlistUrl });
+      return;
+    }
     
     startJob.mutate({
       playlistUrl,
       removeUnavailable: false,
-      slowMode: delaySeconds > 0, // Fast mode when 0, slow mode when 1-5
+      slowMode: delaySeconds > 0,
       delaySeconds: delaySeconds > 0 ? delaySeconds : 0
     });
   };
@@ -391,6 +407,54 @@ export default function Home() {
                   </Card>
                 )}
                 
+                {/* Job Mode Selector */}
+                <div className="rounded-lg border p-4 space-y-3">
+                  <Label className="font-semibold">What do you want to do?</Label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setJobMode('clean')}
+                      className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors ${
+                        jobMode === 'clean'
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <Zap className="h-4 w-4 text-primary" />
+                        <span className="font-medium text-sm">Clean Playlist</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Remove duplicates and create a new cleaned playlist.
+                      </p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setJobMode('migrate_liked')}
+                      className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors ${
+                        jobMode === 'migrate_liked'
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <Heart className="h-4 w-4 text-primary" />
+                        <span className="font-medium text-sm">Migrate to Liked Songs</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Add all playlist tracks to your Liked Songs, skipping already-liked ones.
+                      </p>
+                    </button>
+                  </div>
+                  {jobMode === 'migrate_liked' && (
+                    <div className="rounded-md bg-yellow-500/10 border border-yellow-500/20 px-3 py-2 text-xs text-yellow-700 dark:text-yellow-400">
+                      ⚠️ Tracks are added in reverse order so your Liked Songs (sorted by "Recently Added") matches the playlist order.
+                    </div>
+                  )}
+                </div>
+
+                {/* Speed options — only for clean mode */}
+                {jobMode === 'clean' && (
                 <div className="rounded-lg border p-4 space-y-4">
                            <div className="space-y-3">
                     <div>
@@ -437,19 +501,19 @@ export default function Home() {
 
                   </div>
                 </div>
-                
-
-                
-
-
+                )}
                 
                 <Button
                   type="submit"
                   className="w-full"
                   size="lg"
-                  disabled={startJob.isPending}
+                  disabled={startJob.isPending || startLikedMigration.isPending}
                 >
-                  {startJob.isPending ? "Starting..." : "Clean Playlist"}
+                  {startJob.isPending || startLikedMigration.isPending
+                    ? "Starting..."
+                    : jobMode === 'migrate_liked'
+                    ? "Migrate to Liked Songs"
+                    : "Clean Playlist"}
                 </Button>
               </form>
             )}

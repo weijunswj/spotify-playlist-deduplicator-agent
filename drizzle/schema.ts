@@ -33,7 +33,8 @@ export const jobs = mysqlTable("jobs", {
   userId: int("userId").notNull().references(() => users.id),
   playlistUrl: text("playlistUrl").notNull(),
   playlistName: text("playlistName"),
-  status: mysqlEnum("status", ["pending", "analyzing", "creating_playlist", "completed", "failed"]).default("pending").notNull(),
+  jobType: mysqlEnum("jobType", ["playlist_dedup", "liked_songs_migration"]).default("playlist_dedup").notNull(),
+  status: mysqlEnum("status", ["pending", "analyzing", "creating_playlist", "adding_to_liked", "completed", "failed"]).default("pending").notNull(),
   progress: int("progress").default(0), // 0-100 percentage
   removeUnavailable: int("removeUnavailable").default(0).notNull(),
   slowMode: int("slowMode").default(0).notNull(), // 0 = batch mode, 1 = slow mode

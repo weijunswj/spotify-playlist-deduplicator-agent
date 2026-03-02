@@ -120,6 +120,13 @@
       "when": 1768199121044,
       "tag": "0016_shocking_white_tiger",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1772433339623,
+      "tag": "0017_complete_karma",
+      "breakpoints": true
     }
   ]
 }

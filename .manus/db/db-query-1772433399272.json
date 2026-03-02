@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE `jobs` MODIFY COLUMN `status` enum('pending','analyzing','creating_playlist','adding_to_liked','completed','failed') NOT NULL DEFAULT 'pending';\nALTER TABLE `jobs` ADD COLUMN IF NOT EXISTS `jobType` enum('playlist_dedup','liked_songs_migration') DEFAULT 'playlist_dedup' NOT NULL;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute ALTER TABLE `jobs` MODIFY COLUMN `status` enum('pending','analyzing','creating_playlist','adding_to_liked','completed','failed') NOT NULL DEFAULT 'pending';\nALTER TABLE `jobs` ADD COLUMN IF NOT EXISTS `jobType` enum('playlist_dedup','liked_songs_migration') DEFAULT 'playlist_dedup' NOT NULL;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1947
+}

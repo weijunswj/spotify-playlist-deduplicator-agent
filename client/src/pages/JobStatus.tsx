@@ -233,18 +233,24 @@ export default function JobStatus() {
     return <Loader2 className="h-6 w-6 animate-spin text-primary" />;
   };
   
+  const isLikedMigration = job.jobType === 'liked_songs_migration';
+
   const getStatusBadge = () => {
     const variants: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
       pending: "secondary",
       analyzing: "default",
       creating_playlist: "default",
+      adding_to_liked: "default",
       completed: "default",
       failed: "destructive"
     };
-    
+    const labels: Record<string, string> = {
+      adding_to_liked: 'ADDING TO LIKED',
+      creating_playlist: 'CREATING PLAYLIST',
+    };
     return (
       <Badge variant={variants[job.status] || "default"}>
-        {job.status.replace(/_/g, ' ').toUpperCase()}
+        {labels[job.status] || job.status.replace(/_/g, ' ').toUpperCase()}
       </Badge>
     );
   };
@@ -407,6 +413,7 @@ export default function JobStatus() {
                       {isWaitingInQueue && 'Waiting for previous job to complete...'}
                       {!isWaitingInQueue && job.status === 'analyzing' && 'Analyzing playlist and detecting duplicates...'}
                       {!isWaitingInQueue && job.status === 'creating_playlist' && 'Creating cleaned playlist...'}
+                      {!isWaitingInQueue && job.status === 'adding_to_liked' && 'Adding tracks to Liked Songs...'}
                       {!isWaitingInQueue && job.status === 'pending' && 'Initializing...'}
                     </p>
                   </div>
@@ -440,8 +447,8 @@ export default function JobStatus() {
                   </div>
                 )}
                 
-                {/* Real-time playlist creation progress */}
-                {job.status === 'creating_playlist' && job.totalTrackCount && job.totalTrackCount > 0 && !job.statusMessage?.includes('24-hour rate limit') && (
+                {/* Real-time playlist creation / liked songs migration progress */}
+                {(job.status === 'creating_playlist' || job.status === 'adding_to_liked') && job.totalTrackCount && job.totalTrackCount > 0 && !job.statusMessage?.includes('24-hour rate limit') && (
                   <div className="mt-3 space-y-2 pt-3 border-t border-border">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">
@@ -469,43 +476,70 @@ export default function JobStatus() {
             
             {job.status === 'completed' && (
               <>
-                <div className="grid md:grid-cols-4 gap-4">
-                  <div className="bg-muted/50 p-4 rounded-lg">
-                    <p className="text-sm text-muted-foreground">Original Tracks</p>
-                    <p className="text-2xl font-bold">{job.originalCount ?? '-'}</p>
+                {isLikedMigration ? (
+                  <div className="grid md:grid-cols-4 gap-4">
+                    <div className="bg-muted/50 p-4 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Playlist Tracks</p>
+                      <p className="text-2xl font-bold">{job.originalCount ?? '-'}</p>
+                    </div>
+                    <div className="bg-muted/50 p-4 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Added to Liked</p>
+                      <p className="text-2xl font-bold text-green-500">{job.finalCount ?? '-'}</p>
+                    </div>
+                    <div className="bg-muted/50 p-4 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Already Liked (Skipped)</p>
+                      <p className="text-2xl font-bold text-blue-500">{job.duplicatesRemoved ?? 0}</p>
+                    </div>
+                    <div className="bg-muted/50 p-4 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Time Taken</p>
+                      <p className="text-2xl font-bold">
+                        {(() => {
+                          if (!job.createdAt || !job.completedAt) return 'N/A';
+                          const start = new Date(job.createdAt).getTime();
+                          const end = new Date(job.completedAt).getTime();
+                          const diffMs = end - start;
+                          const minutes = Math.floor(diffMs / 60000);
+                          const seconds = Math.floor((diffMs % 60000) / 1000);
+                          return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+                        })()}
+                      </p>
+                    </div>
                   </div>
-                  <div className="bg-muted/50 p-4 rounded-lg">
-                    <p className="text-sm text-muted-foreground">Final Tracks</p>
-                    <p className="text-2xl font-bold text-green-500">{job.finalCount ?? '-'}</p>
+                ) : (
+                  <div className="grid md:grid-cols-4 gap-4">
+                    <div className="bg-muted/50 p-4 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Original Tracks</p>
+                      <p className="text-2xl font-bold">{job.originalCount ?? '-'}</p>
+                    </div>
+                    <div className="bg-muted/50 p-4 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Final Tracks</p>
+                      <p className="text-2xl font-bold text-green-500">{job.finalCount ?? '-'}</p>
+                    </div>
+                    <div className="bg-muted/50 p-4 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Time Taken</p>
+                      <p className="text-2xl font-bold">
+                        {(() => {
+                          if (!job.createdAt || !job.completedAt) return 'N/A';
+                          const start = new Date(job.createdAt).getTime();
+                          const end = new Date(job.completedAt).getTime();
+                          const diffMs = end - start;
+                          const minutes = Math.floor(diffMs / 60000);
+                          const seconds = Math.floor((diffMs % 60000) / 1000);
+                          return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+                        })()}
+                      </p>
+                    </div>
+                    <div className="bg-muted/50 p-4 rounded-lg">
+                      <p className="text-sm text-muted-foreground">Duplicates Removed</p>
+                      <p className="text-2xl font-bold text-orange-500">{job.duplicatesRemoved}</p>
+                    </div>
                   </div>
-                  <div className="bg-muted/50 p-4 rounded-lg">
-                    <p className="text-sm text-muted-foreground">Time Taken</p>
-                    <p className="text-2xl font-bold">
-                      {(() => {
-                        if (!job.createdAt || !job.completedAt) return 'N/A';
-                        const start = new Date(job.createdAt).getTime();
-                        const end = new Date(job.completedAt).getTime();
-                        const diffMs = end - start;
-                        const minutes = Math.floor(diffMs / 60000);
-                        const seconds = Math.floor((diffMs % 60000) / 1000);
-                        if (minutes > 0) {
-                          return `${minutes}m ${seconds}s`;
-                        }
-                        return `${seconds}s`;
-                      })()}
-                    </p>
-                  </div>
-                  <div className="bg-muted/50 p-4 rounded-lg">
-                    <p className="text-sm text-muted-foreground">Duplicates Removed</p>
-                    <p className="text-2xl font-bold text-orange-500">{job.duplicatesRemoved}</p>
-                  </div>
-                </div>
-
+                )}
               </>
             )}
             
-            {/* "Already clean" banner - only show when completed with no tracks removed */}
-            {job.status === 'completed' && !job.cleanedPlaylistUrl && (
+            {/* "Already clean" banner - only show when completed with no tracks removed (clean mode only) */}
+            {job.status === 'completed' && !isLikedMigration && !job.cleanedPlaylistUrl && (
               <Card className="bg-blue-500/10 border-blue-500/20" style={{paddingTop: '0px', paddingBottom: '0px'}}>
                 <CardContent className="pt-6" style={{paddingBottom: '24px'}}>
                   <div className="flex items-start gap-3">
@@ -521,10 +555,27 @@ export default function JobStatus() {
               </Card>
             )}
             
+            {/* Liked Songs migration success banner */}
+            {job.status === 'completed' && isLikedMigration && (
+              <Card className="bg-green-500/10 border-green-500/20" style={{paddingTop: '0px', paddingBottom: '0px'}}>
+                <CardContent className="pt-6" style={{paddingBottom: '24px'}}>
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5" />
+                    <div>
+                      <p className="font-medium text-green-600 dark:text-green-400">Migration complete!</p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Tracks were added in reverse order. Open Liked Songs in Spotify and sort by <strong>"Recently Added"</strong> to see them in playlist order.
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Show CSV export only after first track is added to new playlist */}
-            {tracks && tracks.length > 0 && ((job.status === 'creating_playlist' && job.currentTrackCount && job.currentTrackCount > 0) || job.status === 'completed') && (
+            {tracks && tracks.length > 0 && ((job.status === 'creating_playlist' && job.currentTrackCount && job.currentTrackCount > 0) || (job.status === 'adding_to_liked' && job.currentTrackCount && job.currentTrackCount > 0) || job.status === 'completed') && (
               <div className="flex items-center gap-2 flex-wrap">
-                {job.cleanedPlaylistUrl && job.status === 'completed' && (
+                {job.cleanedPlaylistUrl && job.status === 'completed' && !isLikedMigration && (
                   <>
                     <Button asChild>
                       <a href={job.cleanedPlaylistUrl} target="_blank" rel="noopener noreferrer">
@@ -534,9 +585,19 @@ export default function JobStatus() {
                     </Button>
                   </>
                 )}
-                <Button variant="outline" onClick={handleExportCSV} disabled={exportCSV.isFetching}>
-                  {exportCSV.isFetching ? "Generating..." : "Export Analysis CSV"}
-                </Button>
+                {isLikedMigration && job.status === 'completed' && (
+                  <Button asChild>
+                    <a href="https://open.spotify.com/collection/tracks" target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="h-4 w-4 mr-2" />
+                      Open Liked Songs in Spotify
+                    </a>
+                  </Button>
+                )}
+                {!isLikedMigration && (
+                  <Button variant="outline" onClick={handleExportCSV} disabled={exportCSV.isFetching}>
+                    {exportCSV.isFetching ? "Generating..." : "Export Analysis CSV"}
+                  </Button>
+                )}
               </div>
             )}
           </CardContent>
