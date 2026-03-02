@@ -164,10 +164,16 @@ export async function migratePlaylistToLikedSongs(
   const reversedToAdd = [...toAdd].reverse();
 
   // Apply resume offset if resuming
-  const startFrom = resumeFromIndex > 0 ? Math.max(0, reversedToAdd.length - resumeFromIndex) : 0;
+  // resumeFromIndex = number of tracks already added in previous runs
+  // We skip that many from the start of reversedToAdd (already processed)
+  const startFrom = resumeFromIndex > 0 ? Math.min(resumeFromIndex, reversedToAdd.length) : 0;
   const remaining = reversedToAdd.slice(startFrom);
 
-  let addedCount = resumeFromIndex; // Count already added in previous runs
+  let addedCount = startFrom; // Count already added in previous runs
+
+  if (startFrom > 0) {
+    console.log(`[likedSongsMigration] Resuming from track ${startFrom}/${reversedToAdd.length} (${remaining.length} remaining)`);
+  }
 
   // Step 5: Add tracks one batch at a time with progress updates
   for (let i = 0; i < remaining.length; i += BATCH_SIZE) {

@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Music, TrendingUp, Shield, Zap, Heart } from "lucide-react";
+import { Music, TrendingUp, Shield, Zap, Heart, ListMusic } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
@@ -177,16 +177,15 @@ export default function Home() {
       <section className="container mx-auto px-4 py-16 text-center">
         <div className="max-w-3xl mx-auto space-y-6">
           <h2 className="text-5xl font-bold tracking-tight">
-            Clean Your Spotify Playlists
-            <span className="block text-primary mt-2">Remove Duplicates Instantly</span>
+            Manage Your Spotify Library
+            <span className="block text-primary mt-2">Clean, Migrate &amp; Organise</span>
           </h2>
           <p className="text-xl text-muted-foreground">
-            Automatically remove duplicate tracks and unavailable songs from your playlists.
-            Smart detection prefers album versions over singles.
+            Remove duplicates from playlists or migrate entire playlists into your Liked Songs — preserving order, skipping tracks you already have.
           </p>
           
           {/* Features */}
-          <div className="grid md:grid-cols-2 gap-6 mt-12 max-w-2xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-4 mt-12 max-w-2xl mx-auto">
             <Card>
               <CardHeader>
                 <Zap className="h-10 w-10 text-primary mb-2" />
@@ -194,19 +193,43 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Automatically detects duplicates by title and artist. Prefers album versions over singles.
+                  Detects duplicates by title and artist. Prefers album versions over singles. Creates a new cleaned playlist.
                 </p>
               </CardContent>
             </Card>
             
             <Card>
               <CardHeader>
+                <Heart className="h-10 w-10 text-primary mb-2" />
+                <CardTitle>Migrate to Liked Songs</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Add an entire playlist to your Liked Songs. Skips tracks you already liked. Adds in reverse order so "Recently Added" sort matches playlist order.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
                 <TrendingUp className="h-10 w-10 text-primary mb-2" />
                 <CardTitle>Preserve Order</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-400 text-sm">
-                  Tracks are added one-by-one as fast as possible. Automatically pauses and resumes if Spotify rate limits are hit.
+                <p className="text-sm text-muted-foreground">
+                  Tracks are added one-by-one. Automatically pauses and resumes on Spotify rate limits — no manual intervention needed.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <ListMusic className="h-10 w-10 text-primary mb-2" />
+                <CardTitle>Resume &amp; Retry</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Jobs checkpoint progress every 100 tracks. Interrupted jobs resume from where they left off — never restart from scratch.
                 </p>
               </CardContent>
             </Card>

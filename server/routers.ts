@@ -765,18 +765,35 @@ export async function processLikedSongsMigrationJob(jobId: number, input: any, u
 
     const { migratePlaylistToLikedSongs } = await import('./likedSongsMigration');
 
+    let lastCheckpointAt = job?.resumeFromTrack || 0;
+    const CHECKPOINT_INTERVAL = 100;
+
     const result = await migratePlaylistToLikedSongs(
       spotify,
       playlistId,
       async (progress) => {
         updateProgress(jobId, progress.currentTrack);
         const pct = 10 + Math.floor(85 * (progress.currentTrack / Math.max(progress.totalTracks, 1)));
+
+        // Save checkpoint every 100 tracks so interrupted jobs can resume
+        const shouldCheckpoint = progress.addedCount > 0 &&
+          progress.addedCount - lastCheckpointAt >= CHECKPOINT_INTERVAL;
+
         await updateJob(jobId, {
           currentTrackCount: progress.addedCount,
           totalTrackCount: progress.totalTracks,
           statusMessage: progress.statusMessage,
           progress: Math.min(pct, 95),
+          // Save checkpoint fields when interval reached
+          ...(shouldCheckpoint ? {
+            resumeFromTrack: progress.addedCount,
+          } : {}),
         });
+
+        if (shouldCheckpoint) {
+          lastCheckpointAt = progress.addedCount;
+          console.log(`[likedMigration Job ${jobId}] Checkpoint saved at ${progress.addedCount} tracks added`);
+        }
       },
       job?.resumeFromTrack || 0
     );

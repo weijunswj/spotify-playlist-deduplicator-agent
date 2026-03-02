@@ -580,3 +580,8 @@
 - [x] Warning banner: "Sort Liked Songs by Recently Added for correct order"
 - [x] No modifications to existing playlist dedup functions
 - [x] 11 vitest tests passing for migration logic
+
+## Landing Page + Resume Support (Mar 2026)
+
+- [x] Update landing page feature cards to surface "Migrate to Liked Songs" feature - Hero updated to 4 cards, subtitle updated
+- [x] Add resume support for interrupted liked songs migration jobs (checkpoint every 100 tracks) - Saves resumeFromTrack every 100 added, resumes from correct offset
