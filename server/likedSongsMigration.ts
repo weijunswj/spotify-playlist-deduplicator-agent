@@ -77,20 +77,19 @@ export async function checkTracksLiked(
 }
 
 /**
- * Save a batch of track URIs to Liked Songs using the new PUT /me/library endpoint.
- * Accepts Spotify URIs (spotify:track:xxx) as required by the March 2026 API.
+ * Save a batch of track IDs to Liked Songs using PUT /me/tracks.
  */
 export async function saveTracksToLiked(
   spotify: SpotifyApi,
-  trackUris: string[]
+  trackIds: string[]
 ): Promise<void> {
-  if (trackUris.length === 0) return;
+  if (trackIds.length === 0) return;
 
-  // PUT /me/library accepts up to 50 URIs per request
-  for (let i = 0; i < trackUris.length; i += BATCH_SIZE) {
-    const batch = trackUris.slice(i, i + BATCH_SIZE);
-    await (spotify as any).currentUser.library.saveItems(batch);
-    if (i + BATCH_SIZE < trackUris.length) {
+  // PUT /me/tracks accepts up to 50 IDs per request
+  for (let i = 0; i < trackIds.length; i += BATCH_SIZE) {
+    const batch = trackIds.slice(i, i + BATCH_SIZE);
+    await spotify.currentUser.tracks.saveTracks(batch);
+    if (i + BATCH_SIZE < trackIds.length) {
       await sleep(RATE_LIMIT_DELAY_MS);
     }
   }
@@ -178,10 +177,10 @@ export async function migratePlaylistToLikedSongs(
   // Step 5: Add tracks one batch at a time with progress updates
   for (let i = 0; i < remaining.length; i += BATCH_SIZE) {
     const batch = remaining.slice(i, i + BATCH_SIZE);
-    const trackUris = batch.map(t => `spotify:track:${t.id}`);
+    const trackIds = batch.map(t => t.id);
 
     try {
-      await saveTracksToLiked(spotify, trackUris);
+      await saveTracksToLiked(spotify, trackIds);
       addedCount += batch.length;
     } catch (err: any) {
       console.error(`[likedSongsMigration] Failed to add batch at index ${i}: ${err?.message}`);

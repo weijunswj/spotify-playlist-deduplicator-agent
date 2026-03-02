@@ -585,3 +585,7 @@
 
 - [x] Update landing page feature cards to surface "Migrate to Liked Songs" feature - Hero updated to 4 cards, subtitle updated
 - [x] Add resume support for interrupted liked songs migration jobs (checkpoint every 100 tracks) - Saves resumeFromTrack every 100 added, resumes from correct offset
+
+## Job 2100001 Bug Fix
+
+- [x] Fix saveItems SDK call in likedSongsMigration.ts - Changed to spotify.currentUser.tracks.saveTracks(ids) with track IDs (not URIs)

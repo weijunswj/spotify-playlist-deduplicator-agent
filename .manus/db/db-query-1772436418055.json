@@ -1,0 +1,24 @@
+{
+  "query": "SELECT id, status, errorMessage, statusMessage, jobType, playlistUrl, createdAt, completedAt, retryCount, nextRetryAt, totalTrackCount, currentTrackCount FROM jobs WHERE id = 2100001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, errorMessage, statusMessage, jobType, playlistUrl, createdAt, completedAt, retryCount, nextRetryAt, totalTrackCount, currentTrackCount FROM jobs WHERE id = 2100001;",
+  "rows": [
+    {
+      "id": "2100001",
+      "status": "failed",
+      "errorMessage": "NULL",
+      "statusMessage": "Failed - Retry 1 scheduled",
+      "jobType": "liked_songs_migration",
+      "playlistUrl": "https://open.spotify.com/playlist/7Ap5eS73n73FpXl3N1b6xn",
+      "createdAt": "2026-03-02 07:13:21",
+      "completedAt": "NULL",
+      "retryCount": "1",
+      "nextRetryAt": "2026-03-02 07:29:51",
+      "totalTrackCount": "4918",
+      "currentTrackCount": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\terrorMessage\tstatusMessage\tjobType\tplaylistUrl\tcreatedAt\tcompletedAt\tretryCount\tnextRetryAt\ttotalTrackCount\tcurrentTrackCount\n2100001\tfailed\tNULL\tFailed - Retry 1 scheduled\tliked_songs_migration\thttps://open.spotify.com/playlist/7Ap5eS73n73FpXl3N1b6xn\t2026-03-02 07:13:21\tNULL\t1\t2026-03-02 07:29:51\t4918\t0\n",
+  "stderr": "",
+  "execution_time_ms": 1494
+}
