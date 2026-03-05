@@ -42,7 +42,9 @@ export function getSpotifyAuthUrl(state: string, origin?: string): string {
     'playlist-read-private',
     'playlist-read-collaborative',
     'playlist-modify-public',
-    'playlist-modify-private'
+    'playlist-modify-private',
+    'user-library-read',
+    'user-library-modify'
   ];
   
   const redirectUri = getRedirectUri(origin);

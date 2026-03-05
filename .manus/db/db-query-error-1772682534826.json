@@ -1,0 +1,8 @@
+{
+  "query": "DELETE FROM spotifyTokens WHERE userId = (SELECT id FROM users LIMIT 1);\nUPDATE jobs SET status = 'cancelled', errorMessage = 'Re-auth required: missing user-library-modify scope. Please reconnect Spotify and resubmit.' WHERE id = 2100001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute DELETE FROM spotifyTokens WHERE userId = (SELECT id FROM users LIMIT 1);\nUPDATE jobs SET status = 'cancelled', errorMessage = 'Re-auth required: missing user-library-modify scope. Please reconnect Spotify and resubmit.' WHERE id = 2100001;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1146 (42S02) at line 1: Table 'j95r9rucv95g2tsg3wzadn.spotifyTokens' doesn't exist"
+  ]
+}

@@ -589,3 +589,8 @@
 ## Job 2100001 Bug Fix
 
 - [x] Fix saveItems SDK call in likedSongsMigration.ts - Changed to spotify.currentUser.tracks.saveTracks(ids) with track IDs (not URIs)
+
+## OAuth Scope Fix
+
+- [x] Add user-library-modify and user-library-read to Spotify OAuth scopes
+- [x] Force re-auth for existing users - deleted old token from DB, job 2100001 set to failed with clear message

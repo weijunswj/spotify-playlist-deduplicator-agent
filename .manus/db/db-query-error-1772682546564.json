@@ -1,0 +1,8 @@
+{
+  "query": "DELETE FROM spotify_tokens WHERE userId = (SELECT id FROM users LIMIT 1);\nUPDATE jobs SET status = 'cancelled', errorMessage = 'Re-auth required: missing user-library-modify scope. Please reconnect Spotify and resubmit.' WHERE id = 2100001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute DELETE FROM spotify_tokens WHERE userId = (SELECT id FROM users LIMIT 1);\nUPDATE jobs SET status = 'cancelled', errorMessage = 'Re-auth required: missing user-library-modify scope. Please reconnect Spotify and resubmit.' WHERE id = 2100001;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1265 (01000) at line 2: Data truncated for column '%s' at row %d"
+  ]
+}
