@@ -86,18 +86,103 @@ export async function checkTracksLiked(
 }
 
 /**
+ * Fetch all track IDs currently in the user's Liked Songs library (for deletion).
+ * Returns an array of track IDs.
+ */
+export async function fetchAllLikedTrackIds(accessToken: string): Promise<string[]> {
+  const allIds: string[] = [];
+  let offset = 0;
+
+  while (true) {
+    const response = await fetch(`https://api.spotify.com/v1/me/tracks?limit=50&offset=${offset}`, {
+      headers: { 'Authorization': `Bearer ${accessToken}` },
+    });
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`Failed to fetch liked tracks: ${response.status}. Body: ${body}`);
+    }
+    const data = await response.json() as { items: Array<{ track: { id: string } | null }>, next: string | null };
+    for (const item of data.items) {
+      if (item.track?.id) allIds.push(item.track.id);
+    }
+    if (!data.next) break;
+    offset += 50;
+    await sleep(RATE_LIMIT_DELAY_MS);
+  }
+
+  return allIds;
+}
+
+/**
+ * Remove all tracks from the user's Liked Songs library.
+ * Uses DELETE /me/tracks in batches of 50.
+ */
+export async function clearAllLikedSongs(
+  accessToken: string,
+  onProgress?: (removed: number, total: number) => void
+): Promise<number> {
+  console.log('[clearAllLikedSongs] Fetching all liked track IDs...');
+  const allIds = await fetchAllLikedTrackIds(accessToken);
+  const total = allIds.length;
+  console.log(`[clearAllLikedSongs] Found ${total} liked tracks to remove`);
+
+  let removed = 0;
+  for (let i = 0; i < allIds.length; i += BATCH_SIZE) {
+    const batch = allIds.slice(i, i + BATCH_SIZE);
+    const response = await fetch('https://api.spotify.com/v1/me/tracks', {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ ids: batch }),
+    });
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`Failed to remove liked tracks: ${response.status}. Body: ${body}`);
+    }
+    removed += batch.length;
+    onProgress?.(removed, total);
+    if (i + BATCH_SIZE < allIds.length) {
+      await sleep(RATE_LIMIT_DELAY_MS);
+    }
+  }
+
+  console.log(`[clearAllLikedSongs] Removed ${removed} tracks from Liked Songs`);
+  return removed;
+}
+
+/**
  * Save a batch of track IDs to Liked Songs using PUT /me/tracks.
+ *
+ * NOTE: The Spotify Web API SDK's saveTracks() sends the array as a bare JSON body,
+ * but the API requires { "ids": [...] }. We bypass the SDK and call fetch directly.
  */
 export async function saveTracksToLiked(
-  spotify: SpotifyApi,
+  accessToken: string,
   trackIds: string[]
 ): Promise<void> {
   if (trackIds.length === 0) return;
 
   // PUT /me/tracks accepts up to 50 IDs per request
   for (let i = 0; i < trackIds.length; i += BATCH_SIZE) {
-    const batch = trackIds.slice(i, i + BATCH_SIZE);
-    await spotify.currentUser.tracks.saveTracks(batch);
+    const batch = trackIds.slice(i, i + BATCH_SIZE).filter(id => id && id.length > 0);
+    if (batch.length === 0) continue;
+
+    const response = await fetch('https://api.spotify.com/v1/me/tracks', {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ ids: batch }),
+    });
+
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`Unrecognised response code: ${response.status} - ${response.statusText}. Body: ${body}`);
+    }
+
     if (i + BATCH_SIZE < trackIds.length) {
       await sleep(RATE_LIMIT_DELAY_MS);
     }
@@ -134,7 +219,9 @@ export async function migratePlaylistToLikedSongs(
   spotify: SpotifyApi,
   playlistId: string,
   onProgress: (progress: LikedSongsMigrationProgress) => Promise<void>,
-  resumeFromIndex: number = 0
+  resumeFromIndex: number = 0,
+  accessToken: string = '',
+  clearBeforeMigrate: boolean = false
 ): Promise<LikedSongsMigrationResult> {
   // Step 0: Validate required scopes by doing a lightweight probe
   try {
@@ -152,6 +239,28 @@ export async function migratePlaylistToLikedSongs(
     }
     // Other errors (network etc) — let them propagate normally
     throw err;
+  }
+
+  // Step 0b: Clear all existing Liked Songs if requested
+  if (clearBeforeMigrate) {
+    await onProgress({
+      currentTrack: 0,
+      totalTracks: 0,
+      addedCount: 0,
+      skippedCount: 0,
+      statusMessage: 'Clearing existing Liked Songs...'
+    });
+    const removedCount = await clearAllLikedSongs(accessToken, (removed, total) => {
+      console.log(`[likedSongsMigration] Cleared ${removed}/${total} liked tracks`);
+    });
+    console.log(`[likedSongsMigration] Cleared ${removedCount} existing liked tracks`);
+    await onProgress({
+      currentTrack: 0,
+      totalTracks: 0,
+      addedCount: 0,
+      skippedCount: 0,
+      statusMessage: `Cleared ${removedCount} existing Liked Songs. Now fetching playlist...`
+    });
   }
 
   // Step 1: Fetch all tracks from the source playlist
@@ -207,7 +316,7 @@ export async function migratePlaylistToLikedSongs(
     const trackIds = batch.map(t => t.id);
 
     try {
-      await saveTracksToLiked(spotify, trackIds);
+      await saveTracksToLiked(accessToken, trackIds);
       addedCount += batch.length;
     } catch (err: any) {
       console.error(`[likedSongsMigration] Failed to add batch at index ${i}: ${err?.message}`);

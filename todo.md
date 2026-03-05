@@ -600,3 +600,15 @@
 - [x] Investigate why job 2130002 failed - Same 403 scope issue, Spotify cached old token without new scopes
 - [x] Add scope validation check before starting Liked Songs migration job (fail fast with clear error) - Probes hasSavedTracks at start, throws nonRetryable error on 403
 - [x] Add UI banner prompting user to revoke app access in Spotify settings when scope error detected - Amber banner with direct link to spotify.com/account/apps
+
+## Job 2130003 Failure - saveTracks body format bug
+
+- [ ] Fix saveTracksToLiked: SDK sends bare array but Spotify PUT /me/tracks requires {"ids": [...]} body - bypass SDK and use fetch directly
+
+## Clear Liked Songs Before Migration
+
+- [x] Add clearAllLikedSongs() function using DELETE /me/tracks in batches of 50
+- [x] Add clearBeforeMigrate option to migratePlaylistToLikedSongs
+- [x] Add clearBeforeMigrate boolean to job schema and startLikedSongsMigration input
+- [x] Add UI toggle "Clear existing Liked Songs first" on Home page
+- [x] Update job status display to show clearing phase progress

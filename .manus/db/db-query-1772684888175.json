@@ -1,0 +1,50 @@
+{
+  "query": "SELECT id, jobType, status, LEFT(errorMessage, 300) as errorMessage, nextRetryAt, retryCount FROM jobs ORDER BY id DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, jobType, status, LEFT(errorMessage, 300) as errorMessage, nextRetryAt, retryCount FROM jobs ORDER BY id DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "2130002",
+      "jobType": "liked_songs_migration",
+      "status": "failed",
+      "errorMessage": "Cancelled by user",
+      "nextRetryAt": "2026-03-05 04:56:55",
+      "retryCount": "3"
+    },
+    {
+      "id": "2130001",
+      "jobType": "liked_songs_migration",
+      "status": "adding_to_liked",
+      "errorMessage": "Cancelled by user",
+      "nextRetryAt": "NULL",
+      "retryCount": "4"
+    },
+    {
+      "id": "2100002",
+      "jobType": "playlist_dedup",
+      "status": "failed",
+      "errorMessage": "Job was cancelled by user",
+      "nextRetryAt": "NULL",
+      "retryCount": "0"
+    },
+    {
+      "id": "2100001",
+      "jobType": "liked_songs_migration",
+      "status": "failed",
+      "errorMessage": "Reconnect Spotify to grant library permissions, then resubmit.",
+      "nextRetryAt": "NULL",
+      "retryCount": "13"
+    },
+    {
+      "id": "2070001",
+      "jobType": "playlist_dedup",
+      "status": "completed",
+      "errorMessage": "NULL",
+      "nextRetryAt": "NULL",
+      "retryCount": "5"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tjobType\tstatus\terrorMessage\tnextRetryAt\tretryCount\n2130002\tliked_songs_migration\tfailed\tCancelled by user\t2026-03-05 04:56:55\t3\n2130001\tliked_songs_migration\tadding_to_liked\tCancelled by user\tNULL\t4\n2100002\tplaylist_dedup\tfailed\tJob was cancelled by user\tNULL\t0\n2100001\tliked_songs_migration\tfailed\tReconnect Spotify to grant library permissions, then resubmit.\tNULL\t13\n2070001\tplaylist_dedup\tcompleted\tNULL\tNULL\t5\n",
+  "stderr": "",
+  "execution_time_ms": 1722
+}

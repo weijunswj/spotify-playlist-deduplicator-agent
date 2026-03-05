@@ -157,6 +157,7 @@ export const appRouter = router({
     startLikedSongsMigration: protectedProcedure
       .input(z.object({
         playlistUrl: z.string(),
+        clearBeforeMigrate: z.boolean().default(false),
       }))
       .mutation(async ({ ctx, input }) => {
         const { createJob, updateJob } = await import('./jobsDb');
@@ -181,7 +182,8 @@ export const appRouter = router({
           playlistName,
           status: 'pending',
           jobType: 'liked_songs_migration',
-          removeUnavailable: 0,
+          // Reuse removeUnavailable field to store clearBeforeMigrate flag (1 = clear first)
+          removeUnavailable: input.clearBeforeMigrate ? 1 : 0,
           slowMode: 0,
           delaySeconds: 1,
         });
@@ -761,7 +763,10 @@ export async function processLikedSongsMigrationJob(jobId: number, input: any, u
     const job = await getJobById(jobId);
     const playlistId = extractPlaylistId(job?.playlistUrl || input.playlistUrl);
 
-    await updateJob(jobId, { status: 'adding_to_liked', progress: 10, startedAt: new Date(), statusMessage: 'Fetching playlist tracks...' });
+    // clearBeforeMigrate is stored in removeUnavailable field (1 = clear first)
+    const clearBeforeMigrate = (job?.removeUnavailable ?? 0) === 1;
+    const initialStatusMsg = clearBeforeMigrate ? 'Clearing existing Liked Songs...' : 'Fetching playlist tracks...';
+    await updateJob(jobId, { status: 'adding_to_liked', progress: 10, startedAt: new Date(), statusMessage: initialStatusMsg });
 
     const { migratePlaylistToLikedSongs } = await import('./likedSongsMigration');
 
@@ -795,7 +800,9 @@ export async function processLikedSongsMigrationJob(jobId: number, input: any, u
           console.log(`[likedMigration Job ${jobId}] Checkpoint saved at ${progress.addedCount} tracks added`);
         }
       },
-      job?.resumeFromTrack || 0
+      job?.resumeFromTrack || 0,
+      accessToken,
+      clearBeforeMigrate
     );
 
     clearTimeout(timeoutId);

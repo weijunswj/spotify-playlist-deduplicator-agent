@@ -74,6 +74,7 @@ export default function Home() {
   });
   
   const [jobMode, setJobMode] = useState<'clean' | 'migrate_liked'>('clean');
+  const [clearBeforeMigrate, setClearBeforeMigrate] = useState(false);
 
   const startJob = trpc.playlist.startJob.useMutation({
     onSuccess: (data) => {
@@ -126,7 +127,7 @@ export default function Home() {
     }
 
     if (jobMode === 'migrate_liked') {
-      startLikedMigration.mutate({ playlistUrl });
+      startLikedMigration.mutate({ playlistUrl, clearBeforeMigrate });
       return;
     }
     
@@ -470,8 +471,26 @@ export default function Home() {
                     </button>
                   </div>
                   {jobMode === 'migrate_liked' && (
-                    <div className="rounded-md bg-yellow-500/10 border border-yellow-500/20 px-3 py-2 text-xs text-yellow-700 dark:text-yellow-400">
-                      ⚠️ Tracks are added in reverse order so your Liked Songs (sorted by "Recently Added") matches the playlist order.
+                    <div className="space-y-2">
+                      <div className="rounded-md bg-yellow-500/10 border border-yellow-500/20 px-3 py-2 text-xs text-yellow-700 dark:text-yellow-400">
+                        ⚠️ Tracks are added in reverse order so your Liked Songs (sorted by "Recently Added") matches the playlist order.
+                      </div>
+                      <div className="flex items-start gap-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2">
+                        <Checkbox
+                          id="clearBeforeMigrate"
+                          checked={clearBeforeMigrate}
+                          onCheckedChange={(v) => setClearBeforeMigrate(Boolean(v))}
+                          className="mt-0.5"
+                        />
+                        <div>
+                          <label htmlFor="clearBeforeMigrate" className="text-xs font-medium text-red-700 dark:text-red-400 cursor-pointer">
+                            Clear all existing Liked Songs first
+                          </label>
+                          <p className="text-xs text-red-600/70 dark:text-red-400/70 mt-0.5">
+                            ⚠️ This permanently removes every track from your Liked Songs before adding the playlist. Cannot be undone.
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>

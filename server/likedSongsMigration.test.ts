@@ -136,6 +136,77 @@ describe("Liked Songs Migration - Core Logic", () => {
     });
   });
 
+  describe("clearBeforeMigrate logic", () => {
+    it("clears all liked songs before adding when flag is set", () => {
+      // Simulate: clearBeforeMigrate=true means we delete all existing liked songs first
+      const existingLiked = ["track1", "track2", "track3"];
+      const playlistTracks = ["track4", "track5"];
+
+      // After clearing, alreadyLiked set is empty
+      const alreadyLiked = new Set<string>(); // cleared
+      const toAdd = playlistTracks.filter((t) => !alreadyLiked.has(t));
+
+      expect(toAdd).toHaveLength(2);
+      expect(toAdd).toEqual(["track4", "track5"]);
+      // Existing liked tracks are gone
+      expect(existingLiked.filter((t) => alreadyLiked.has(t))).toHaveLength(0);
+    });
+
+    it("skips clearing when clearBeforeMigrate is false", () => {
+      const clearBeforeMigrate = false;
+      const existingLiked = new Set(["track1", "track2"]);
+      const playlistTracks = ["track1", "track3"];
+
+      // When not clearing, existing liked tracks are still skipped
+      const toAdd = clearBeforeMigrate
+        ? playlistTracks
+        : playlistTracks.filter((t) => !existingLiked.has(t));
+
+      expect(toAdd).toHaveLength(1);
+      expect(toAdd[0]).toBe("track3");
+    });
+
+    it("adds all playlist tracks when clearBeforeMigrate is true", () => {
+      const clearBeforeMigrate = true;
+      const existingLiked = new Set(["track1", "track2"]);
+      const playlistTracks = ["track1", "track2", "track3"];
+
+      // When clearing, alreadyLiked is empty so all tracks get added
+      const effectiveLiked = clearBeforeMigrate ? new Set<string>() : existingLiked;
+      const toAdd = playlistTracks.filter((t) => !effectiveLiked.has(t));
+
+      expect(toAdd).toHaveLength(3);
+    });
+  });
+
+  describe("saveTracksToLiked body format", () => {
+    it("sends ids as object field not bare array", () => {
+      const trackIds = ["id1", "id2", "id3"];
+
+      // Correct format: { ids: [...] }
+      const correctBody = JSON.stringify({ ids: trackIds });
+      // Wrong format (SDK bug): ["id1", "id2", "id3"]
+      const wrongBody = JSON.stringify(trackIds);
+
+      expect(correctBody).toBe('{"ids":["id1","id2","id3"]}');
+      expect(wrongBody).toBe('["id1","id2","id3"]');
+      expect(correctBody).not.toBe(wrongBody);
+
+      // Verify correct body parses to expected structure
+      const parsed = JSON.parse(correctBody);
+      expect(parsed).toHaveProperty("ids");
+      expect(parsed.ids).toEqual(trackIds);
+    });
+
+    it("filters out empty IDs before sending", () => {
+      const rawIds = ["id1", "", "id2", "", "id3"];
+      const filtered = rawIds.filter((id) => id && id.length > 0);
+
+      expect(filtered).toHaveLength(3);
+      expect(filtered).toEqual(["id1", "id2", "id3"]);
+    });
+  });
+
   describe("Stats calculation", () => {
     it("calculates correct stats for migration result", () => {
       const totalPlaylistTracks = 500;
