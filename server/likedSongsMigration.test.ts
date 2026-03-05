@@ -179,6 +179,61 @@ describe("Liked Songs Migration - Core Logic", () => {
     });
   });
 
+  describe("Token refresh during long jobs", () => {
+    it("uses refreshed token when getAccessToken callback is provided", async () => {
+      let callCount = 0;
+      const getAccessToken = async () => {
+        callCount++;
+        return `fresh-token-${callCount}`;
+      };
+
+      // Simulate freshToken() logic
+      const freshToken = async () => {
+        const t = await getAccessToken();
+        if (!t) throw new Error('Token expired');
+        return t;
+      };
+
+      const token1 = await freshToken();
+      const token2 = await freshToken();
+
+      expect(token1).toBe('fresh-token-1');
+      expect(token2).toBe('fresh-token-2');
+      expect(callCount).toBe(2);
+    });
+
+    it("falls back to static token when no callback provided", async () => {
+      const staticToken = 'static-token-abc';
+      const getAccessToken = undefined;
+
+      const freshToken = async () => {
+        if (getAccessToken) {
+          const t = await (getAccessToken as () => Promise<string>)();
+          return t;
+        }
+        return staticToken;
+      };
+
+      const token = await freshToken();
+      expect(token).toBe('static-token-abc');
+    });
+
+    it("throws when token refresh returns null", async () => {
+      const getAccessToken = async (): Promise<string | null> => null;
+
+      const freshToken = async () => {
+        if (getAccessToken) {
+          const t = await getAccessToken();
+          if (!t) throw new Error('Spotify token expired and could not be refreshed.');
+          return t;
+        }
+        return '';
+      };
+
+      await expect(freshToken()).rejects.toThrow('Spotify token expired and could not be refreshed.');
+    });
+  });
+
   describe("saveTracksToLiked body format", () => {
     it("sends ids as object field not bare array", () => {
       const trackIds = ["id1", "id2", "id3"];

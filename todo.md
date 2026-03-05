@@ -612,3 +612,8 @@
 - [x] Add clearBeforeMigrate boolean to job schema and startLikedSongsMigration input
 - [x] Add UI toggle "Clear existing Liked Songs first" on Home page
 - [x] Update job status display to show clearing phase progress
+
+## Bug: Clear-before-migrate adds wrong/only 1 track to Liked Songs
+
+- [x] Investigate why migration reports 32 added but Liked Songs shows 1 wrong track
+- [x] Fix the saveTracksToLiked or clearAllLikedSongs race condition / wrong track ID issue

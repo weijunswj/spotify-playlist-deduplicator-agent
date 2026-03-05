@@ -221,8 +221,18 @@ export async function migratePlaylistToLikedSongs(
   onProgress: (progress: LikedSongsMigrationProgress) => Promise<void>,
   resumeFromIndex: number = 0,
   accessToken: string = '',
-  clearBeforeMigrate: boolean = false
+  clearBeforeMigrate: boolean = false,
+  getAccessToken?: () => Promise<string>
 ): Promise<LikedSongsMigrationResult> {
+  // Helper: get a fresh token if a refresher is provided, otherwise use the static one
+  const freshToken = async (): Promise<string> => {
+    if (getAccessToken) {
+      const t = await getAccessToken();
+      if (!t) throw new Error('Spotify token expired and could not be refreshed.');
+      return t;
+    }
+    return accessToken;
+  };
   // Step 0: Validate required scopes by doing a lightweight probe
   try {
     await (spotify as any).currentUser.tracks.hasSavedTracks(['4uLU6hMCjMI75M1A2tKUQC']);
@@ -250,7 +260,9 @@ export async function migratePlaylistToLikedSongs(
       skippedCount: 0,
       statusMessage: 'Clearing existing Liked Songs...'
     });
-    const removedCount = await clearAllLikedSongs(accessToken, (removed, total) => {
+    // Use a fresh token for the clear phase (it can take many minutes for large libraries)
+    const clearToken = await freshToken();
+    const removedCount = await clearAllLikedSongs(clearToken, (removed, total) => {
       console.log(`[likedSongsMigration] Cleared ${removed}/${total} liked tracks`);
     });
     console.log(`[likedSongsMigration] Cleared ${removedCount} existing liked tracks`);
@@ -316,7 +328,9 @@ export async function migratePlaylistToLikedSongs(
     const trackIds = batch.map(t => t.id);
 
     try {
-      await saveTracksToLiked(accessToken, trackIds);
+      // Always get a fresh token before each batch to handle token expiry during long jobs
+      const batchToken = await freshToken();
+      await saveTracksToLiked(batchToken, trackIds);
       addedCount += batch.length;
     } catch (err: any) {
       console.error(`[likedSongsMigration] Failed to add batch at index ${i}: ${err?.message}`);

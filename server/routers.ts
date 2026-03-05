@@ -802,7 +802,13 @@ export async function processLikedSongsMigrationJob(jobId: number, input: any, u
       },
       job?.resumeFromTrack || 0,
       accessToken,
-      clearBeforeMigrate
+      clearBeforeMigrate,
+      // Token refresher: re-fetches a valid token from DB before each phase/batch
+      async () => {
+        const t = await getValidSpotifyToken(userId);
+        if (!t) throw new Error('Spotify token expired and could not be refreshed.');
+        return t;
+      }
     );
 
     clearTimeout(timeoutId);
