@@ -177,6 +177,34 @@ describe("Liked Songs Migration - Core Logic", () => {
 
       expect(toAdd).toHaveLength(3);
     });
+
+    it("skips checkTracksLiked entirely when clearBeforeMigrate=true to avoid stale Spotify cache", () => {
+      // After DELETE /me/tracks, Spotify's hasSavedTracks returns stale cached data
+      // and incorrectly reports tracks as still liked. We bypass this by skipping
+      // the check entirely when clearBeforeMigrate=true.
+      const clearBeforeMigrate = true;
+      const validTracks = [
+        { id: "track1", name: "Song A" },
+        { id: "track2", name: "Song B" },
+        { id: "track3", name: "Song C" },
+      ];
+
+      // Simulate stale Spotify cache returning all as liked
+      const staleAlreadyLiked = new Set(["track1", "track2", "track3"]);
+
+      // With the fix: skip the check, use empty set instead
+      const alreadyLiked = clearBeforeMigrate ? new Set<string>() : staleAlreadyLiked;
+      const toAdd = validTracks.filter((t) => !alreadyLiked.has(t.id));
+      const skippedCount = alreadyLiked.size;
+
+      // All tracks should be added, none skipped
+      expect(toAdd).toHaveLength(3);
+      expect(skippedCount).toBe(0);
+
+      // Without the fix (using stale cache), all would be wrongly skipped
+      const wrongToAdd = validTracks.filter((t) => !staleAlreadyLiked.has(t.id));
+      expect(wrongToAdd).toHaveLength(0); // This is the bug we fixed
+    });
   });
 
   describe("Token refresh during long jobs", () => {

@@ -291,17 +291,30 @@ export async function migratePlaylistToLikedSongs(
   }
 
   // Step 3: Check which tracks are already liked (batch check)
-  await onProgress({
-    currentTrack: 0,
-    totalTracks,
-    addedCount: 0,
-    skippedCount: 0,
-    statusMessage: `Checking ${validTracks.length} tracks against your Liked Songs...`
-  });
+  // Skip this check when clearBeforeMigrate=true — the library was just emptied,
+  // so Spotify's hasSavedTracks endpoint returns stale cached data and incorrectly
+  // reports all tracks as already liked. Since we cleared everything, just add all.
+  let alreadyLiked: Set<string>;
+  let toAdd: typeof validTracks;
+  let skippedCount: number;
 
-  const alreadyLiked = await checkTracksLiked(spotify, validTracks.map(t => t.id));
-  const toAdd = validTracks.filter(t => !alreadyLiked.has(t.id));
-  const skippedCount = alreadyLiked.size;
+  if (clearBeforeMigrate) {
+    console.log('[likedSongsMigration] clearBeforeMigrate=true — skipping liked check (library was just cleared)');
+    alreadyLiked = new Set<string>();
+    toAdd = validTracks;
+    skippedCount = 0;
+  } else {
+    await onProgress({
+      currentTrack: 0,
+      totalTracks,
+      addedCount: 0,
+      skippedCount: 0,
+      statusMessage: `Checking ${validTracks.length} tracks against your Liked Songs...`
+    });
+    alreadyLiked = await checkTracksLiked(spotify, validTracks.map(t => t.id));
+    toAdd = validTracks.filter(t => !alreadyLiked.has(t.id));
+    skippedCount = alreadyLiked.size;
+  }
 
   console.log(`[likedSongsMigration] ${skippedCount} already liked, ${toAdd.length} to add`);
 

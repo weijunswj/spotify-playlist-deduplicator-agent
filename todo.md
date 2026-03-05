@@ -617,3 +617,7 @@
 
 - [x] Investigate why migration reports 32 added but Liked Songs shows 1 wrong track
 - [x] Fix the saveTracksToLiked or clearAllLikedSongs race condition / wrong track ID issue
+
+## Bug: clearBeforeMigrate skips all tracks due to stale Spotify cache
+
+- [x] Skip checkTracksLiked when clearBeforeMigrate=true (library is empty, no need to check)
