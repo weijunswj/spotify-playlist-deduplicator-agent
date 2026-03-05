@@ -65,6 +65,15 @@ export async function checkTracksLiked(
         }
       }
     } catch (err: any) {
+      const body = err?.message ?? '';
+      if (body.includes('403') || body.includes('Insufficient client scope')) {
+        const scopeError = new Error(
+          'SCOPE_ERROR: Missing user-library-read permission. ' +
+          'Go to https://www.spotify.com/account/apps/ and remove this app, then reconnect.'
+        );
+        (scopeError as any).nonRetryable = true;
+        throw scopeError;
+      }
       console.warn(`[checkTracksLiked] Batch check failed, skipping batch: ${err?.message}`);
     }
 
@@ -127,6 +136,24 @@ export async function migratePlaylistToLikedSongs(
   onProgress: (progress: LikedSongsMigrationProgress) => Promise<void>,
   resumeFromIndex: number = 0
 ): Promise<LikedSongsMigrationResult> {
+  // Step 0: Validate required scopes by doing a lightweight probe
+  try {
+    await (spotify as any).currentUser.tracks.hasSavedTracks(['4uLU6hMCjMI75M1A2tKUQC']);
+  } catch (err: any) {
+    const body = err?.message ?? '';
+    if (body.includes('403') || body.includes('Insufficient client scope')) {
+      // Mark as non-retryable scope error
+      const scopeError = new Error(
+        'SCOPE_ERROR: Missing user-library-read or user-library-modify permission. ' +
+        'Go to https://www.spotify.com/account/apps/ and remove this app, then reconnect.'
+      );
+      (scopeError as any).nonRetryable = true;
+      throw scopeError;
+    }
+    // Other errors (network etc) — let them propagate normally
+    throw err;
+  }
+
   // Step 1: Fetch all tracks from the source playlist
   // Re-use the existing fetchPlaylistTracks logic by calling the Spotify API directly
   const { fetchPlaylistTracks } = await import('./spotify');

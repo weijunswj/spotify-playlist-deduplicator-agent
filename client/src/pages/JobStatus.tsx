@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
-import { Music, ExternalLink, Loader2, CheckCircle2, XCircle, Clock, AlertCircle } from "lucide-react";
+import { Music, ExternalLink, Loader2, CheckCircle2, XCircle, Clock, AlertCircle, AlertTriangle } from "lucide-react";
 import { useLocation, useParams } from "wouter";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -330,11 +330,43 @@ export default function JobStatus() {
             )}
             {/* Consolidated error display - show only primary error (hide if retry scheduled) */}
             {job.status === 'failed' && !job.nextRetryAt && (() => {
-              // Priority: Cancellation > 5-day timeout > Rate limit > Other errors
+              // Priority: Scope error > Cancellation > 5-day timeout > Rate limit > Other errors
               const isCancelled = job.errorMessage?.includes('cancelled by user');
               const isTimeout = !job.nextRetryAt && (job.retryCount || 0) > 0;
               const isRateLimit = job.errorMessage?.includes('rate limit') || job.lastError?.includes('rate limit');
+              const isScopeError = job.errorMessage?.includes('Missing Spotify permissions') || job.errorMessage?.includes('SCOPE_ERROR') || job.lastError?.includes('Insufficient client scope');
               
+              if (isScopeError) {
+                return (
+                  <div className="p-4 bg-amber-50 dark:bg-amber-950 border border-amber-300 dark:border-amber-700 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
+                      <div className="flex-1">
+                        <p className="font-semibold text-amber-800 dark:text-amber-200">
+                          Spotify Permission Required
+                        </p>
+                        <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                          This job needs <strong>user-library-read</strong> and <strong>user-library-modify</strong> permissions which weren't granted when you first connected.
+                        </p>
+                        <div className="mt-3 flex flex-col sm:flex-row gap-2">
+                          <a
+                            href="https://www.spotify.com/account/apps/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-md transition-colors"
+                          >
+                            1. Remove App from Spotify ↗
+                          </a>
+                          <span className="text-sm text-amber-700 dark:text-amber-300 self-center">
+                            Then log out &amp; reconnect → resubmit this job
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
               if (isCancelled) {
                 return (
                   <div className="p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg">

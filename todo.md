@@ -594,3 +594,9 @@
 
 - [x] Add user-library-modify and user-library-read to Spotify OAuth scopes
 - [x] Force re-auth for existing users - deleted old token from DB, job 2100001 set to failed with clear message
+
+## Job 2130002 Failure
+
+- [x] Investigate why job 2130002 failed - Same 403 scope issue, Spotify cached old token without new scopes
+- [x] Add scope validation check before starting Liked Songs migration job (fail fast with clear error) - Probes hasSavedTracks at start, throws nonRetryable error on 403
+- [x] Add UI banner prompting user to revoke app access in Spotify settings when scope error detected - Amber banner with direct link to spotify.com/account/apps

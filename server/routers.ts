@@ -817,9 +817,14 @@ export async function processLikedSongsMigrationJob(jobId: number, input: any, u
 
     const isCancellation = errorMessage.toLowerCase().includes('cancel');
     const is24HourRateLimit = errorMessage.includes('RATE_LIMIT_24H');
+    const isScopeError = error?.nonRetryable === true || errorMessage.includes('SCOPE_ERROR');
 
-    if (isCancellation) {
-      await updateJob(jobId, { status: 'failed', errorMessage, completedAt: new Date() });
+    if (isCancellation || isScopeError) {
+      // Non-retryable: fail immediately with clear message
+      const displayMessage = isScopeError
+        ? 'Missing Spotify permissions (user-library-read / user-library-modify). Go to https://www.spotify.com/account/apps/, remove this app, then reconnect and resubmit.'
+        : errorMessage;
+      await updateJob(jobId, { status: 'failed', errorMessage: displayMessage, completedAt: new Date() });
     } else if (is24HourRateLimit) {
       const { scheduleJobRetry } = await import('./jobRetry');
       await scheduleJobRetry(jobId, 'Spotify 24-hour rate limit. Will auto-retry in 24 hours.', 24 * 60 * 60 * 1000);
