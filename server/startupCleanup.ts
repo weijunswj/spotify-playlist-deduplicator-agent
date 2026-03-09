@@ -3,6 +3,33 @@
  */
 
 let retryPollingInterval: NodeJS.Timeout | null = null;
+let dbKeepAliveInterval: NodeJS.Timeout | null = null;
+
+/**
+ * Keep the TiDB connection warm by pinging every 30s.
+ * Without this, idle connections go cold and each DB write pays a reconnect penalty
+ * (~200-500ms), which multiplies across thousands of tracks when the browser is closed.
+ */
+function startDbKeepAlive() {
+  if (dbKeepAliveInterval) return;
+
+  const KEEP_ALIVE_INTERVAL_MS = 30 * 1000; // 30 seconds
+
+  dbKeepAliveInterval = setInterval(async () => {
+    try {
+      const { getDb } = await import('./db');
+      const db = await getDb();
+      if (db) {
+        // Lightweight ping — just enough to keep the TCP connection alive
+        await (db as any).execute('SELECT 1');
+      }
+    } catch {
+      // Silently ignore — the pool will reconnect on next real query
+    }
+  }, KEEP_ALIVE_INTERVAL_MS);
+
+  console.log('[DB KeepAlive] Started 30s ping to keep TiDB connection warm');
+}
 
 /**
  * Start hourly polling to check for overdue retry jobs
@@ -149,6 +176,8 @@ export async function cleanupIncompleteJobs() {
     
     // Start hourly polling to check for overdue retry jobs
     startRetryPolling();
+    // Keep TiDB connection warm so DB writes don't pay reconnect penalty
+    startDbKeepAlive();
   } catch (error) {
     console.error('[Startup] Error checking for pending jobs:', error);
   }

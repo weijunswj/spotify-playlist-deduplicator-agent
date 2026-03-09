@@ -406,7 +406,14 @@ export async function processJob(jobId: number, input: any, userId: number) {
   const { analyzePlaylist, createCleanedPlaylist, getCurrentUserId, createSpotifyClient } = await import('./spotify');
   
   // Helper to check if job was cancelled
+  // Throttle cancellation checks: DB read every 5s instead of every track
+  // (avoids 5000 extra DB round-trips for a 5000-track playlist)
+  let lastCancelCheck = 0;
+  const CANCEL_CHECK_THROTTLE_MS = 5000;
   const checkCancelled = async () => {
+    const now = Date.now();
+    if (now - lastCancelCheck < CANCEL_CHECK_THROTTLE_MS) return;
+    lastCancelCheck = now;
     const job = await getJobById(jobId);
     // Check if job was cancelled - status is 'failed' and error message contains 'cancel' (case insensitive)
     if (job?.status === 'failed' && job?.errorMessage?.toLowerCase().includes('cancel')) {
@@ -598,6 +605,11 @@ export async function processJob(jobId: number, input: any, userId: number) {
       const job = await getJobById(jobId);
       const jobCreatedAt = job?.createdAt;
       
+      // Throttle DB status writes: only write to DB every 2s to avoid TiDB round-trip overhead
+      // (5000 tracks × 100ms/write = 8min of pure DB wait without throttling)
+      let lastProgressDbWrite = 0;
+      const PROGRESS_DB_THROTTLE_MS = 2000;
+
       cleanedPlaylist = await createCleanedPlaylist(
         refreshedSpotify,
         analysis.playlistName,
@@ -608,15 +620,26 @@ export async function processJob(jobId: number, input: any, userId: number) {
         async (current: number, total: number, statusMessage: string) => {
           // Check for cancellation during playlist creation
           await checkCancelled();
-          // Update progress and status message in real-time
-          console.log(`[Job ${jobId}] Track ${current}/${total}: ${statusMessage}`);
-          
-          // Update watchdog progress tracker
+
+          // Update watchdog progress tracker (in-memory, always fast)
           updateProgress(jobId, current);
-          
+
           // Calculate dynamic progress: 60% (start) + 35% * (current/total) = 60-95%
           const playlistProgress = 60 + Math.floor(35 * (current / total));
-          
+
+          // Throttle DB writes: skip if last write was < 2s ago AND not the final track
+          const now = Date.now();
+          const isLastTrack = current === total;
+          if (!isLastTrack && now - lastProgressDbWrite < PROGRESS_DB_THROTTLE_MS) {
+            return; // Skip DB write — UI polls every 2s anyway
+          }
+          lastProgressDbWrite = now;
+
+          // Log every 100 tracks to keep logs readable
+          if (current % 100 === 0 || isLastTrack) {
+            console.log(`[Job ${jobId}] Track ${current}/${total}: ${statusMessage}`);
+          }
+
           await updateJob(jobId, {
             currentTrackCount: current,
             totalTrackCount: total,
@@ -772,6 +795,9 @@ export async function processLikedSongsMigrationJob(jobId: number, input: any, u
 
     let lastCheckpointAt = job?.resumeFromTrack || 0;
     const CHECKPOINT_INTERVAL = 100;
+    // Throttle DB status writes: only write to DB every 2s (same as playlist dedup)
+    let lastProgressDbWrite = 0;
+    const PROGRESS_DB_THROTTLE_MS = 2000;
 
     const result = await migratePlaylistToLikedSongs(
       spotify,
@@ -783,6 +809,14 @@ export async function processLikedSongsMigrationJob(jobId: number, input: any, u
         // Save checkpoint every 100 tracks so interrupted jobs can resume
         const shouldCheckpoint = progress.addedCount > 0 &&
           progress.addedCount - lastCheckpointAt >= CHECKPOINT_INTERVAL;
+
+        // Always write on checkpoint; otherwise throttle to every 2s
+        const now = Date.now();
+        const isLastTrack = progress.currentTrack >= progress.totalTracks && progress.totalTracks > 0;
+        if (!shouldCheckpoint && !isLastTrack && now - lastProgressDbWrite < PROGRESS_DB_THROTTLE_MS) {
+          return; // Skip DB write — UI polls every 2s anyway
+        }
+        lastProgressDbWrite = now;
 
         await updateJob(jobId, {
           currentTrackCount: progress.addedCount,

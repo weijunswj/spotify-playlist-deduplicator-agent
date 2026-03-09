@@ -655,3 +655,14 @@
 - [x] Expose lastError field from jobs table in the getJobStatus tRPC procedure
 - [x] Show error message in JobStatus.tsx when job is failed (already in place)
 - [x] Show error message in History.tsx job cards (added Reason: line in orange banner)
+
+## Job Speed Investigation (Browser-closed throttle)
+
+- [x] Audit per-track timing logs in spotify.ts to identify which step is slow (API call vs DB vs onProgress)
+- [x] Check if onProgress callback is the bottleneck (it calls updateJob which does a DB write every track) - ROOT CAUSE CONFIRMED
+- [x] Investigate whether the delay between tracks is caused by the 1s slowMode delay being applied even in batch mode
+- [x] Check if the Manus sandbox throttles Node.js CPU/network when no browser tab is open
+- [x] Add server-side keep-alive heartbeat (background interval ping) to prevent sandbox throttling - Added 30s SELECT 1 ping
+- [x] Reduce DB write frequency in onProgress (throttled to every 2s max, was every track)
+- [x] Throttle checkCancelled DB reads (every 5s max, was every track)
+- [ ] Test speed with browser closed after fix (needs a real job to verify)
