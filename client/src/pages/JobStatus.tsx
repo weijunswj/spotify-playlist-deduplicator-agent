@@ -313,9 +313,9 @@ export default function JobStatus() {
             {/* Retry Status Display */}
             {job.status === 'failed' && job.nextRetryAt && (
               <div className="p-4 bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800 rounded-lg">
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="h-5 w-5 text-orange-600" />
-                  <div>
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="h-5 w-5 text-orange-600 mt-0.5 shrink-0" />
+                  <div className="flex-1 min-w-0">
                     <p className="font-medium text-orange-700 dark:text-orange-300">
                       Automatic Retry Scheduled
                     </p>
@@ -324,6 +324,12 @@ export default function JobStatus() {
                         ? `Retry ${(job.retryCount || 0) + 1} will start at ${new Date(job.nextRetryAt).toLocaleString()}`
                         : `Retry ${(job.retryCount || 0) + 1} was scheduled for ${new Date(job.nextRetryAt).toLocaleString()} (waiting for server to pick up)`}
                     </p>
+                    {(job.errorMessage || job.lastError) && (
+                      <p className="text-xs text-orange-500 dark:text-orange-400 mt-2 break-words">
+                        <span className="font-semibold">Reason: </span>
+                        {job.errorMessage || job.lastError}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

@@ -646,3 +646,12 @@
 
 - [x] Change default retry delay from 120s to 30s for general errors
 - [x] Fix stale checkpoint display in UI (checkpoint write retry on DB connection drop)
+
+## Bug Fix - Resume Crash on getPlaylist
+- [x] Wrap resume getPlaylist call in try/catch with token refresh retry
+- [x] Skip smart verification scan when actualTrackCount > checkpoint (trust Spotify's count)
+
+## Feature - Error Message Display in Job Status UI
+- [x] Expose lastError field from jobs table in the getJobStatus tRPC procedure
+- [x] Show error message in JobStatus.tsx when job is failed (already in place)
+- [x] Show error message in History.tsx job cards (added Reason: line in orange banner)

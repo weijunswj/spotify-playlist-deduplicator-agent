@@ -431,8 +431,19 @@ export async function createCleanedPlaylist(
   if (existingPlaylistId && resumeFromTrack && resumeFromTrack > 0) {
     console.log(`[createCleanedPlaylist] Resuming job from track ${resumeFromTrack}, using existing playlist ${existingPlaylistId}`);
     await rateLimiter.waitIfNeeded('spotify');
-    playlist = await spotify.playlists.getPlaylist(existingPlaylistId);
-    rateLimiter.recordCall('spotify');
+    try {
+      playlist = await spotify.playlists.getPlaylist(existingPlaylistId);
+      rateLimiter.recordCall('spotify');
+    } catch (fetchErr: any) {
+      console.warn(`[createCleanedPlaylist] Failed to fetch existing playlist, retrying with fresh token:`, fetchErr?.message);
+      // Retry once with a fresh token
+      if (onTokenRefresh) {
+        spotify = await onTokenRefresh();
+      }
+      await new Promise(r => setTimeout(r, 2000));
+      playlist = await spotify.playlists.getPlaylist(existingPlaylistId);
+      rateLimiter.recordCall('spotify');
+    }
   } else {
     // New job: create new playlist
     // Check if playlist with this name already exists

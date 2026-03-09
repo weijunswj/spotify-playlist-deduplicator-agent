@@ -1,0 +1,40 @@
+{
+  "query": "SELECT id, status, statusMessage, currentTrackCount, totalTrackCount, resumeFromTrack, retryCount, cleanedPlaylistId FROM jobs ORDER BY id DESC LIMIT 3;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, status, statusMessage, currentTrackCount, totalTrackCount, resumeFromTrack, retryCount, cleanedPlaylistId FROM jobs ORDER BY id DESC LIMIT 3;",
+  "rows": [
+    {
+      "id": "2220001",
+      "status": "failed",
+      "statusMessage": "Failed - Retry 6 scheduled",
+      "currentTrackCount": "0",
+      "totalTrackCount": "4982",
+      "resumeFromTrack": "4300",
+      "retryCount": "6",
+      "cleanedPlaylistId": "4ZzMjALLVbyz5l6HmeNW7b"
+    },
+    {
+      "id": "2190001",
+      "status": "completed",
+      "statusMessage": "Done! Added 4917 tracks, skipped 0 already liked.",
+      "currentTrackCount": "4917",
+      "totalTrackCount": "4917",
+      "resumeFromTrack": "4900",
+      "retryCount": "0",
+      "cleanedPlaylistId": "NULL"
+    },
+    {
+      "id": "2160003",
+      "status": "completed",
+      "statusMessage": "Done! Added 102 tracks, skipped 0 already liked.",
+      "currentTrackCount": "102",
+      "totalTrackCount": "102",
+      "resumeFromTrack": "100",
+      "retryCount": "0",
+      "cleanedPlaylistId": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstatus\tstatusMessage\tcurrentTrackCount\ttotalTrackCount\tresumeFromTrack\tretryCount\tcleanedPlaylistId\n2220001\tfailed\tFailed - Retry 6 scheduled\t0\t4982\t4300\t6\t4ZzMjALLVbyz5l6HmeNW7b\n2190001\tcompleted\tDone! Added 4917 tracks, skipped 0 already liked.\t4917\t4917\t4900\t0\tNULL\n2160003\tcompleted\tDone! Added 102 tracks, skipped 0 already liked.\t102\t102\t100\t0\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1539
+}

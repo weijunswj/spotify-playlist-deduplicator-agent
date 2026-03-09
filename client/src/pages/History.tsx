@@ -99,11 +99,17 @@ export default function History() {
                   {/* Retry Status */}
                   {job.status === 'failed' && job.nextRetryAt && (
                     <div className="mb-4 p-3 bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800 rounded-lg">
-                      <p className="text-sm text-orange-700 dark:text-orange-300">
+                      <p className="text-sm font-medium text-orange-700 dark:text-orange-300">
                         {new Date(job.nextRetryAt).getTime() > Date.now() 
                           ? `Retry ${(job.retryCount || 0) + 1} scheduled`
                           : 'Retry pending...'}
                       </p>
+                      {(job.errorMessage || job.lastError) && (
+                        <p className="text-xs text-orange-500 dark:text-orange-400 mt-1 break-words">
+                          <span className="font-semibold">Reason: </span>
+                          {job.errorMessage || job.lastError}
+                        </p>
+                      )}
                     </div>
                   )}
                   {job.status === 'failed' && !job.nextRetryAt && (() => {
