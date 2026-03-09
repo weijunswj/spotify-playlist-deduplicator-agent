@@ -37,7 +37,6 @@ export default function History() {
       pending: "secondary",
       analyzing: "default",
       creating_playlist: "default",
-      searching_concerts: "default",
       completed: "default",
       failed: "destructive"
     };

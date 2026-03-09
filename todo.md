@@ -621,3 +621,11 @@
 ## Bug: clearBeforeMigrate skips all tracks due to stale Spotify cache
 
 - [x] Skip checkTracksLiked when clearBeforeMigrate=true (library is empty, no need to check)
+
+## Cleanup & Documentation
+
+- [x] Remove dead Python files (concert_finder.py, playlist_cleaner.py, rate_limiter.py, spotify_analyzer.py)
+- [x] Remove dead server files (concerts.ts, spotifyService.ts, debug.ts)
+- [x] Remove unused frontend components (ComponentShowcase, AIChatBox, DashboardLayout, DashboardLayoutSkeleton, Map, ManusDialog)
+- [x] Remove searching_concerts dead status from History.tsx
+- [x] Write professional README.md
