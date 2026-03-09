@@ -633,12 +633,29 @@ export async function createCleanedPlaylist(
           if (jobId && ((i + 1) % 100 === 0 || (i + 1) === validTrackIds.length)) {
             const { updateJobProgress } = await import('./db');
             const dbStart = Date.now();
-            await updateJobProgress(jobId, {
-              resumeFromTrack: i + 1, // Tracks completed so far
-              cleanedPlaylistId: playlist.id // Save playlist ID for resume
-            });
+            // Retry checkpoint write once on failure (handles transient DB connection drops)
+            let checkpointSaved = false;
+            for (let attempt = 0; attempt < 2; attempt++) {
+              try {
+                await updateJobProgress(jobId, {
+                  resumeFromTrack: i + 1,
+                  cleanedPlaylistId: playlist.id
+                });
+                checkpointSaved = true;
+                break;
+              } catch (dbErr: any) {
+                if (attempt === 0) {
+                  console.warn(`[createCleanedPlaylist] Checkpoint write failed at track ${i + 1}, retrying... (${dbErr?.message})`);
+                  await new Promise(r => setTimeout(r, 1000));
+                } else {
+                  console.error(`[createCleanedPlaylist] Checkpoint write failed permanently at track ${i + 1}: ${dbErr?.message}`);
+                }
+              }
+            }
             const dbMs = Date.now() - dbStart;
-            console.log(`[createCleanedPlaylist] Checkpoint saved at track ${i + 1} (db=${dbMs}ms)`);
+            if (checkpointSaved) {
+              console.log(`[createCleanedPlaylist] Checkpoint saved at track ${i + 1} (db=${dbMs}ms)`);
+            }
           }
           
           // Report progress after adding track
@@ -724,7 +741,7 @@ export async function createCleanedPlaylist(
           }
           
           // Calculate retry delay based on error type
-          let retryDelaySeconds = 120; // Default 2 minutes for general errors
+          let retryDelaySeconds = 30; // Default 30s for general errors
           
           // Use exponential backoff for rate limits, but respect Retry-After header if present
           if (errorMsg.includes('rate limit') || errorMsg.includes('Too Many Requests') || error?.status === 429) {

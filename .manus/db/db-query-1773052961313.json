@@ -1,0 +1,16 @@
+{
+  "query": "SELECT userId, (refreshToken IS NULL OR refreshToken = '') as noRefresh, LENGTH(refreshToken) as rtLen, expiresAt FROM spotify_tokens LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT userId, (refreshToken IS NULL OR refreshToken = '') as noRefresh, LENGTH(refreshToken) as rtLen, expiresAt FROM spotify_tokens LIMIT 5;",
+  "rows": [
+    {
+      "userId": "1",
+      "noRefresh": "0",
+      "rtLen": "131",
+      "expiresAt": "2026-03-09 11:35:49"
+    }
+  ],
+  "messages": [],
+  "stdout": "userId\tnoRefresh\trtLen\texpiresAt\n1\t0\t131\t2026-03-09 11:35:49\n",
+  "stderr": "",
+  "execution_time_ms": 1496
+}

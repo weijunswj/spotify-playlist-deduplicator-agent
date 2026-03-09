@@ -641,3 +641,8 @@
 - [ ] Investigate why job runs slow when browser closed vs fast when browser open
 - [ ] Add keep-alive mechanism to prevent server throttling
 - [ ] Optimise job queue for background running
+
+## Fixes - Retry Delay & Checkpoint Display
+
+- [x] Change default retry delay from 120s to 30s for general errors
+- [x] Fix stale checkpoint display in UI (checkpoint write retry on DB connection drop)
