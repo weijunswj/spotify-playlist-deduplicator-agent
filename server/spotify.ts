@@ -599,6 +599,7 @@ export async function createCleanedPlaylist(
       let retries = 0;
       let success = false;
       const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
+      const trackStart = Date.now();
       
       // Infinite retry until success or 5-day timeout
       while (!success) {
@@ -611,11 +612,15 @@ export async function createCleanedPlaylist(
         }
         try {
           // No proactive rate limiting - add track immediately
+          const apiStart = Date.now();
           await spotify.playlists.addItemsToPlaylist(playlist.id, [uri]);
+          const apiMs = Date.now() - apiStart;
           success = true;
           
           if ((i + 1) % 100 === 0 || (i + 1) === validTrackIds.length) {
-            console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks`);
+            console.log(`[createCleanedPlaylist] Added ${i + 1}/${validTrackIds.length} tracks (api=${apiMs}ms, total_per_track=${Date.now()-trackStart}ms)`);
+          } else if (apiMs > 2000) {
+            console.warn(`[createCleanedPlaylist] SLOW API call track ${i + 1}: ${apiMs}ms`);
           }
           
           // Add delay after successful track addition (if slowMode enabled)
@@ -627,17 +632,24 @@ export async function createCleanedPlaylist(
           // On resume, we verify actual playlist state, so larger intervals are safe
           if (jobId && ((i + 1) % 100 === 0 || (i + 1) === validTrackIds.length)) {
             const { updateJobProgress } = await import('./db');
+            const dbStart = Date.now();
             await updateJobProgress(jobId, {
               resumeFromTrack: i + 1, // Tracks completed so far
               cleanedPlaylistId: playlist.id // Save playlist ID for resume
             });
-            console.log(`[createCleanedPlaylist] Checkpoint saved at track ${i + 1}`);
+            const dbMs = Date.now() - dbStart;
+            console.log(`[createCleanedPlaylist] Checkpoint saved at track ${i + 1} (db=${dbMs}ms)`);
           }
           
           // Report progress after adding track
           if (onProgress) {
             const statusMsg = `Adding track ${i + 1}/${validTrackIds.length}...`;
+            const progressStart = Date.now();
             await onProgress(i + 1, validTrackIds.length, statusMsg);
+            const progressMs = Date.now() - progressStart;
+            if (progressMs > 1000) {
+              console.warn(`[createCleanedPlaylist] SLOW onProgress track ${i + 1}: ${progressMs}ms (total_per_track=${Date.now()-trackStart}ms)`);
+            }
           }
         } catch (error: any) {
           retries++;

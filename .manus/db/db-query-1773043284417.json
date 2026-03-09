@@ -1,0 +1,70 @@
+{
+  "query": "SELECT id, jobType, status, currentTrackCount, totalTrackCount, retryCount, lastError, statusMessage, tracksAddedSoFar, completedAt FROM jobs ORDER BY id DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, jobType, status, currentTrackCount, totalTrackCount, retryCount, lastError, statusMessage, tracksAddedSoFar, completedAt FROM jobs ORDER BY id DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "2220001",
+      "jobType": "playlist_dedup",
+      "status": "creating_playlist",
+      "currentTrackCount": "949",
+      "totalTrackCount": "4982",
+      "retryCount": "0",
+      "lastError": "NULL",
+      "statusMessage": "Adding track 949/4982...",
+      "tracksAddedSoFar": "NULL",
+      "completedAt": "NULL"
+    },
+    {
+      "id": "2190001",
+      "jobType": "liked_songs_migration",
+      "status": "completed",
+      "currentTrackCount": "4917",
+      "totalTrackCount": "4917",
+      "retryCount": "0",
+      "lastError": "NULL",
+      "statusMessage": "Done! Added 4917 tracks, skipped 0 already liked.",
+      "tracksAddedSoFar": "NULL",
+      "completedAt": "2026-03-05 07:00:42"
+    },
+    {
+      "id": "2160003",
+      "jobType": "liked_songs_migration",
+      "status": "completed",
+      "currentTrackCount": "102",
+      "totalTrackCount": "102",
+      "retryCount": "0",
+      "lastError": "NULL",
+      "statusMessage": "Done! Added 102 tracks, skipped 0 already liked.",
+      "tracksAddedSoFar": "NULL",
+      "completedAt": "2026-03-05 06:32:51"
+    },
+    {
+      "id": "2160002",
+      "jobType": "liked_songs_migration",
+      "status": "completed",
+      "currentTrackCount": "32",
+      "totalTrackCount": "32",
+      "retryCount": "0",
+      "lastError": "NULL",
+      "statusMessage": "Done! Added 32 tracks, skipped 0 already liked.",
+      "tracksAddedSoFar": "NULL",
+      "completedAt": "2026-03-05 06:24:24"
+    },
+    {
+      "id": "2160001",
+      "jobType": "liked_songs_migration",
+      "status": "completed",
+      "currentTrackCount": "0",
+      "totalTrackCount": "102",
+      "retryCount": "0",
+      "lastError": "NULL",
+      "statusMessage": "Done! Added 0 tracks, skipped 102 already liked.",
+      "tracksAddedSoFar": "NULL",
+      "completedAt": "2026-03-05 06:16:21"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tjobType\tstatus\tcurrentTrackCount\ttotalTrackCount\tretryCount\tlastError\tstatusMessage\ttracksAddedSoFar\tcompletedAt\n2220001\tplaylist_dedup\tcreating_playlist\t949\t4982\t0\tNULL\tAdding track 949/4982...\tNULL\tNULL\n2190001\tliked_songs_migration\tcompleted\t4917\t4917\t0\tNULL\tDone! Added 4917 tracks, skipped 0 already liked.\tNULL\t2026-03-05 07:00:42\n2160003\tliked_songs_migration\tcompleted\t102\t102\t0\tNULL\tDone! Added 102 tracks, skipped 0 already liked.\tNULL\t2026-03-05 06:32:51\n2160002\tliked_songs_migration\tcompleted\t32\t32\t0\tNULL\tDone! Added 32 tracks, skipped 0 already liked.\tNULL\t2026-03-05 06:24:24\n2160001\tliked_songs_migration\tcompleted\t0\t102\t0\tNULL\tDone! Added 0 tracks, skipped 102 already liked.\tNULL\t2026-03-05 06:16:21\n",
+  "stderr": "",
+  "execution_time_ms": 1602
+}

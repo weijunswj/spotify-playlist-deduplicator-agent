@@ -629,3 +629,15 @@
 - [x] Remove unused frontend components (ComponentShowcase, AIChatBox, DashboardLayout, DashboardLayoutSkeleton, Map, ManusDialog)
 - [x] Remove searching_concerts dead status from History.tsx
 - [x] Write professional README.md
+
+## Performance - Job Queue Throttling
+
+- [ ] Investigate why job runs slow (~600 tracks/5hrs) when browser closed vs fast (~300 tracks/3min) when browser open
+- [ ] Add keep-alive mechanism to prevent server throttling
+- [ ] Optimise job queue for background running
+
+## Performance - Job Queue Throttling
+
+- [ ] Investigate why job runs slow when browser closed vs fast when browser open
+- [ ] Add keep-alive mechanism to prevent server throttling
+- [ ] Optimise job queue for background running

@@ -1,0 +1,21 @@
+{
+  "query": "SELECT id, jobType, status, currentTrackCount, totalTrackCount, statusMessage, retryCount, lastError, startedAt FROM jobs WHERE status NOT IN ('completed', 'failed') ORDER BY id DESC LIMIT 3;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 47JgX5cXWnn3KUA.root --database J95r9RUCv95g2TSG3wZaDn --execute SELECT id, jobType, status, currentTrackCount, totalTrackCount, statusMessage, retryCount, lastError, startedAt FROM jobs WHERE status NOT IN ('completed', 'failed') ORDER BY id DESC LIMIT 3;",
+  "rows": [
+    {
+      "id": "2220001",
+      "jobType": "playlist_dedup",
+      "status": "creating_playlist",
+      "currentTrackCount": "1178",
+      "totalTrackCount": "4982",
+      "statusMessage": "Adding track 1178/4982...",
+      "retryCount": "0",
+      "lastError": "NULL",
+      "startedAt": "2026-03-09 02:43:27"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tjobType\tstatus\tcurrentTrackCount\ttotalTrackCount\tstatusMessage\tretryCount\tlastError\tstartedAt\n2220001\tplaylist_dedup\tcreating_playlist\t1178\t4982\tAdding track 1178/4982...\t0\tNULL\t2026-03-09 02:43:27\n",
+  "stderr": "",
+  "execution_time_ms": 1496
+}
