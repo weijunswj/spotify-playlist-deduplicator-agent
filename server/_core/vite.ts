@@ -3,8 +3,25 @@ import fs from "fs";
 import { type Server } from "http";
 import { nanoid } from "nanoid";
 import path from "path";
+import rateLimit from "express-rate-limit";
 import { createServer as createViteServer } from "vite";
 import viteConfig from "../../vite.config";
+
+// Rate limiter for the Vite dev-server HTML transform handler (reads + transforms index.html per request)
+const viteHtmlLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // 100 requests per IP per window
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Rate limiter for the production static fallback (sendFile index.html)
+const staticFallbackLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 60, // 60 requests per IP per minute
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 export async function setupVite(app: Express, server: Server) {
   const serverOptions = {
@@ -21,7 +38,7 @@ export async function setupVite(app: Express, server: Server) {
   });
 
   app.use(vite.middlewares);
-  app.use("*", async (req, res, next) => {
+  app.use("*", viteHtmlLimiter, async (req, res, next) => {
     const url = req.originalUrl;
 
     try {
@@ -61,7 +78,7 @@ export function serveStatic(app: Express) {
   app.use(express.static(distPath));
 
   // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
+  app.use("*", staticFallbackLimiter, (_req, res) => {
     res.sendFile(path.resolve(distPath, "index.html"));
   });
 }

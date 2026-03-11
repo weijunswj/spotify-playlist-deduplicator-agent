@@ -666,3 +666,8 @@
 - [x] Reduce DB write frequency in onProgress (throttled to every 2s max, was every track)
 - [x] Throttle checkCancelled DB reads (every 5s max, was every track)
 - [ ] Test speed with browser closed after fix (needs a real job to verify)
+
+## Security — Rate Limiting (GitHub CodeQL alerts #1 and #2)
+- [x] Add express-rate-limit package
+- [x] Apply viteHtmlLimiter to setupVite app.use("*") handler (alert #1, vite.ts:24)
+- [x] Apply staticFallbackLimiter to serveStatic app.use("*") handler (alert #2, vite.ts:64)
